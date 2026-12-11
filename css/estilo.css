@@ -282,3 +282,24 @@ input[type=range]{width:100%;accent-color:var(--almagra)}
 .celda.cuadro.ahora{background:var(--ocre-2);color:var(--tinta);outline:none;border-color:var(--ocre)}
 /* Separación clara entre tiempos en todas las filas */
 .celdas > .celda.t:not(:first-child){margin-left:4px}
+
+/* Números alineados con sus cuadrados: misma rejilla que las filas de golpes */
+.compas:empty{display:none}
+.pista.numeros{align-items:end;margin-bottom:6px}
+.pista.numeros .contador{min-width:0;justify-self:start}
+.pulsos.celdas{display:grid;gap:3px;flex:none;align-items:end;justify-content:stretch}
+.pulsos.celdas .pulso{width:min(100%,84px);justify-self:center}
+.pulsos.celdas .pulso:not(:first-child){margin-left:4px;width:min(calc(100% - 4px),84px)}
+.pulsos.muchos.celdas{gap:3px;flex-wrap:nowrap}
+.pulsos.muchos.celdas .pulso{width:min(100%,52px);font-size:clamp(.95rem,2.4vw,1.3rem)}
+.pulsos.celdas .pulso{min-width:0;overflow:hidden}
+.rejilla{--col-min:10px}
+@media (max-width:560px){
+  .rejilla{--col-min:12px}
+  .pista{grid-template-columns:62px 1fr;gap:6px}
+  .pista > span{font-size:.7rem;white-space:normal;line-height:1.1}
+  .pista.numeros .contador b{font-size:1.5rem}
+  .celda.cuadro{font-size:.62rem;height:24px;border-width:1px}
+  .celda.cuadro.t{font-size:.7rem}
+  .pulsos.celdas .pulso,.pulsos.muchos.celdas .pulso{border-width:1.5px;font-size:clamp(.8rem,3.6vw,1.3rem)}
+}
