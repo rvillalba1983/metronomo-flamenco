@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/estilo.css">
-<link rel="stylesheet" href="css/secuencia.css">
+<link rel="stylesheet" href="css/estilo.css?v=2">
+<link rel="stylesheet" href="css/secuencia.css?v=2">
 </head>
 <body>
 <header class="hero">
@@ -68,7 +68,8 @@
       <span>Toque humano <small>pequeñas variaciones de tiempo y fuerza</small></span>
       <input type="range" id="humano" min="0" max="1" step="0.05" value="0.4">
     </label>
-    <p class="nota">Los sonidos se generan en el navegador. Los jaleos usan la voz del sistema y pueden sonar algo robóticos según el dispositivo.</p>
+    <p class="nota">Palmas, cajón y nudillos se generan en el navegador. Los jaleos suenan con voces grabadas: grábalos aquí abajo.</p>
+    <section class="jaleos-propios" id="jaleosPropios"></section>
   </section>
 </main>
 
@@ -76,10 +77,11 @@
   <p>Espacio: empezar/parar · Flechas: ±1 golpe/min · Hecho con Web Audio, sin anuncios.</p>
 </footer>
 
-<script charset="utf-8" src="js/sonidos.js"></script>
-<script charset="utf-8" src="js/marcajes.js"></script>
-<script charset="utf-8" src="js/motor.js"></script>
-<script charset="utf-8" src="js/app.js"></script>
-<script charset="utf-8" src="js/secuencia.js"></script>
+<script charset="utf-8" src="js/sonidos.js?v=2"></script>
+<script charset="utf-8" src="js/marcajes.js?v=2"></script>
+<script charset="utf-8" src="js/motor.js?v=2"></script>
+<script charset="utf-8" src="js/app.js?v=2"></script>
+<script charset="utf-8" src="js/secuencia.js?v=2"></script>
+<script charset="utf-8" src="js/grabador.js?v=2"></script>
 </body>
 </html>

@@ -133,7 +133,7 @@
     avisar(texto) {
       if (!sonando || !Motor.avisos) return;
       const frase = texto === 'cambio' ? '¡Cambio!' : texto;
-      window.FlamencoSonidos.play('jaleo', ctx.currentTime, { vel: 1, texto: frase });
+      window.FlamencoSonidos.play('jaleo', ctx.currentTime, { vel: 1, texto: frase, voz: true });
     },
     marcaje: marcajeActual
   };

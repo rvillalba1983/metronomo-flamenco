@@ -11,6 +11,10 @@
  * Cualquier sonido puede sustituirse por una grabación real:
  *   await FlamencoSonidos.cargarMuestra('palmaClara', 'audio/palma.wav');
  *   (varias tomas: cargarMuestra('jaleo', ['ole1.mp3','ole2.mp3']) y se elige una al azar)
+ *   Grabaciones hechas en el navegador: ponerGrabaciones('jaleo', [{pcm, sr, texto}])
+ *
+ * Jaleos: sin grabaciones no suenan (la voz del sistema solo con vozSintetica = true
+ * o play('jaleo', t, {voz: true, texto}) para avisos hablados).
  *
  * Opciones de play: { vel: 0..1, humano: 0..1 (variación natural, por defecto 0.5) }
  * Volumen por instrumento: FlamencoSonidos.setVolumen('palmaClara', 0.8)
@@ -186,8 +190,11 @@
     vozES = voces.find(v => /^es[-_]ES/i.test(v.lang)) ||
             voces.find(v => /^es/i.test(v.lang)) || null;
   }
+  // Solo se usa si se pide expresamente ({voz: true}) o si API.vozSintetica es true:
+  // por defecto los jaleos suenan únicamente con grabaciones reales.
   function jaleo(t, vel, h, dest, opciones) {
     if (!('speechSynthesis' in global)) return;
+    if (!(opciones && opciones.voz) && !API.vozSintetica) return;
     const texto = (opciones && opciones.texto) ||
                   JALEOS[Math.floor(Math.random() * JALEOS.length)];
     const espera = Math.max(0, (t - ctx.currentTime) * 1000);
@@ -205,10 +212,30 @@
 
   const SINTES = { nudillo, cajonBajo, cajonAgudo, palmaSorda, palmaClara, jaleo };
 
-  function tocarMuestra(nombre, t, vel, dest) {
-    const lista = muestras[nombre];
+  // Grabaciones en crudo ({pcm: Float32Array, sr, texto}) que llegan antes o después de init.
+  const crudas = {};
+  function convertirCrudas(nombre) {
+    if (!ctx || !crudas[nombre]) return;
+    muestras[nombre] = crudas[nombre].map(c => {
+      const b = ctx.createBuffer(1, c.pcm.length, c.sr);
+      b.copyToChannel(c.pcm, 0);
+      b.texto = c.texto;
+      return b;
+    });
+    delete crudas[nombre];
+  }
+  let ultimaToma = null;
+  function tocarMuestra(nombre, t, vel, dest, opciones) {
+    let lista = muestras[nombre];
+    // si hay una grabación de la frase pedida, se usa esa
+    const texto = opciones && opciones.texto;
+    const iguales = texto ? lista.filter(b => b.texto === texto) : [];
+    if (iguales.length) lista = iguales;
+    // evitar repetir la misma toma dos veces seguidas
+    if (lista.length > 1) lista = lista.filter(b => b !== ultimaToma);
     const s = ctx.createBufferSource();
     s.buffer = lista[Math.floor(Math.random() * lista.length)];
+    ultimaToma = s.buffer;
     s.playbackRate.value = 1 + azar(0.02);
     const g = ctx.createGain();
     g.gain.value = vel;
@@ -236,6 +263,7 @@
         buses[n].gain.value = volumenes[n];
         buses[n].connect(salida);
       });
+      NOMBRES.forEach(convertirCrudas);
       buscarVoz();
       if ('speechSynthesis' in global) {
         global.speechSynthesis.onvoiceschanged = buscarVoz;
@@ -251,8 +279,9 @@
       const h = o.humano === undefined ? 0.5 : o.humano;
       const t = Math.max(tiempo || 0, ctx.currentTime);
       const velH = vel * (1 + azar(0.08 * h));
-      if (muestras[nombre] && muestras[nombre].length) {
-        tocarMuestra(nombre, t, velH, buses[nombre]);
+      if (crudas[nombre]) convertirCrudas(nombre);
+      if (muestras[nombre] && muestras[nombre].length && !o.voz) {
+        tocarMuestra(nombre, t, velH, buses[nombre], o);
         return;
       }
       const f = SINTES[nombre];
@@ -269,7 +298,18 @@
       }));
     },
 
-    quitarMuestra(nombre) { delete muestras[nombre]; },
+    quitarMuestra(nombre) { delete muestras[nombre]; delete crudas[nombre]; },
+
+    // Grabaciones propias: lista de {pcm: Float32Array (mono), sr, texto}. Funciona antes de init.
+    ponerGrabaciones(nombre, lista) {
+      delete muestras[nombre];
+      if (lista && lista.length) { crudas[nombre] = lista.slice(); convertirCrudas(nombre); }
+      else delete crudas[nombre];
+    },
+    tieneMuestras(nombre) { return !!((muestras[nombre] && muestras[nombre].length) || crudas[nombre]); },
+
+    // Voz del sistema para jaleos cuando no hay grabaciones (suena robótica; apagada por defecto)
+    vozSintetica: false,
 
     setVolumen(nombre, v) {
       volumenes[nombre] = v;
