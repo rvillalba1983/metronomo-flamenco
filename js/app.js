@@ -299,12 +299,12 @@
     if (Motor.ctx && window.FlamencoSonidos.setVolumenGeneral) window.FlamencoSonidos.setVolumenGeneral(mudo ? 0 : 1);
   }
   function pintarVisual() {
-    casilla.checked = !!pref.destello; casillaMudo.checked = !!pref.mudo;
-    $('#opcionMudo').hidden = !pref.destello;
+    casilla.setAttribute('aria-pressed', !!pref.destello); casillaMudo.setAttribute('aria-pressed', !!pref.mudo);
+    casillaMudo.hidden = !pref.destello;
     aplicarMudo();
   }
-  casilla.onchange = () => { pref.destello = casilla.checked; guardar(); pintarVisual(); };
-  casillaMudo.onchange = () => { pref.mudo = casillaMudo.checked; guardar(); pintarVisual(); };
+  casilla.onclick = () => { pref.destello = !pref.destello; guardar(); pintarVisual(); };
+  casillaMudo.onclick = () => { pref.mudo = !pref.mudo; guardar(); pintarVisual(); };
   pintarVisual();
   function destellar(d) {
     if (!destelloEl || !destelloEl.animate) return;
