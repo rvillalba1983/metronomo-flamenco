@@ -203,31 +203,7 @@
     } catch (e) { return null; }
   }
 
-  /* ---- Secuencias de ejemplo (tangos). Ids de js/marcajes.js. ---- */
-
-  const PLANTILLAS = {
-    'Estudio progresivo (tangos, 10 min)': [
-      tramo({ nombre: 'Calentar', marcaje: 'tangos-tradicional', bpm: 70, duracion: 2 }),
-      tramo({ nombre: 'Subiendo', marcaje: 'tangos-tradicional', bpm: 70, bpmFinal: 95, duracion: 4 }),
-      tramo({ nombre: 'Contratiempo', marcaje: 'tangos-contratiempo', bpm: 95, duracion: 2 }),
-      tramo({ nombre: 'A tope', marcaje: 'tangos-baile', bpm: 110, duracion: 2 }),
-    ],
-    'Acompañar cante (tangos)': [
-      tramo({ nombre: 'Salida / temple', marcaje: 'tangos-pulso', bpm: 80, duracion: 8, unidad: 'compases' }),
-      tramo({ nombre: 'Letra', marcaje: 'tangos-cante', bpm: 85, duracion: 1.5 }),
-      tramo({ nombre: 'Falseta', marcaje: 'tangos-baile', bpm: 85, duracion: 30, unidad: 'seg' }),
-      tramo({ nombre: 'Letra', marcaje: 'tangos-cante', bpm: 85, duracion: 1.5 }),
-      tramo({ nombre: 'Remate', marcaje: 'tangos-baile', bpm: 85, bpmFinal: 100, duracion: 16, unidad: 'compases' }),
-    ],
-    'Acompañar baile (tangos)': [
-      tramo({ nombre: 'Llamada', marcaje: 'tangos-baile', bpm: 95, duracion: 4, unidad: 'compases' }),
-      tramo({ nombre: 'Letra', marcaje: 'tangos-pulso', bpm: 90, duracion: 2 }),
-      tramo({ nombre: 'Escobilla', marcaje: 'tangos-tradicional', bpm: 95, bpmFinal: 120, duracion: 2 }),
-      tramo({ nombre: 'Subida / cierre', marcaje: 'tangos-baile', bpm: 125, bpmFinal: 140, duracion: 1 }),
-    ],
-  };
-
-  global.Secuencia = { tramo, segundosDe, formatoTiempo, crearSecuenciador, guardadas, guardar, borrar, aEnlace, deEnlace, PLANTILLAS };
+  global.Secuencia = { tramo, segundosDe, formatoTiempo, crearSecuenciador, guardadas, guardar, borrar, aEnlace, deEnlace };
 })(typeof window !== 'undefined' ? window : globalThis);
 /*
  * Interfaz del modo secuencia. Uso:
@@ -243,7 +219,10 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   function montar(raiz, motor, cfg) {
-    let tramos = S.deEnlace(location.hash) || S.PLANTILLAS[Object.keys(S.PLANTILLAS)[0]].map(S.tramo);
+    const plantillas = cfg.plantillas || [];
+    const paloActual = () => (cfg.paloActual && cfg.paloActual()) || Object.keys(cfg.palos)[0];
+    const primeraDe = p => plantillas.find(x => x.palo === p && x.tipo === 'estudio') || plantillas[0];
+    let tramos = S.deEnlace(location.hash) || (primeraDe(paloActual()) ? primeraDe(paloActual()).tramos.map(t => S.tramo(Object.assign({}, t))) : [S.tramo({ palo: paloActual() })]);
     const opcionesDe = (obj, sel) => Object.entries(obj).map(([v, t]) => `<option value="${esc(v)}"${v === sel ? ' selected' : ''}>${esc(t)}</option>`).join('');
 
     raiz.classList.add('sec');
@@ -251,12 +230,14 @@
       <h2>Secuencia por minutos</h2>
       <p class="sec-ayuda">Encadena tramos: cada uno con su palo, marcaje y velocidad, y cuánto dura. El cambio entra al empezar el compás siguiente.</p>
       <div class="sec-barra">
-        <label>Plantilla <select class="sec-plantilla"><option value="">— elegir —</option>${Object.keys(S.PLANTILLAS).map(n => `<option>${esc(n)}</option>`).join('')}</select></label>
+        <label>Palo <select class="sec-filtro">${opcionesDe(cfg.palos, paloActual())}</select></label>
+        <label>Plantilla <select class="sec-plantilla"></select></label>
         <label>Mis secuencias <select class="sec-mias"></select></label>
         <button type="button" class="sec-guardar">Guardar</button>
         <button type="button" class="sec-borrar" disabled title="Borrar la secuencia abierta">Borrar</button>
         <button type="button" class="sec-compartir">Copiar enlace</button>
       </div>
+      <p class="sec-desc" hidden></p>
       <div class="sec-donde"></div>
       <ol class="sec-lista"></ol>
       <button type="button" class="sec-anadir">+ Añadir tramo</button>
@@ -334,11 +315,29 @@
       tramos.push(S.tramo({ palo: ult.palo || Object.keys(cfg.palos)[0], marcaje: ult.marcaje, bpm: ult.bpmFinal || ult.bpm || 90 }));
       pintarLista(); seq.setTramos(tramos);
     };
-    $('.sec-plantilla').onchange = e => {
-      if (!e.target.value) return;
-      tramos = S.PLANTILLAS[e.target.value].map(t => S.tramo(Object.assign({}, t)));
-      e.target.value = ''; pintarLista(); seq.setTramos(tramos);
+    // Plantillas filtradas por palo y agrupadas por uso.
+    const TIPOS = [['estudio', 'Para estudiar'], ['cante', 'Acompañar al cante'], ['baile', 'Acompañar al baile']];
+    let filtroTocado = false;
+    function pintarPlantillas() {
+      const p = $('.sec-filtro').value, delPalo = plantillas.filter(x => x.palo === p);
+      $('.sec-plantilla').innerHTML = `<option value="">${delPalo.length ? `— ${delPalo.length} plantillas —` : '(ninguna)'}</option>` +
+        TIPOS.map(([t, n]) => {
+          const ps = delPalo.filter(x => x.tipo === t);
+          return ps.length ? `<optgroup label="${n}">${ps.map(x => `<option value="${esc(x.id)}">${esc(x.nombre)}</option>`).join('')}</optgroup>` : '';
+        }).join('');
+    }
+    $('.sec-filtro').onchange = () => { filtroTocado = true; pintarPlantillas(); };
+    // Si no lo has cambiado a mano, el filtro sigue al palo que tienes elegido arriba.
+    $('.sec-plantilla').onfocus = $('.sec-plantilla').onmousedown = () => {
+      if (!filtroTocado && $('.sec-filtro').value !== paloActual() && cfg.palos[paloActual()]) { $('.sec-filtro').value = paloActual(); pintarPlantillas(); }
     };
+    $('.sec-plantilla').onchange = e => {
+      const pl = plantillas.find(x => x.id === e.target.value); if (!pl) return;
+      tramos = pl.tramos.map(t => S.tramo(Object.assign({}, t))); abierta = null;
+      $('.sec-desc').textContent = pl.descripcion; $('.sec-desc').hidden = false;
+      e.target.value = ''; pintarLista(); seq.setTramos(tramos); pintarMias();
+    };
+    pintarPlantillas();
 
     // Guardadas: las del autor en Supabase (las ve todo el mundo) y las de cada uno en su navegador.
     const nube = global.SecuenciasNube && global.SecuenciasNube.disponible ? global.SecuenciasNube : null;
@@ -448,7 +447,9 @@
     const palos = {}, marcajes = {};
     for (const palo of Object.keys(M)) {
       const fuente = M[palo] && (M[palo].marcajes || M[palo]);
-      palos[palo] = (M[palo] && M[palo].nombre) || palo.charAt(0).toUpperCase() + palo.slice(1);
+      const inf = (M.info && M.info[palo]) || {};
+      if (inf.estado && inf.estado !== 'listo') continue;
+      palos[palo] = inf.nombre || (M[palo] && M[palo].nombre) || palo.charAt(0).toUpperCase() + palo.slice(1);
       marcajes[palo] = {};
       if (Array.isArray(fuente)) fuente.forEach((m, k) => { const id = m.id || String(k); marcajes[palo][id] = nombreDe(m, id); });
       else for (const id of Object.keys(fuente || {})) if (id !== 'nombre') marcajes[palo][id] = nombreDe(fuente[id], id);
@@ -478,13 +479,11 @@
     const raiz = document.getElementById('secuencia');
     if (!raiz || !window.FlamencoMotor) return;
     const { palos, marcajes } = leerMarcajes();
-    // Las plantillas usan nombres de marcaje genéricos: si no existen en el motor, se cambian por el primero del palo.
-    for (const lista of Object.values(Secuencia.PLANTILLAS)) for (const t of lista) {
-      if (!marcajes[t.palo]) t.palo = Object.keys(palos)[0];
-      if (!marcajes[t.palo][t.marcaje]) t.marcaje = Object.keys(marcajes[t.palo])[0];
-    }
-    window.FlamencoSecuencia = SecuenciaUI.montar(raiz, adaptar(window.FlamencoMotor), {
-      palos, marcajes, tiemposPorCompas: pulsos,
+    const plantillas = window.SecuenciaPlantillas ? SecuenciaPlantillas.generar(window.FlamencoMarcajes) : [];
+    const M = window.FlamencoMotor;
+    window.FlamencoSecuencia = SecuenciaUI.montar(raiz, adaptar(M), {
+      palos, marcajes, tiemposPorCompas: pulsos, plantillas,
+      paloActual: () => (M.estado && M.estado().palo) || Object.keys(palos)[0],
     });
   });
 })();
