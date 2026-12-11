@@ -42,6 +42,29 @@
     return new Blob([b], { type: 'audio/wav' });
   }
 
+  // Tope de cada audio en la web: 250 KB (bucket 'jaleos', supabase/audio-250kb.sql).
+  // Se pasa a 22 050 Hz (como los sonidos de serie: sobra para palmas y voces) y, si aun así no cabe,
+  // se corta con un final suave. 250 KB son unos 5,8 s.
+  const MAX_BYTES = 256000, SR_WEB = 22050;
+  function encoger(pcm, sr) {
+    if (sr > SR_WEB) {
+      const k = sr / SR_WEB, n = Math.floor(pcm.length / k), out = new Float32Array(n);
+      for (let i = 0; i < n; i++) {               // media de las muestras que caen en cada hueco (filtro sencillo)
+        const a = Math.floor(i * k), b = Math.max(a + 1, Math.floor((i + 1) * k));
+        let t = 0; for (let j = a; j < b && j < pcm.length; j++) t += pcm[j];
+        out[i] = t / (b - a);
+      }
+      pcm = out; sr = SR_WEB;
+    }
+    const cabe = Math.floor((MAX_BYTES - 44) / 2);
+    if (pcm.length > cabe) {
+      pcm = pcm.slice(0, cabe);
+      const f = Math.min(cabe, Math.floor(sr * 0.05));
+      for (let i = 0; i < f; i++) pcm[cabe - 1 - i] *= i / f;
+    }
+    return { pcm, sr };
+  }
+
   let ctxDecod = null;
   async function decodificar(buf) {
     ctxDecod = ctxDecod || new (window.AudioContext || window.webkitAudioContext)();
@@ -121,6 +144,7 @@
     // (Entrar/Salir no hacían nada). Por eso se lanza fuera, en el siguiente turno, y sin devolver la promesa.
     alCambiarSesion(fn) { if (sb) sb.auth.onAuthStateChange(() => { setTimeout(() => { Promise.resolve(fn()).catch(() => {}); }, 0); }); },
     async subir({ pcm, sr, texto, instrumento }) {
+      ({ pcm, sr } = encoger(pcm, sr));
       const yo = await API.yo();
       if (!yo) throw new Error('Entra con Google para subir a la web');
       const ruta = `${yo.id}/${instrumento || 'jaleo'}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.wav`;
@@ -152,7 +176,7 @@
       if (sobran.length) { const rm = await sb.storage.from(BUCKET).remove(sobran); if (rm.error) throw rm.error; }
       return sobran;
     },
-    _aWav: aWav
+    _aWav: aWav, _encoger: encoger, MAX_BYTES
   };
   window.JaleosNube = API;
 

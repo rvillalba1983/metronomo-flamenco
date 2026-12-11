@@ -35,8 +35,8 @@ create policy "jaleos: admin borra" on public.jaleos for delete to authenticated
 
 -- 3) Archivos de audio (bucket público de solo lectura, WAV de hasta 1 MB)
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('jaleos', 'jaleos', true, 1048576, array['audio/wav'])
-on conflict (id) do update set public = true, file_size_limit = 1048576, allowed_mime_types = array['audio/wav'];
+values ('jaleos', 'jaleos', true, 256000, array['audio/wav'])
+on conflict (id) do update set public = true, file_size_limit = 256000, allowed_mime_types = array['audio/wav'];
 
 drop policy if exists "jaleos: admin sube audio" on storage.objects;
 create policy "jaleos: admin sube audio" on storage.objects for insert to authenticated
