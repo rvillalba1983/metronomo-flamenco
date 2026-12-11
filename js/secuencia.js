@@ -290,8 +290,8 @@
           <input class="f-nombre" placeholder="Nombre (opcional)" value="${esc(t.nombre || '')}">
           <select class="f-palo">${opcionesDe(cfg.palos, t.palo)}</select>
           <select class="f-marcaje">${opcionesDe(marc, t.marcaje)}</select>
-          <span class="f-grupo"><input class="f-bpm" type="number" min="30" max="300" value="${t.bpm}"> bpm</span>
-          <span class="f-grupo">→ <input class="f-bpmfin" type="number" min="30" max="300" placeholder="igual" value="${t.bpmFinal || ''}" title="Velocidad al final del tramo (vacío = sin cambio)"></span>
+          <span class="f-grupo"><input class="f-bpm" type="number" min="30" max="400" value="${t.bpm}"> bpm</span>
+          <span class="f-grupo">→ <input class="f-bpmfin" type="number" min="30" max="400" placeholder="igual" value="${t.bpmFinal || ''}" title="Velocidad al final del tramo (vacío = sin cambio)"></span>
           <span class="f-grupo"><input class="f-dur" type="number" min="0.25" step="0.25" value="${t.duracion}">
           <select class="f-unidad">${opcionesDe({ min: 'min', seg: 'seg', compases: 'compases' }, t.unidad)}</select></span>
           <span class="f-botones"><button type="button" data-a="arriba" title="Subir">↑</button><button type="button" data-a="abajo" title="Bajar">↓</button><button type="button" data-a="dup" title="Duplicar">⧉</button><button type="button" data-a="quitar" title="Quitar">✕</button></span>
@@ -311,7 +311,7 @@
       const paloAntes = t.palo;
       Object.assign(t, {
         nombre: v('.f-nombre'), palo: v('.f-palo'), marcaje: v('.f-marcaje'),
-        bpm: +v('.f-bpm') || 90, bpmFinal: +v('.f-bpmfin') || null,
+        bpm: Math.min(400, +v(".f-bpm") || 90), bpmFinal: Math.min(400, +v(".f-bpmfin")) || null,
         duracion: +v('.f-dur') || 1, unidad: v('.f-unidad'),
       });
       if (t.palo !== paloAntes) { t.marcaje = Object.keys(cfg.marcajes[t.palo] || {})[0]; pintarLista(); }

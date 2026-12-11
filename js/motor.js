@@ -111,7 +111,7 @@
     configurar(cfg) {
       const limpio = {};
       ['palo', 'marcaje', 'bpm'].forEach(k => { if (cfg && cfg[k] != null) limpio[k] = cfg[k]; });
-      if (limpio.bpm != null) limpio.bpm = Math.max(20, Math.min(320, +limpio.bpm));
+      if (limpio.bpm != null) limpio.bpm = Math.max(20, Math.min(400, +limpio.bpm));
       if (sonando) pendiente = Object.assign(pendiente || {}, limpio);
       else Object.assign(actual, limpio);
       return Motor;
