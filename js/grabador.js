@@ -322,46 +322,77 @@
     b.textContent = grabando ? '■ Parar' : '● Grabar';
   }
 
+  // Sonidos de serie de un instrumento (grabaciones libres incluidas en la web): se ven y se
+  // escuchan en la lista, pero no se pueden borrar.
+  const serieCache = {};
+  function serieDe(inst) {
+    if (serieCache[inst]) return serieCache[inst];
+    const R = window.FlamencoSonidosReales, lista = R && R.sonidos && R.sonidos[inst];
+    if (!lista) return [];
+    return (serieCache[inst] = lista.map((b64, k) => {
+      const bin = atob(b64), n = bin.length, pcm = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const c = bin.charCodeAt(i), mag = (Math.pow(256, (c & 0x7f) / 127) - 1) / 255;
+        pcm[i] = c & 0x80 ? -mag : mag;
+      }
+      return { serie: true, instrumento: inst, texto: 'Sonido de serie' + (lista.length > 1 ? ' ' + (k + 1) : ''), pcm, sr: R.sr };
+    }));
+  }
+
   function fila(j, quitar) {
     const li = document.createElement('li');
+    if (j.serie) li.className = 'serie';
     const dur = (j.pcm.length / j.sr).toFixed(j.pcm.length / j.sr < 1 ? 2 : 1);
     const palos = j.instrumento === 'jaleo' ? PALOS_DE(j.texto) : '';
-    const donde = deQuien(j);
+    const donde = j.serie ? 'viene con la web' : deQuien(j);
     li.innerHTML = `<button class="oir" title="Escuchar">▶</button>
       <span><b></b> <small>${dur} s · ${donde}${palos ? ' · ' + palos : ''}</small></span>
-      ${quitar ? '<button class="quitar" title="Borrar">✕</button>' : '<span></span>'}`;
+      ${j.serie ? '<span class="bloqueado" title="Los sonidos de serie no se pueden borrar">🔒</span>'
+        : quitar ? '<button class="quitar" title="Borrar">✕</button>' : '<span></span>'}`;
     li.querySelector('b').textContent = j.texto;
     li.querySelector('.oir').onclick = () => escuchar(j);
     if (quitar) li.querySelector('.quitar').onclick = quitar;
     return li;
   }
 
-  function pintarEleccion() {
-    const usar = caja.querySelector('.usar');
-    const tomas = tomasDe(actual), esJaleo = actual === 'jaleo';
-    usar.innerHTML = '';
-    const op = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; usar.appendChild(o); };
+  // Opciones de «qué suena» para un instrumento; el visor (app.js) las muestra junto a cada fila.
+  function eleccionDe(inst) {
+    const tomas = tomasDe(inst), esJaleo = inst === 'jaleo', opciones = [];
+    const op = (v, t) => opciones.push([v, t]);
     if (!esJaleo) {
       op('sintetico', 'Sonido de serie, siempre el mismo');
-      if (S.tieneDeSerie && S.tieneDeSerie(actual)) op('serie-turnar', 'Sonido de serie, turnando varias tomas');
+      if (S.tieneDeSerie && S.tieneDeSerie(inst)) op('serie-turnar', 'Sonido de serie, turnando varias tomas');
     }
-    const base = tomasBase(actual);
+    const base = tomasBase(inst);
     if (!esJaleo) tomas.forEach(j => op(clave(j), (esMia(j) ? 'Mi grabación: ' : N.esOficial(j) ? 'De la web: ' : deQuien(j).replace(/^de/, 'De') + ': ') + j.texto + ' (siempre la misma)'));
-    if (base.length > 1 || esJaleo) op('todas', esJaleo ? 'Todas las grabadas' : `Las ${base.length} grabaciones de la web y tuyas, turnándose`);
-    let e = eleccion[actual] || 'auto';
+    if (base.length > 1 || esJaleo) op('todas', esJaleo ? 'Todas las grabadas' : `Las ${base.length} grabaciones, turnándose`);
+    let e = eleccion[inst] || 'auto';
     if (e === 'auto') e = esJaleo ? 'todas' : base.length ? clave(base[0]) : 'sintetico';
-    if (![...usar.options].some(o => o.value === e)) e = base.length > 1 ? 'todas' : base.length ? clave(base[0]) : 'sintetico';
-    usar.value = e;
-    caja.querySelector('.fila-usar').hidden = esJaleo;
-    caja.querySelector('.ayuda-usar').hidden = esJaleo;
-    caja.querySelector('.ayuda-usar').textContent = e === 'sintetico'
+    if (!opciones.some(o => o[0] === e)) e = base.length > 1 ? 'todas' : base.length ? clave(base[0]) : 'sintetico';
+    const corto = e === 'sintetico' ? 'serie' : e === 'serie-turnar' ? 'serie, turnando' : e === 'todas' ? (esJaleo ? tomas.length + ' grabados' : 'grabaciones, turnando') : 'grabación';
+    const ayuda = e === 'sintetico'
       ? 'Suena siempre el mismo golpe de serie (grabación real), sin cambios de timbre.'
       : e === 'serie-turnar'
         ? 'Cada golpe usa una toma de serie distinta: más natural, pero el timbre va cambiando.'
         : e === 'todas'
-          ? 'Cada golpe usa una de tus grabaciones: más natural, pero el timbre va cambiando.'
+          ? (esJaleo ? 'Suenan tus jaleos grabados, uno distinto cada vez.' : 'Cada golpe usa una de tus grabaciones: más natural, pero el timbre va cambiando.')
           : 'Suena siempre esta grabación, sin cambios de timbre.';
+    return { opciones, valor: e, corto, ayuda, tomas: tomas.length };
   }
+  window.ElegirSonido = {
+    de: eleccionDe,
+    elegir(inst, v) {
+      eleccion[inst] = v;
+      localStorage.setItem(ELECCION, JSON.stringify(eleccion));
+      aplicar(); avisarCambio();
+    },
+    // Lleva a «Tus sonidos» con ese instrumento elegido, para grabar o subir
+    grabar(inst) {
+      if (!grabando && datosDe(inst)) { actual = inst; aviso(''); refrescar(); }
+      const t = document.getElementById('panelSonidos'); if (t) t.scrollIntoView({ behavior: 'smooth' });
+    },
+  };
+  const avisarCambio = () => document.dispatchEvent(new CustomEvent('flamenco:sonidos'));
 
   async function refrescar() {
     try { locales = await todas(); } catch (e) { locales = []; aviso('Este navegador no deja guardar grabaciones.'); }
@@ -369,6 +400,7 @@
     const ul = caja.querySelector('.tomas');
     ul.innerHTML = '';
     const tomas = tomasDe(actual);
+    serieDe(actual).forEach(j => ul.appendChild(fila(j)));
     tomas.forEach(j => ul.appendChild(fila(j, j.ruta
       ? (puedoBorrar(j) ? async () => {
           try { await N.borrar(j); nube = nube.filter(x => x.id !== j.id); refrescar(); }
@@ -381,9 +413,10 @@
       ul.appendChild(li);
     }
     if (!tomas.length) {
-      ul.innerHTML = actual === 'jaleo'
-        ? '<li class="vacio">Aún no hay jaleos grabados, así que no sonará ninguno.</li>'
-        : '<li class="vacio">Sin grabaciones: suena el sonido de serie.</li>';
+      const li = document.createElement('li'); li.className = 'vacio';
+      li.textContent = actual === 'jaleo' ? 'Aún no hay jaleos grabados, así que no sonará ninguno.'
+        : 'Aún no tienes grabaciones propias de este sonido: suena el de serie.';
+      ul.appendChild(li);
     }
     // contador en cada pestaña
     caja.querySelectorAll('.instr button').forEach(b => {
@@ -392,7 +425,7 @@
       b.setAttribute('aria-pressed', b.dataset.id === actual);
     });
     caja.querySelector('.frase').hidden = actual !== 'jaleo';
-    pintarEleccion();
+    avisarCambio();
     document.dispatchEvent(new CustomEvent('jaleos-cambiados', { detail: { total: tomasDe('jaleo').length } }));
   }
 
@@ -405,9 +438,7 @@
       <select class="frase" aria-label="Frase del jaleo" hidden></select>
       <button class="grabar">● Grabar</button>
       <label class="subir">⬆ Subir<input type="file" accept="audio/*,.m4a,.mp3,.wav,.ogg,.opus,.aac,.amr,.3gp" multiple hidden></label>
-      <label class="fila-usar">Suena: <select class="usar" aria-label="Qué suena en el metrónomo"></select></label>
     </div>
-    <small class="ayuda-usar"></small>
     <p class="aviso" role="status"></p>
     <ul class="tomas"></ul>`;
 
@@ -417,11 +448,6 @@
     if (grabando) return;
     actual = b.dataset.id; aviso(''); refrescar();
   });
-  caja.querySelector('.usar').onchange = e => {
-    eleccion[actual] = e.target.value;
-    localStorage.setItem(ELECCION, JSON.stringify(eleccion));
-    aplicar(); pintarEleccion();
-  };
   const entrada = caja.querySelector('.subir input');
   entrada.onchange = () => {
     const lista = [...entrada.files];
