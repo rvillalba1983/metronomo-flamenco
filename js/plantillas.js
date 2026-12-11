@@ -19,8 +19,9 @@
   }
   const buscar = (lista, re) => lista.find(m => re.test(m.id + ' ' + m.nombre));
 
-  function deUnPalo(palo, todos, info) {
-    const lista = todos.filter(m => !m.soloSecuencia);
+  function deUnPalo(palo, todos, info, M) {
+    const lista = todos.filter(m => !m.soloSecuencia && !m.oculto);
+    const silencio = todos.find(m => m.id === palo + '-silencio');
     const bpm = info.bpm || { min: 60, max: 200, defecto: 120 };
     const lento = Math.max(bpm.min, bpm.defecto * 0.7);
     const medio = (lento + bpm.defecto) / 2;
@@ -35,6 +36,7 @@
     const out = [];
     const add = (tipo, clave, nombre, descripcion, tramos) =>
       out.push({ id: palo + ':' + clave, palo, tipo, nombre, descripcion, tramos: tramos.map(t => Object.assign({ palo }, t)) });
+
 
     // 1) Calentamiento suave
     add('estudio', 'calentar', 'Calentamiento (5 min)',
@@ -126,6 +128,49 @@
         T('Llamada', (cierre || baile).id, bpm.defecto, 4, 'compases'), T('Letra', (cante || base).id, medio, 2),
         T('Escobilla', baile.id, medio, 3, 'min', bpm.defecto), T('Subida y cierre', baile.id, bpm.defecto, 1, 'min', rapido),
       ]);
+    // Estructura de baile por secciones con nombre (el nombre sale grande en el visor)
+    if (baile && palo !== 'sevillanas') {
+      const golpe = buscar(lista, /golpe/i) || baile;
+      const sec = [
+        T('Salida', base.id, medio, 8, 'compases'),
+        T('Llamada', (cierre || baile).id, bpm.defecto, 2, 'compases'),
+        T('Letra 1', (cante || base).id, medio, 12, 'compases'),
+        T('Llamada', (cierre || baile).id, bpm.defecto, 2, 'compases'),
+        T('Falseta', base.id, medio, 8, 'compases'),
+        T('Letra 2', (cante || base).id, medio, 12, 'compases'),
+      ];
+      if (silencio && (palo === 'alegrias' || palo === 'cantinas' || palo === 'soleares'))
+        sec.push(T('Silencio', (cante || base).id, lento, 8, 'compases'));
+      sec.push(
+        T('Escobilla', golpe.id, medio, 16, 'compases'),
+        T('Subida de escobilla', golpe.id, medio, 8, 'compases', rapido),
+        T('Llamada', (cierre || baile).id, rapido, 2, 'compases'));
+      // Soleá, alegrías y sus familias cierran por bulerías; el resto, acelerando su propio palo
+      const porBulerias = ['soleares', 'alegrias', 'cantinas', 'romeras', 'mirabras', 'caracoles', 'bamberas', 'soleaPorBulerias', 'guajiras'].includes(palo);
+      const bul = M && M.bulerias && M.bulerias.find(m => m.id === 'bulerias-golpe');
+      if (porBulerias && bul) sec.push(Object.assign(T('Bulerías de cierre', bul.id, 230, 12, 'compases'), { palo: 'bulerias' }));
+      else sec.push(T('Final rápido', golpe.id, rapido, 8, 'compases'));
+      const remate = porBulerias && bul ? M.bulerias.find(m => m.id === 'bulerias-cierre') : cierre;
+      if (remate) sec.push(Object.assign(T('Remate', remate.id, porBulerias && bul ? 240 : rapido, 1, 'compases'), porBulerias && bul ? { palo: 'bulerias' } : {}));
+      add('baile', 'estructura', 'Estructura de baile por secciones',
+        'Salida, llamadas, letras, falseta' + (sec.some(t => t.nombre === 'Silencio') ? ', silencio' : '') +
+        ', escobilla con subida, ' + (porBulerias && bul ? 'bulerías de cierre' : 'final rápido') + ' y remate. Cada sección sale con su nombre en el visor.', sec);
+    }
+
+    // Sevillanas completas: cuatro sevillanas, cada una con salida y tres coplas que acaban en parada
+    if (palo === 'sevillanas' && silencio) {
+      const sv = buscar(lista, /baile/i) || base, tr = [];
+      for (let n = 1; n <= 4; n++) {
+        tr.push(T(`Sevillana ${n} · salida`, sv.id, bpm.defecto, 8, 'compases'));
+        for (let c = 1; c <= 3; c++) {
+          tr.push(T(`Sevillana ${n} · copla ${c}`, sv.id, bpm.defecto, 17, 'compases'));
+          tr.push(T(`Sevillana ${n} · parada`, silencio.id, bpm.defecto, 1, 'compases'));
+        }
+        if (n < 4) tr.push(T('Pausa entre sevillanas', silencio.id, bpm.defecto, 4, 'compases'));
+      }
+      add('baile', 'completas', 'Sevillanas completas (las cuatro)',
+        'Las cuatro sevillanas seguidas: salida y tres coplas en cada una, con su parada al final de cada copla y una pausa entre sevillanas.', tr);
+    }
     return out;
   }
 
@@ -137,7 +182,7 @@
       const lista = M[palo];
       if (!Array.isArray(lista) || !lista.length) continue;
       if (info[palo] && info[palo].estado && info[palo].estado !== 'listo') continue;
-      todas.push(...deUnPalo(palo, lista, info[palo] || {}));
+      todas.push(...deUnPalo(palo, lista, info[palo] || {}, M));
     }
     return todas;
   }

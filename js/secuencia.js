@@ -538,7 +538,10 @@
     }
     function pintarEstado(e) {
       if (!e.tramo) return;
-      $('.sec-ahora').innerHTML = `<b>Tramo ${e.indice + 1}/${tramos.length}</b> · ${nombreTramo(e.tramo)} · <b>${e.bpmActual} bpm</b>`;
+      // Si el tramo tiene nombre (sección del baile: Llamada, Escobilla…), sale grande
+      const marc = (cfg.marcajes[e.tramo.palo] || {})[e.tramo.marcaje] || e.tramo.marcaje;
+      $('.sec-ahora').innerHTML = (e.tramo.nombre ? `<span class="sec-seccion">${esc(e.tramo.nombre)}</span>` : '') +
+        `<span class="sec-detalle"><b>Tramo ${e.indice + 1}/${tramos.length}</b> · ${esc(cfg.palos[e.tramo.palo] || e.tramo.palo)}, ${esc(marc)} · <b>${e.bpmActual} bpm</b></span>`;
       $('.sec-cambio').textContent = S.formatoTiempo(e.quedaTramo);
       $('.sec-total-t').textContent = `${S.formatoTiempo(e.transcurrido)} / ${S.formatoTiempo(e.total)}`;
       $('.sec-queda').textContent = S.formatoTiempo(e.total - e.transcurrido);

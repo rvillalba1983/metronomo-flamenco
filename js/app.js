@@ -112,13 +112,14 @@
     ];
     return l.filter((x, i) => l.findIndex(y => y.v === x.v) === i);
   }
-  function pintarMarcasBpm() {
+  function pintarMarcasBpm(p) {
+    p = p || Motor.estado().palo || palo;
     const caja = $('#marcasBpm'), rango = $('#bpm'); if (!caja) return;
     const min = +rango.min, max = +rango.max, actual = Math.round(Motor.estado().bpm);
     const pulgar = 16, ancho = rango.clientWidth || caja.clientWidth;
     caja.innerHTML = '';
     const filas = [];   // donde acaba la última etiqueta de cada fila, para que no se pisen
-    recomendadas(palo).forEach(x => {
+    recomendadas(p).forEach(x => {
       const pct = (x.v - min) / (max - min);
       const px = pulgar / 2 + pct * (ancho - pulgar);
       const b = document.createElement('button');
@@ -366,7 +367,7 @@
     // Si arranca otra parte (la secuencia), el botón grande también pasa a «Parar»
     if (!$('#play').classList.contains('sonando')) { $('#play').classList.add('sonando'); $('#play').setAttribute('aria-label', 'Parar'); aplicarMudo(); }
     const clave = (x.palo || e.palo) + '/' + (x.marcaje || e.marcaje);
-    if (clave !== pintado) { pintarCompas(x); pintarMarcajes(); ultimoPaso = ultimoPulso = null; }
+    if (clave !== pintado) { pintarCompas(x); pintarMarcajes(); pintarMarcasBpm(x.palo || e.palo); ultimoPaso = ultimoPulso = null; }
     if (compas !== ultimoCompas) {
       ultimoCompas = compas;
       if (Math.round(e.bpm) !== +$('#bpmVal').textContent) { $('#bpmVal').textContent = Math.round(e.bpm); $('#bpm').value = e.bpm; }

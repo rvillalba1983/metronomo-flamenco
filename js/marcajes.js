@@ -797,6 +797,40 @@
       pistas: { palmaClara: rejilla(DOCE_DESDE_12, { 12: 'X', 3: 'x', 6: 'X', 9: 'x' }, 'o') },
     },
     {
+      id: 'bulerias-golpe', nombre: 'Bulerías al golpe', nivel: 2, uso: 'baile',
+      descripcion: 'El golpe seco del baile: claras fuertes en el 3 y el 10, grave en el 12 y el 6 y sordas a contratiempo que empujan.',
+      etiquetas: DOCE_DESDE_12, acentos: AC,
+      pistas: {
+        palmaClara: rejilla(DOCE_DESDE_12, { 3: 'X', 6: 'x', 8: 'x', 10: 'X' }),
+        palmaSorda: rejilla(DOCE_DESDE_12, {}, '.', 'o'),
+        cajonBajo:  rejilla(DOCE_DESDE_12, { 12: 'X', 6: 'X' }),
+        cajonAgudo: rejilla(DOCE_DESDE_12, { 3: 'x', 10: 'x' }),
+      },
+      jaleos: { pasos: [0], probabilidad: 0.12 },
+    },
+    {
+      id: 'bulerias-jerez', nombre: 'Bulerías de Jerez', nivel: 3, uso: 'baile',
+      descripcion: 'Aire de Jerez, rápido y apretado: contratiempos sordos sin parar y acentos claros en 12, 3, 6, 8 y 10. Va bien a 230–270.',
+      etiquetas: DOCE_DESDE_12, acentos: AC,
+      pistas: {
+        palmaClara: rejilla(DOCE_DESDE_12, { 12: 'x', 3: 'X', 6: 'X', 8: 'X', 10: 'X' }),
+        palmaSorda: rejilla(DOCE_DESDE_12, {}, '.', 'x'),
+        cajonBajo:  rejilla(DOCE_DESDE_12, { 3: 'x', 10: 'X' }),
+      },
+      jaleos: { pasos: [0], probabilidad: 0.15 },
+    },
+    {
+      id: 'bulerias-utrera', nombre: 'Bulerías de Utrera, para cantar', nivel: 2, uso: 'cante',
+      descripcion: 'Aire de Utrera, más reposado y para cantar: sordas suaves, apoyo en el 12 y el 6 y claras solo en el 3 y el 10. Va bien a 180–210.',
+      etiquetas: DOCE_DESDE_12, acentos: AC,
+      pistas: {
+        palmaSorda: rejilla(DOCE_DESDE_12, { 12: 'x', 6: 'x', 8: 'o' }, 'o'),
+        palmaClara: rejilla(DOCE_DESDE_12, { 3: 'x', 10: 'x' }),
+        nudillo:    rejilla(DOCE_DESDE_12, { 12: 'x' }),
+      },
+      jaleos: { pasos: [0], probabilidad: 0.1 },
+    },
+    {
       id: 'bulerias-cierre', nombre: 'Cierre en el 10', nivel: 3, uso: 'baile',
       descripcion: 'Para practicar el cierre: claras fuertes hasta el 10 y silencio en el 11.',
       etiquetas: DOCE_DESDE_12, acentos: [12, 3, 6, 8, 10],
