@@ -123,9 +123,8 @@
   }
 
   const quiereAutor = /[?&]autor\b/.test(location.search);
-  if (quiereAutor) {   // el autor va directo a la pestaña de Sonidos
-    const t = document.querySelector('[data-tab="panelSonidos"]');
-    if (t) setTimeout(() => t.click(), 0);
+  if (quiereAutor) {   // el autor va directo a la sección de Sonidos
+    setTimeout(() => { const t = document.getElementById('panelSonidos'); if (t) t.scrollIntoView({ behavior: 'smooth' }); }, 300);
   }
 
   // ---------- Estado ----------

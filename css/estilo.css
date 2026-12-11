@@ -64,10 +64,11 @@ input[type=range]{width:100%;accent-color:var(--rojo)}
 .ajustes .tap{margin-left:auto;border-color:var(--laton);color:var(--laton-2)}
 .ajustes .tap.golpe{background:var(--laton);color:var(--noche)}
 
-.pestanas{display:flex;gap:4px;margin:28px 0 0;border-bottom:1px solid var(--veta);overflow-x:auto}
-.pestanas button{background:none;border:0;padding:12px 16px;font-weight:600;color:var(--polvo);border-bottom:3px solid transparent;white-space:nowrap}
-.pestanas button[aria-selected="true"]{color:var(--marfil);border-bottom-color:var(--rojo)}
-.panel{padding:20px 0}
+/* Secciones en una sola página */
+.bloque{padding:34px 0 8px;border-top:1px solid var(--veta);margin-top:34px;scroll-margin-top:60px}
+.bloque h2,#secuencia h2{font:400 clamp(1.7rem,4vw,2.3rem)/1.1 var(--display);margin:0 0 6px;color:var(--marfil)}
+.bloque-sub,#secuencia .sec-ayuda{color:var(--polvo);margin:0 0 16px;opacity:1;font-size:.95rem}
+#secuencia.sec{margin:0}
 
 .marcajes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .marcaje{text-align:left;background:var(--madera);border:1px solid var(--veta);border-radius:16px;padding:16px;display:grid;gap:6px}
@@ -119,9 +120,6 @@ input[type=range]{width:100%;accent-color:var(--rojo)}
 .tomas small{color:var(--polvo)}
 .tomas button{background:none;border:1px solid var(--veta);border-radius:8px;padding:2px 9px}
 .tomas .quitar:hover{border-color:var(--rojo-2)}
-.jaleos-propios .cuenta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--madera-2);border-radius:10px;padding:8px 12px;font-size:.92rem}
-.jaleos-propios .cuenta[hidden]{display:none}
-.jaleos-propios .entrar{background:var(--marfil);color:var(--noche);border:0;border-radius:999px;padding:6px 14px;font-weight:700}
 .jaleos-propios h4{margin:14px 0 0;font-size:.85rem;color:var(--laton);text-transform:uppercase;letter-spacing:.06em}
 .grabador .subir{border:1px solid var(--laton);color:var(--laton-2);border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer}
 .grabador .subir:hover{background:var(--madera-2)}
