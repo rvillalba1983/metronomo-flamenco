@@ -18,7 +18,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hero .wrap{padding-block:40px 18px;display:grid;gap:10px}
 .kicker{margin:0;color:var(--laton);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
 h1{font:400 clamp(2.6rem,8vw,5.2rem)/.9 var(--display);margin:0;letter-spacing:-.02em}
-.palos{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.palos{display:grid;gap:10px;margin-top:10px}
+.grupo-palos{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grupo-titulo{flex-basis:100%;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--polvo);margin-top:4px}
+.grupo-palos:not(:first-child) button{padding:6px 13px;font-size:.92rem}
 .palos button{border:1px solid var(--veta);background:var(--madera);border-radius:999px;padding:8px 16px;font-weight:600}
 .palos button[aria-pressed="true"]{background:var(--rojo);border-color:var(--rojo);color:#fff}
 .palos button:disabled{opacity:.45;cursor:default}

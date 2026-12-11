@@ -334,7 +334,345 @@
     },
   ]);
 
-  const FlamencoMarcajes = { tangos, tientos, soleares, alegrias, bulerias, seguiriyas, fandangos };
+  // =====================================================================================
+  // MÁS PALOS. Primero los más habituales y después los menos frecuentes.
+  // =====================================================================================
+  // Binarios de 4 tiempos en semicorcheas (1 e y a | 2 e y a | 3 e y a | 4 e y a)
+  const B4 = (palo, defs) => defs.map(d => marcaje(palo, Object.assign({ pulsosPorCompas: 4, subdivision: 4 }, d)));
+  // Ternarios: n tiempos en corcheas
+  const TER = (palo, n, defs) => defs.map(d => marcaje(palo, Object.assign({ pulsosPorCompas: n, subdivision: 2 }, d)));
+  const SEIS = [1, 2, 3, 4, 5, 6];
+  const TRES = [1, 2, 3];
+  const SEG_ACENTOS = [1, 3, 5, 8, 11];
+
+  const rumba = B4('rumba', [
+    {
+      id: 'rumba-palmas', nombre: 'Rumba, palmas', nivel: 1, uso: 'estudio',
+      descripcion: 'Claras en el 2 y el 4 y sordas a contratiempo: el aire de rumba de toda la vida.',
+      acentos: [2, 4],
+      pistas: {
+        palmaClara: '.... X... .... X...',
+        palmaSorda: '..o. ..o. ..o. ..o.',
+      },
+    },
+    {
+      id: 'rumba-ventilador', nombre: 'Rumba con cajón', nivel: 2, uso: 'cante',
+      descripcion: 'Cajón grave en el 1 y en el "y" del 2, agudo en el 2 y el 4, palmas a contratiempo.',
+      acentos: [2, 4],
+      pistas: {
+        cajonBajo:  'X... ..x. x... ....',
+        cajonAgudo: '.... X..o .... X.o.',
+        palmaClara: '..x. ..x. ..x. ..x.',
+      },
+      jaleos: { pasos: [12], probabilidad: 0.15 },
+    },
+  ]);
+
+  const sevillanas = TER('sevillanas', 3, [
+    {
+      id: 'sevillanas-palmas', nombre: 'Sevillanas, palmas', nivel: 1, uso: 'estudio',
+      descripcion: 'Compás de tres con el 1 fuerte: palma clara en el 1 y suaves en el 2 y el 3.',
+      acentos: [1],
+      pistas: { palmaClara: rejilla(TRES, { 1: 'X' }, 'o') },
+    },
+    {
+      id: 'sevillanas-baile', nombre: 'Sevillanas para bailar', nivel: 2, uso: 'baile',
+      descripcion: 'Cajón grave en el 1, agudo en el 2 y el 3, y palmas claras en los tres tiempos.',
+      acentos: [1],
+      pistas: {
+        cajonBajo:  rejilla(TRES, { 1: 'X' }),
+        cajonAgudo: rejilla(TRES, { 2: 'x', 3: 'x', '3+': 'o' }),
+        palmaClara: rejilla(TRES, { 1: 'X' }, 'x'),
+      },
+      jaleos: { pasos: [0], probabilidad: 0.12 },
+    },
+  ]);
+
+  const tanguillos = TER('tanguillos', 6, [
+    {
+      id: 'tanguillos-palmas', nombre: 'Tanguillos, palmas', nivel: 1, uso: 'estudio',
+      descripcion: 'Seis por ocho de Cádiz: claras en el 1 y el 4, sordas en el resto.',
+      acentos: [1, 4],
+      pistas: {
+        palmaClara: rejilla(SEIS, { 1: 'X', 4: 'x' }),
+        palmaSorda: rejilla(SEIS, { 2: 'o', 3: 'o', 5: 'o', 6: 'o' }),
+      },
+    },
+    {
+      id: 'tanguillos-gracia', nombre: 'Tanguillos con gracia', nivel: 2, uso: 'baile',
+      descripcion: 'Cajón grave en el 1 y el 4, agudo en el 3 y el 6, y claras a contratiempo para darle el aire gaditano.',
+      acentos: [1, 4],
+      pistas: {
+        cajonBajo:  rejilla(SEIS, { 1: 'X', 4: 'x' }),
+        cajonAgudo: rejilla(SEIS, { 3: 'x', 6: 'x' }),
+        palmaClara: rejilla(SEIS, { '2+': 'x', '5+': 'x' }),
+      },
+      jaleos: { pasos: [0], probabilidad: 0.15 },
+    },
+  ]);
+
+  const soleaPorBulerias = D('soleaPorBulerias', [
+    {
+      id: 'spb-cuenta', nombre: 'Soleá por bulerías, la cuenta', nivel: 1, uso: 'estudio',
+      descripcion: 'Bulería reposada contada desde el 12: palma en todos los tiempos, acentos en 12, 3, 6, 8 y 10.',
+      etiquetas: DOCE_DESDE_12, acentos: AC,
+      pistas: { palmaClara: rejilla(DOCE_DESDE_12, fuertes('X'), 'o') },
+    },
+    {
+      id: 'spb-cante', nombre: 'Soleá por bulerías para el cante', nivel: 2, uso: 'cante',
+      descripcion: 'Sordas en los acentos y nudillo en el 12: deja sitio a la voz.',
+      etiquetas: DOCE_DESDE_12, acentos: AC,
+      pistas: {
+        palmaSorda: rejilla(DOCE_DESDE_12, fuertes('x')),
+        nudillo:    rejilla(DOCE_DESDE_12, { 12: 'X' }),
+      },
+      jaleos: { pasos: [0], probabilidad: 0.10 },
+    },
+  ]);
+
+  const guajiras = D('guajiras', [
+    {
+      id: 'guajiras-cuenta', nombre: 'Guajiras, la cuenta', nivel: 1, uso: 'estudio',
+      descripcion: 'Cante de ida y vuelta en amalgama: se cuenta desde el 12 con acentos en 12, 3, 6, 8 y 10, con aire tranquilo.',
+      etiquetas: DOCE_DESDE_12, acentos: AC,
+      pistas: { palmaClara: rejilla(DOCE_DESDE_12, fuertes('X'), 'o') },
+    },
+    {
+      id: 'guajiras-cante', nombre: 'Guajiras para el cante', nivel: 2, uso: 'cante',
+      descripcion: 'Sordas en los acentos y cajón grave suave en el 12 y el 6.',
+      etiquetas: DOCE_DESDE_12, acentos: AC,
+      pistas: {
+        palmaSorda: rejilla(DOCE_DESDE_12, fuertes('x')),
+        cajonBajo:  rejilla(DOCE_DESDE_12, { 12: 'x', 6: 'o' }),
+      },
+      jaleos: { pasos: [0], probabilidad: 0.08 },
+    },
+  ]);
+
+  const farruca = B4('farruca', [
+    {
+      id: 'farruca-pulso', nombre: 'Farruca, pulso', nivel: 1, uso: 'estudio',
+      descripcion: 'Binario y solemne: sorda en cada tiempo con el 1 y el 3 apoyados.',
+      acentos: [1, 3],
+      pistas: { palmaSorda: 'X... o... x... o...' },
+    },
+    {
+      id: 'farruca-baile', nombre: 'Farruca para el baile', nivel: 2, uso: 'baile',
+      descripcion: 'Cajón grave en el 1 y el 3, agudo en el 2 y el 4, y claras secas en el 4.',
+      acentos: [1, 3],
+      pistas: {
+        cajonBajo:  'X... .... x... ....',
+        cajonAgudo: '.... x... .... x.o.',
+        palmaClara: '.... .... .... X...',
+      },
+    },
+  ]);
+
+  const garrotin = B4('garrotin', [
+    {
+      id: 'garrotin-palmas', nombre: 'Garrotín, palmas', nivel: 1, uso: 'estudio',
+      descripcion: 'Binario alegre, de la familia del tango: claras en el 2 y el 4, sordas en el 1 y el 3.',
+      acentos: [2, 4],
+      pistas: {
+        palmaClara: '.... X... .... X...',
+        palmaSorda: 'o... .... o... ....',
+      },
+    },
+    {
+      id: 'garrotin-baile', nombre: 'Garrotín para el baile', nivel: 2, uso: 'baile',
+      descripcion: 'Cajón saltarín y claras a contratiempo.',
+      acentos: [2, 4],
+      pistas: {
+        cajonBajo:  'X... ..o. x... ....',
+        cajonAgudo: '.... X... ..o. X...',
+        palmaClara: '..x. ..x. ..x. ..x.',
+      },
+      jaleos: { pasos: [12], probabilidad: 0.12 },
+    },
+  ]);
+
+  // ---------- Menos frecuentes ----------
+  const canaYPolo = D('canaYPolo', [
+    {
+      id: 'cana-cuenta', nombre: 'Caña y polo, la cuenta', nivel: 1, uso: 'estudio',
+      descripcion: 'Compás de soleá muy pausado: palma en los 12 tiempos con acentos en 3, 6, 8, 10 y 12.',
+      acentos: AC,
+      pistas: { palmaClara: TODOS_SOLEA },
+    },
+    {
+      id: 'cana-cante', nombre: 'Caña y polo para el cante', nivel: 2, uso: 'cante',
+      descripcion: 'Solo sordas en los acentos y nudillo en el 12.',
+      acentos: AC,
+      pistas: {
+        palmaSorda: SOLO_ACENTOS('x'),
+        nudillo:    rejilla(DOCE, { 12: 'X' }),
+      },
+      jaleos: { pasos: [22], probabilidad: 0.06 },
+    },
+  ]);
+
+  const martinete = D('martinete', [
+    {
+      id: 'martinete-yunque', nombre: 'Martinete, el yunque', nivel: 1, uso: 'cante',
+      descripcion: 'Cante sin guitarra: nudillos secos, como el martillo en el yunque, en los cinco golpes de la seguiriya.',
+      acentos: SEG_ACENTOS,
+      pistas: { nudillo: rejilla(DOCE, { 1: 'X', 3: 'x', 5: 'x', 8: 'X', 11: 'x' }) },
+      jaleos: { pasos: [0], probabilidad: 0.05 },
+    },
+    {
+      id: 'martinete-sobrio', nombre: 'Martinete, solo el 1 y el 8', nivel: 2, uso: 'cante',
+      descripcion: 'Aún más desnudo: un golpe en el 1 y otro en el 8, para que el cante lo llene todo.',
+      acentos: SEG_ACENTOS,
+      pistas: { nudillo: rejilla(DOCE, { 1: 'X', 8: 'x' }) },
+    },
+  ]);
+
+  const peteneras = D('peteneras', [
+    {
+      id: 'peteneras-cuenta', nombre: 'Peteneras, la cuenta', nivel: 1, uso: 'estudio',
+      descripcion: 'Amalgama lenta contada desde el 12, con acentos en 12, 3, 6, 8 y 10.',
+      etiquetas: DOCE_DESDE_12, acentos: AC,
+      pistas: { palmaSorda: rejilla(DOCE_DESDE_12, fuertes('X'), 'o') },
+    },
+    {
+      id: 'peteneras-cante', nombre: 'Peteneras para el cante', nivel: 2, uso: 'cante',
+      descripcion: 'Sordas suaves en los acentos y cajón grave en el 12.',
+      etiquetas: DOCE_DESDE_12, acentos: AC,
+      pistas: {
+        palmaSorda: rejilla(DOCE_DESDE_12, fuertes('o')),
+        cajonBajo:  rejilla(DOCE_DESDE_12, { 12: 'x' }),
+      },
+      jaleos: { pasos: [0], probabilidad: 0.05 },
+    },
+  ]);
+
+  const colombianas = B4('colombianas', [
+    {
+      id: 'colombianas-palmas', nombre: 'Colombianas, palmas', nivel: 1, uso: 'estudio',
+      descripcion: 'Binario suave de ida y vuelta: sordas en el 2 y el 4 y claras a contratiempo.',
+      acentos: [1, 3],
+      pistas: {
+        palmaSorda: 'o... x... o... x...',
+        palmaClara: '..o. ..o. ..o. ..o.',
+      },
+    },
+    {
+      id: 'colombianas-cante', nombre: 'Colombianas para el cante', nivel: 2, uso: 'cante',
+      descripcion: 'Cajón grave en el 1 y el 3 y agudo suave en el 2 y el 4.',
+      acentos: [1, 3],
+      pistas: {
+        cajonBajo:  'x... .... x... ....',
+        cajonAgudo: '.... o... .... o...',
+      },
+      jaleos: { pasos: [12], probabilidad: 0.08 },
+    },
+  ]);
+
+  const zapateado = TER('zapateado', 6, [
+    {
+      id: 'zapateado-palmas', nombre: 'Zapateado, palmas', nivel: 1, uso: 'estudio',
+      descripcion: 'Seis por ocho en dos grupos de tres: claras en el 1 y el 4.',
+      acentos: [1, 4],
+      pistas: { palmaClara: rejilla(SEIS, { 1: 'X', 4: 'X' }, 'o') },
+    },
+    {
+      id: 'zapateado-baile', nombre: 'Zapateado para el baile', nivel: 2, uso: 'baile',
+      descripcion: 'Cajón grave en el 1 y el 4 y agudo en el resto, para lucir los pies.',
+      acentos: [1, 4],
+      pistas: {
+        cajonBajo:  rejilla(SEIS, { 1: 'X', 4: 'x' }),
+        cajonAgudo: rejilla(SEIS, { 2: 'o', 3: 'x', 5: 'o', 6: 'x' }),
+      },
+      jaleos: { pasos: [0], probabilidad: 0.10 },
+    },
+  ]);
+
+  const milonga = B4('milonga', [
+    {
+      id: 'milonga-habanera', nombre: 'Milonga, tres-tres-dos', nivel: 1, uso: 'estudio',
+      descripcion: 'Golpes en 3 + 3 + 2 corcheas, el ritmo de habanera de la milonga flamenca.',
+      acentos: [1],
+      pistas: {
+        palmaSorda: 'X... ..x. ...x ....',
+        nudillo:    '.... .... .... x...',
+      },
+    },
+    {
+      id: 'milonga-cante', nombre: 'Milonga para el cante', nivel: 2, uso: 'cante',
+      descripcion: 'Cajón grave en el 1 y el 3, agudo en el 2 y el 4, muy suave.',
+      acentos: [1],
+      pistas: {
+        cajonBajo:  'x... .... o... ....',
+        cajonAgudo: '.... o... .... o...',
+      },
+      jaleos: { pasos: [0], probabilidad: 0.06 },
+    },
+  ]);
+
+  const mariana = B4('mariana', [
+    {
+      id: 'mariana-palmas', nombre: 'Mariana, palmas', nivel: 1, uso: 'estudio',
+      descripcion: 'Tango lento: el 1 en silencio y sordas en el 2, el 3 y el 4.',
+      acentos: [1, 4],
+      pistas: {
+        palmaSorda: '.... x... x... X...',
+        nudillo:    'o... .... .... ....',
+      },
+      jaleos: { pasos: [12], probabilidad: 0.06 },
+    },
+  ]);
+
+  const verdiales = TER('verdiales', 3, [
+    {
+      id: 'verdiales-palmas', nombre: 'Verdiales, palmas', nivel: 1, uso: 'estudio',
+      descripcion: 'Fandango malagueño, vivo y de tres: clara en el 1 y suaves en el 2 y el 3.',
+      acentos: [1],
+      pistas: { palmaClara: rejilla(TRES, { 1: 'X' }, 'o') },
+    },
+    {
+      id: 'verdiales-fiesta', nombre: 'Verdiales de fiesta', nivel: 2, uso: 'baile',
+      descripcion: 'Cajón grave en el 1, agudo en el 3 y claras en todos los tiempos.',
+      acentos: [1],
+      pistas: {
+        cajonBajo:  rejilla(TRES, { 1: 'X' }),
+        cajonAgudo: rejilla(TRES, { 3: 'x' }),
+        palmaClara: rejilla(TRES, { 1: 'x' }, 'o'),
+      },
+      jaleos: { pasos: [0], probabilidad: 0.12 },
+    },
+  ]);
+
+  const jaleosExtremenos = D('jaleosExtremenos', [
+    {
+      id: 'jaleos-palmas', nombre: 'Jaleos extremeños, palmas', nivel: 2, uso: 'baile',
+      descripcion: 'Primos de la bulería: se cuenta desde el 12, con claras en los acentos y sordas a contratiempo.',
+      etiquetas: DOCE_DESDE_12, acentos: AC,
+      pistas: {
+        palmaClara: rejilla(DOCE_DESDE_12, fuertes('X')),
+        palmaSorda: rejilla(DOCE_DESDE_12, {}, '.', 'o'),
+      },
+      jaleos: { pasos: [0], probabilidad: 0.15 },
+    },
+  ]);
+
+  const serranas = D('serranas', [
+    {
+      id: 'serranas-cante', nombre: 'Serranas para el cante', nivel: 2, uso: 'cante',
+      descripcion: 'Compás de seguiriya más reposado: sordas en los cinco golpes y cajón grave en el 1.',
+      acentos: SEG_ACENTOS,
+      pistas: {
+        palmaSorda: rejilla(DOCE, { 1: 'x', 3: 'o', 5: 'o', 8: 'x', 11: 'o' }),
+        cajonBajo:  rejilla(DOCE, { 1: 'x' }),
+      },
+      jaleos: { pasos: [0], probabilidad: 0.05 },
+    },
+  ]);
+
+  const FlamencoMarcajes = {
+    tangos, tientos, soleares, alegrias, bulerias, seguiriyas, fandangos,
+    rumba, sevillanas, tanguillos, soleaPorBulerias, guajiras, farruca, garrotin,
+    canaYPolo, martinete, peteneras, colombianas, zapateado, milonga, mariana, verdiales, jaleosExtremenos, serranas,
+  };
 
   Object.defineProperty(FlamencoMarcajes, 'info', {
     enumerable: false,
@@ -347,6 +685,24 @@
       seguiriyas: { nombre: 'Seguiriya',  estado: 'listo',    cuenta: 12, bpm: { min: 90,  max: 200, defecto: 130 },
                     nota: 'Escrita en 12 corcheas iguales; en la práctica los golpes largos se estiran un poco.' },
       fandangos:  { nombre: 'Fandangos',  estado: 'listo',    cuenta: 12, bpm: { min: 120, max: 220, defecto: 160 } },
+      rumba:            { nombre: 'Rumba',               estado: 'listo', grupo: 'mas',   cuenta: 4,  bpm: { min: 80,  max: 150, defecto: 110 } },
+      sevillanas:       { nombre: 'Sevillanas',          estado: 'listo', grupo: 'mas',   cuenta: 3,  bpm: { min: 150, max: 230, defecto: 190 } },
+      tanguillos:       { nombre: 'Tanguillos',          estado: 'listo', grupo: 'mas',   cuenta: 6,  bpm: { min: 150, max: 270, defecto: 210 } },
+      soleaPorBulerias: { nombre: 'Soleá por bulerías',  estado: 'listo', grupo: 'mas',   cuenta: 12, bpm: { min: 120, max: 200, defecto: 150 } },
+      guajiras:         { nombre: 'Guajiras',            estado: 'listo', grupo: 'mas',   cuenta: 12, bpm: { min: 110, max: 200, defecto: 150 } },
+      farruca:          { nombre: 'Farruca',             estado: 'listo', grupo: 'mas',   cuenta: 4,  bpm: { min: 60,  max: 130, defecto: 90 } },
+      garrotin:         { nombre: 'Garrotín',            estado: 'listo', grupo: 'mas',   cuenta: 4,  bpm: { min: 90,  max: 150, defecto: 120 } },
+      canaYPolo:        { nombre: 'Caña y polo',         estado: 'listo', grupo: 'raros', cuenta: 12, bpm: { min: 80,  max: 150, defecto: 110 } },
+      martinete:        { nombre: 'Martinete',           estado: 'listo', grupo: 'raros', cuenta: 12, bpm: { min: 80,  max: 170, defecto: 120 },
+                          nota: 'Palo seco, sin guitarra: los nudillos hacen de martillo sobre el yunque.' },
+      peteneras:        { nombre: 'Peteneras',           estado: 'listo', grupo: 'raros', cuenta: 12, bpm: { min: 80,  max: 160, defecto: 110 } },
+      colombianas:      { nombre: 'Colombianas',         estado: 'listo', grupo: 'raros', cuenta: 4,  bpm: { min: 80,  max: 140, defecto: 110 } },
+      zapateado:        { nombre: 'Zapateado',           estado: 'listo', grupo: 'raros', cuenta: 6,  bpm: { min: 140, max: 260, defecto: 190 } },
+      milonga:          { nombre: 'Milonga',             estado: 'listo', grupo: 'raros', cuenta: 4,  bpm: { min: 60,  max: 120, defecto: 85 } },
+      mariana:          { nombre: 'Mariana',             estado: 'listo', grupo: 'raros', cuenta: 4,  bpm: { min: 60,  max: 120, defecto: 85 } },
+      verdiales:        { nombre: 'Verdiales',           estado: 'listo', grupo: 'raros', cuenta: 3,  bpm: { min: 170, max: 260, defecto: 210 } },
+      jaleosExtremenos: { nombre: 'Jaleos extremeños',   estado: 'listo', grupo: 'raros', cuenta: 12, bpm: { min: 170, max: 260, defecto: 200 } },
+      serranas:         { nombre: 'Serranas',            estado: 'listo', grupo: 'raros', cuenta: 12, bpm: { min: 80,  max: 160, defecto: 110 } },
     },
   });
 
@@ -361,6 +717,23 @@
     bulerias:   { minCompases: 3, textos: ['¡Arsa!', '¡Toma que toma!', '¡Agua!', '¡Venga!', '¡Olé!', '¡Dale!'] },
     seguiriyas: { minCompases: 6, textos: ['¡Olé!', '¡Ay!', '¡Así se canta!'] },
     fandangos:  { minCompases: 4, textos: ['¡Olé!', '¡Vamos!', '¡Así se canta!', '¡Eso es!'] },
+    rumba:            { minCompases: 4, textos: ['¡Arsa!', '¡Vamos!', '¡Eso es!', '¡Olé!'] },
+    sevillanas:       { minCompases: 6, textos: ['¡Olé!', '¡Vamos!', '¡Eso es!'] },
+    tanguillos:       { minCompases: 4, textos: ['¡Arsa!', '¡Viva Cádiz!', '¡Olé!', '¡Agua!'] },
+    soleaPorBulerias: { minCompases: 4, textos: ['¡Olé!', '¡Eso es!', '¡Así se canta!'] },
+    guajiras:         { minCompases: 5, textos: ['¡Olé!', '¡Eso es!', '¡Bien!'] },
+    farruca:          { minCompases: 8, textos: ['¡Olé!', '¡Eso es!'] },
+    garrotin:         { minCompases: 5, textos: ['¡Olé!', '¡Vamos!', '¡Eso es!'] },
+    canaYPolo:        { minCompases: 8, textos: ['¡Olé!', '¡Así se canta!'] },
+    martinete:        { minCompases: 8, textos: ['¡Olé!', '¡Ay!'] },
+    peteneras:        { minCompases: 8, textos: ['¡Olé!', '¡Así se canta!'] },
+    colombianas:      { minCompases: 6, textos: ['¡Olé!', '¡Eso es!'] },
+    zapateado:        { minCompases: 5, textos: ['¡Olé!', '¡Vamos!', '¡Eso es!'] },
+    milonga:          { minCompases: 8, textos: ['¡Olé!', '¡Eso es!'] },
+    mariana:          { minCompases: 8, textos: ['¡Olé!', '¡Eso es!'] },
+    verdiales:        { minCompases: 4, textos: ['¡Olé!', '¡Vamos!', '¡Viva Málaga!'] },
+    jaleosExtremenos: { minCompases: 3, textos: ['¡Arsa!', '¡Olé!', '¡Vamos!', '¡Eso es!'] },
+    serranas:         { minCompases: 8, textos: ['¡Olé!', '¡Así se canta!'] },
   };
   Object.keys(JALEOS_PALO).forEach(p => { FlamencoMarcajes.info[p].jaleos = JALEOS_PALO[p]; });
 
