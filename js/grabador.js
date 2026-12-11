@@ -260,25 +260,11 @@
     await cargarNube();
   }
 
+  // El login está arriba a la derecha (sesion.js); aquí solo se mira si la cuenta es la del autor.
   async function revisarSesion() {
-    const cuenta = caja.querySelector('.cuenta');
-    if (!N || !N.disponible) { cuenta.hidden = true; return; }
-    const quiere = quiereAutor;
+    if (!N || !N.disponible) return;
     const usuario = await N.sesion().catch(() => null);
     admin = usuario ? await N.esAdmin() : false;
-    cuenta.hidden = !(quiere || usuario);
-    const txt = cuenta.querySelector('span'), btn = cuenta.querySelector('button');
-    if (!usuario) {
-      txt.textContent = 'Entra con Google para que lo que grabes se guarde en la web.';
-      btn.textContent = 'Entrar con Google';
-      btn.onclick = () => N.entrar();
-    } else {
-      txt.textContent = admin
-        ? 'Has entrado como autor: lo que grabes se guarda en la web y suena para todos.'
-        : 'Esta cuenta no puede subir sonidos; lo que grabes se queda en este navegador.';
-      btn.textContent = 'Salir';
-      btn.onclick = async () => { await N.salir(); admin = false; revisarSesion(); refrescar(); };
-    }
     if (admin) { try { await subirLocales(); } catch (e) { aviso('No se pudieron subir: ' + (e.message || e)); } }
   }
 
@@ -350,7 +336,7 @@
       : async () => { await borrar(j.id); refrescar(); })));
     if (!admin && quiereAutor && tomas.some(j => j.ruta)) {
       const li = document.createElement('li'); li.className = 'vacio';
-      li.innerHTML = 'Para borrar las grabaciones de la web, entra arriba con Google como autor.';
+      li.innerHTML = 'Para borrar las grabaciones de la web, entra como autor con el botón de arriba a la derecha.';
       ul.appendChild(li);
     }
     if (!tomas.length) {
@@ -374,7 +360,6 @@
     <p class="nota">Graba o sube tus propias palmas, cajón, nudillos y jaleos, y elige cuál suena.
       Para palmas, cajón y nudillos graba <b>un solo golpe</b> por toma: se corta justo en el ataque para que caiga a tiempo.
       Los jaleos, uno por toma, con su frase. Sirven también notas de voz del móvil.</p>
-    <p class="cuenta" hidden><span></span> <button class="entrar"></button></p>
     <div class="instr" role="group" aria-label="Instrumento">
       ${INSTR.map(i => `<button data-id="${i.id}">${i.nombre} <small></small></button>`).join('')}
     </div>
