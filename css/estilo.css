@@ -330,14 +330,14 @@ input[type=range]{width:100%;accent-color:var(--almagra)}
    · Secundario: blanco con borde de cal (resto de acciones).
    · Peligro: blanco con borde y letra almagra (borrar, quitar).
    · Pequeño: misma forma, para iconos dentro de listas. */
-.ed-botones button,#secuencia button,.grabador .grabar,.grabador .subir,.tomas button,.ajustes button,
+.ed-botones button,#secuencia button,.grabador .grabar,.grabador .subir,.tomas button,.ajustes button,.opciones-visual .conmutar,
 .editor-marcajes summary,.editar-marcaje,.sesion .sesion-btn{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;
   font:700 .95rem/1.2 var(--body);letter-spacing:0;padding:8px 18px;border-radius:999px;
   border:1.5px solid var(--linea);background:#fff;color:var(--tinta);cursor:pointer;
   box-shadow:0 1px 0 var(--cal-3);transition:background .12s,border-color .12s,color .12s,box-shadow .12s;text-decoration:none}
 .ed-botones button:hover:not(:disabled),#secuencia button:hover:not(:disabled),.grabador .subir:hover,.tomas button:hover,
-.ajustes button:hover,.editor-marcajes summary:hover,.editar-marcaje:hover,.sesion .sesion-btn:hover:not(:disabled){
+.ajustes button:hover,.opciones-visual .conmutar:hover,.editor-marcajes summary:hover,.editar-marcaje:hover,.sesion .sesion-btn:hover:not(:disabled){
   border-color:var(--teja);background:var(--cal)}
 /* Principal */
 .ed-botones .ed-guardar,#secuencia .sec-guardar,#secuencia .sec-play,.grabador .grabar,.sesion:not(.dentro) .sesion-btn{
@@ -481,9 +481,12 @@ button.sello{font-family:var(--display);padding:0}
 .tablao .destello{position:absolute;inset:0;border-radius:10px;pointer-events:none;opacity:0;z-index:0;
   background:radial-gradient(ellipse at 50% 35%, rgba(233,188,92,.55), rgba(212,154,42,.28) 45%, rgba(176,58,46,.10) 75%, transparent 100%)}
 .tablao > :not(.destello):not(.destello-num):not(.ajuste-sonido){position:relative;z-index:1}
-.opcion-destello{display:inline-flex;align-items:center;gap:8px;font-size:.88rem;color:var(--polvo);cursor:pointer;user-select:none}
-.opcion-destello input{accent-color:var(--almagra,#B03A2E);width:18px;height:18px}
 .tablao .destello-num{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:2}
 .destello-num{font-family:var(--display);font-size:clamp(7rem,22vw,14rem);line-height:1;color:var(--almagra);opacity:0;
   text-shadow:0 4px 30px rgba(233,188,92,.7)}
-.opciones-visual{display:flex;flex-wrap:wrap;gap:6px 18px}
+.opciones-visual{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.opciones-visual .conmutar{min-height:36px;padding:5px 14px;font-size:.9rem}
+.opciones-visual .conmutar[aria-pressed="true"]{background:var(--almagra);border-color:var(--almagra);color:#fff;box-shadow:inset 0 2px 4px rgba(0,0,0,.2)}
+.opciones-visual .conmutar[aria-pressed="true"]:hover{background:var(--almagra-2);border-color:var(--almagra-2);color:#fff}
+.visual-ayuda{font-size:.82rem;color:var(--polvo)}
+.opciones-visual [hidden]{display:none}
