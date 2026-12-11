@@ -122,6 +122,12 @@
     return { pcm: normalizar(mono.slice(ini, fin), sr, 8), sr };
   }
 
+  const quiereAutor = /[?&]autor\b/.test(location.search);
+  if (quiereAutor) {   // el autor va directo a la pestaña de Sonidos
+    const t = document.querySelector('[data-tab="panelSonidos"]');
+    if (t) setTimeout(() => t.click(), 0);
+  }
+
   // ---------- Estado ----------
   let admin = false;
   let nube = [];        // [{id, instrumento, texto, ruta, pcm, sr}]
@@ -257,7 +263,7 @@
   async function revisarSesion() {
     const cuenta = caja.querySelector('.cuenta');
     if (!N || !N.disponible) { cuenta.hidden = true; return; }
-    const quiere = /[?&]autor\b/.test(location.search);
+    const quiere = quiereAutor;
     const usuario = await N.sesion().catch(() => null);
     admin = usuario ? await N.esAdmin() : false;
     cuenta.hidden = !(quiere || usuario);
@@ -315,14 +321,19 @@
     const tomas = tomasDe(actual), esJaleo = actual === 'jaleo';
     usar.innerHTML = '';
     const op = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; usar.appendChild(o); };
-    if (!esJaleo) op('sintetico', 'Sonido sintético');
-    op('todas', esJaleo ? 'Todas las grabadas (según el palo)' : 'Todas mis grabaciones, alternando');
-    if (!esJaleo) tomas.forEach(j => op(clave(j), 'Solo: ' + j.texto));
+    if (!esJaleo) op('sintetico', 'El sonido de serie del metrónomo');
+    if (tomas.length) op('todas', tomas.length > 1 ? `Mis ${tomas.length} grabaciones, turnándose` : 'Mi grabación');
+    if (!esJaleo && tomas.length > 1) tomas.forEach(j => op(clave(j), 'Solo esta: ' + j.texto));
     let e = eleccion[actual] || 'auto';
     if (e === 'auto') e = esJaleo || tomas.length ? 'todas' : 'sintetico';
     if (![...usar.options].some(o => o.value === e)) e = tomas.length ? 'todas' : 'sintetico';
     usar.value = e;
     caja.querySelector('.fila-usar').hidden = esJaleo;
+    caja.querySelector('.ayuda-usar').textContent = e === 'sintetico'
+      ? 'Suena el sonido que trae el metrónomo, generado por el navegador.'
+      : e === 'todas' && tomas.length > 1
+        ? 'En cada golpe suena una de tus grabaciones, cambiando entre ellas para que no suene siempre igual, como unas palmas de verdad.'
+        : 'Suena siempre la misma grabación.';
   }
 
   async function refrescar() {
@@ -337,6 +348,11 @@
           catch (e) { aviso('No se pudo borrar: ' + (e.message || e)); }
         } : null)
       : async () => { await borrar(j.id); refrescar(); })));
+    if (!admin && quiereAutor && tomas.some(j => j.ruta)) {
+      const li = document.createElement('li'); li.className = 'vacio';
+      li.innerHTML = 'Para borrar las grabaciones de la web, entra arriba con Google como autor.';
+      ul.appendChild(li);
+    }
     if (!tomas.length) {
       ul.innerHTML = actual === 'jaleo'
         ? '<li class="vacio">Aún no hay jaleos grabados, así que no sonará ninguno.</li>'
@@ -367,7 +383,8 @@
       <button class="grabar">● Grabar</button>
       <label class="subir">⬆ Subir audios<input type="file" accept="audio/*,.m4a,.mp3,.wav,.ogg,.opus,.aac,.amr,.3gp" multiple hidden></label>
     </div>
-    <label class="fila-usar">Suena: <select class="usar" aria-label="Qué sonido usar"></select></label>
+    <div class="fila-usar"><label>¿Qué suena en el metrónomo? <select class="usar"></select></label>
+      <small class="ayuda-usar"></small></div>
     <p class="aviso" role="status"></p>
     <ul class="tomas"></ul>`;
 
@@ -380,7 +397,7 @@
   caja.querySelector('.usar').onchange = e => {
     eleccion[actual] = e.target.value;
     localStorage.setItem(ELECCION, JSON.stringify(eleccion));
-    aplicar();
+    aplicar(); pintarEleccion();
   };
   const entrada = caja.querySelector('.subir input');
   entrada.onchange = () => {
