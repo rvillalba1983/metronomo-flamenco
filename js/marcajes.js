@@ -668,6 +668,300 @@
     },
   ]);
 
+  // =====================================================================================
+  // MARCAJES EXTRA: más variedad por palo (contratiempos, cajón, cante, baile, cierres)
+  // =====================================================================================
+  const CONTRA = (c) => rejilla(DOCE, {}, '.', c);
+  const CONTRA12 = (c) => rejilla(DOCE_DESDE_12, {}, '.', c);
+
+  tangos.push(...B4('tangos', [
+    {
+      id: 'tangos-sordas-contra', nombre: 'Sordas a contratiempo', nivel: 1, uso: 'cante',
+      descripcion: 'Solo palmas sordas en el "y" de cada tiempo, muy suaves: un colchón para el cante.',
+      acentos: [1],
+      pistas: { palmaSorda: '..o. ..o. ..o. ..x.' },
+      jaleos: { pasos: [12], probabilidad: 0.10 },
+    },
+    {
+      id: 'tangos-cajon-sencillo', nombre: 'Cajón sencillo', nivel: 1, uso: 'estudio',
+      descripcion: 'Grave en el 1 y el 3, agudo en el 2 y el 4. Para empezar con el cajón.',
+      acentos: [1, 3],
+      pistas: {
+        cajonBajo:  'X... .... X... ....',
+        cajonAgudo: '.... x... .... x...',
+      },
+    },
+    {
+      id: 'tangos-llamada', nombre: 'Llamada (corte en el 3)', nivel: 3, uso: 'baile',
+      descripcion: 'Para practicar el remate: palmas y cajón fuertes en el 1, 2 y 3, y silencio en el 4.',
+      acentos: [1, 2, 3],
+      pistas: {
+        palmaClara: 'X.x. X.x. X... ....',
+        cajonBajo:  'X... X... X... ....',
+      },
+    },
+  ]));
+
+  tientos.push(...[
+    {
+      id: 'tientos-baile', nombre: 'Tientos para el baile', nivel: 3, uso: 'baile',
+      descripcion: 'Cajón con el arrastre del tresillo y claras en el 2, el 3 y el 4.',
+      acentos: [1, 4],
+      pistas: {
+        cajonBajo:  'X.. ... x.. ...',
+        cajonAgudo: '... x.o ... X..',
+        palmaClara: '... x.. x.. x..',
+      },
+      jaleos: { pasos: [9], probabilidad: 0.10 },
+    },
+    {
+      id: 'tientos-contratiempo', nombre: 'Tientos a contratiempo', nivel: 2, uso: 'estudio',
+      descripcion: 'Sordas en el tiempo y claras en la última parte del tresillo, para sentir el arrastre.',
+      acentos: [1, 4],
+      pistas: {
+        palmaSorda: 'x.. x.. x.. X..',
+        palmaClara: '..o ..o ..o ..x',
+      },
+    },
+  ].map(d => marcaje('tientos', Object.assign({ pulsosPorCompas: 4, subdivision: 3 }, d))));
+
+  soleares.push(...D('soleares', [
+    {
+      id: 'solea-contratiempo', nombre: 'Soleá a contratiempo', nivel: 2, uso: 'estudio',
+      descripcion: 'Sordas en los acentos y claras en todos los contratiempos.',
+      acentos: AC,
+      pistas: { palmaSorda: SOLO_ACENTOS('x'), palmaClara: CONTRA('o') },
+    },
+    {
+      id: 'solea-cajon', nombre: 'Soleá con cajón', nivel: 2, uso: 'estudio',
+      descripcion: 'Grave en el 3 y el 10, agudo en el 6, el 8 y el 12.',
+      acentos: AC,
+      pistas: {
+        cajonBajo:  rejilla(DOCE, { 3: 'X', 10: 'X' }),
+        cajonAgudo: rejilla(DOCE, { 6: 'x', 8: 'x', 12: 'x' }),
+      },
+    },
+    {
+      id: 'solea-cierre', nombre: 'Cierre en el 10', nivel: 3, uso: 'baile',
+      descripcion: 'Para practicar el cierre: golpes fuertes hasta el 10 y silencio en el 11 y el 12.',
+      acentos: [3, 6, 8, 10],
+      pistas: {
+        palmaClara: rejilla(DOCE, { 3: 'X', 6: 'X', 7: 'x', 8: 'X', 9: 'x', 10: 'X' }),
+        cajonBajo:  rejilla(DOCE, { 10: 'X' }),
+      },
+    },
+  ]));
+
+  alegrias.push(...D('alegrias', [
+    {
+      id: 'alegrias-contratiempo', nombre: 'Alegrías a contratiempo', nivel: 2, uso: 'estudio',
+      descripcion: 'Sordas en los acentos y claras vivas en todos los contratiempos.',
+      acentos: AC,
+      pistas: { palmaSorda: SOLO_ACENTOS('x'), palmaClara: CONTRA('x') },
+    },
+    {
+      id: 'alegrias-cajon', nombre: 'Alegrías con cajón', nivel: 2, uso: 'estudio',
+      descripcion: 'Grave en el 12 y el 3, agudo en el 6, el 8 y el 10, con fantasmas en los contratiempos.',
+      acentos: AC,
+      pistas: {
+        cajonBajo:  rejilla(DOCE, { 3: 'x', 12: 'X' }),
+        cajonAgudo: rejilla(DOCE, { 6: 'X', 8: 'x', 10: 'X', '4+': 'o', '9+': 'o' }),
+      },
+    },
+    {
+      id: 'alegrias-cierre', nombre: 'Cierre de alegrías', nivel: 3, uso: 'baile',
+      descripcion: 'Golpes fuertes hasta el 10 y silencio en el 11 y el 12, como en los cierres del baile.',
+      acentos: [3, 6, 8, 10],
+      pistas: {
+        palmaClara: rejilla(DOCE, { 3: 'X', 6: 'X', 7: 'x', 8: 'X', 9: 'x', 10: 'X' }),
+        cajonBajo:  rejilla(DOCE, { 10: 'X' }),
+      },
+    },
+  ]));
+
+  bulerias.push(...D('bulerias', [
+    {
+      id: 'bulerias-cante', nombre: 'Bulerías para el cante', nivel: 2, uso: 'cante',
+      descripcion: 'Sordas suaves en los acentos y nudillo en el 12, para dejar sitio a la letra.',
+      etiquetas: DOCE_DESDE_12, acentos: AC,
+      pistas: {
+        palmaSorda: rejilla(DOCE_DESDE_12, fuertes('o')),
+        nudillo:    rejilla(DOCE_DESDE_12, { 12: 'x' }),
+      },
+      jaleos: { pasos: [0], probabilidad: 0.12 },
+    },
+    {
+      id: 'bulerias-seis', nombre: 'Bulerías en seis', nivel: 2, uso: 'estudio',
+      descripcion: 'La bulería partida en dos medios compases: apoyos en el 12, el 3, el 6 y el 9.',
+      etiquetas: DOCE_DESDE_12, acentos: [12, 3, 6, 9],
+      pistas: { palmaClara: rejilla(DOCE_DESDE_12, { 12: 'X', 3: 'x', 6: 'X', 9: 'x' }, 'o') },
+    },
+    {
+      id: 'bulerias-cierre', nombre: 'Cierre en el 10', nivel: 3, uso: 'baile',
+      descripcion: 'Para practicar el cierre: claras fuertes hasta el 10 y silencio en el 11.',
+      etiquetas: DOCE_DESDE_12, acentos: [12, 3, 6, 8, 10],
+      pistas: {
+        palmaClara: rejilla(DOCE_DESDE_12, { 12: 'x', 3: 'X', 6: 'X', 7: 'x', 8: 'X', 10: 'X' }),
+        cajonBajo:  rejilla(DOCE_DESDE_12, { 10: 'X' }),
+      },
+    },
+  ]));
+
+  seguiriyas.push(...D('seguiriyas', [
+    {
+      id: 'seguiriya-contratiempo', nombre: 'Seguiriya a contratiempo', nivel: 2, uso: 'estudio',
+      descripcion: 'Sordas en los cinco golpes y claras suaves a contratiempo.',
+      acentos: SEG_ACENTOS,
+      pistas: {
+        palmaSorda: rejilla(DOCE, { 1: 'X', 3: 'x', 5: 'x', 8: 'x', 11: 'x' }),
+        palmaClara: rejilla(DOCE, { '1+': 'o', '3+': 'o', '5+': 'o', '8+': 'o', '11+': 'o' }),
+      },
+    },
+  ]));
+
+  fandangos.push(...D('fandangos', [
+    {
+      id: 'fandangos-contratiempo', nombre: 'Fandangos a contratiempo', nivel: 2, uso: 'estudio',
+      descripcion: 'Sordas en cada tiempo con apoyo cada tres y claras a contratiempo.',
+      acentos: [1, 4, 7, 10],
+      pistas: {
+        palmaSorda: rejilla(DOCE, { 1: 'X', 4: 'x', 7: 'X', 10: 'x' }, 'o'),
+        palmaClara: CONTRA('o'),
+      },
+    },
+  ]));
+
+  rumba.push(...B4('rumba', [
+    {
+      id: 'rumba-cante', nombre: 'Rumba para el cante', nivel: 1, uso: 'cante',
+      descripcion: 'Sordas a contratiempo y cajón grave suave en el 1.',
+      acentos: [2, 4],
+      pistas: { palmaSorda: '..o. ..x. ..o. ..x.', cajonBajo: 'x... .... .... ....' },
+      jaleos: { pasos: [12], probabilidad: 0.10 },
+    },
+    {
+      id: 'rumba-fiesta', nombre: 'Rumba de fiesta', nivel: 3, uso: 'baile',
+      descripcion: 'Palmas redobladas a contratiempo y cajón completo.',
+      acentos: [2, 4],
+      pistas: {
+        palmaClara: '..xx ..xx ..xx ..xx',
+        cajonBajo:  'X... ..x. x... ....',
+        cajonAgudo: '.... X... .... X...',
+      },
+      jaleos: { pasos: [12], probabilidad: 0.15 },
+    },
+  ]));
+
+  sevillanas.push(...TER('sevillanas', 3, [
+    {
+      id: 'sevillanas-cante', nombre: 'Sevillanas para el cante', nivel: 1, uso: 'cante',
+      descripcion: 'Sordas suaves con el 1 apoyado.',
+      acentos: [1],
+      pistas: { palmaSorda: rejilla(TRES, { 1: 'x' }, 'o') },
+      jaleos: { pasos: [0], probabilidad: 0.08 },
+    },
+  ]));
+
+  tanguillos.push(...TER('tanguillos', 6, [
+    {
+      id: 'tanguillos-cante', nombre: 'Tanguillos para el cante', nivel: 1, uso: 'cante',
+      descripcion: 'Sordas en el 1 y el 4 y nudillo suave en el 3 y el 6.',
+      acentos: [1, 4],
+      pistas: {
+        palmaSorda: rejilla(SEIS, { 1: 'x', 4: 'x' }),
+        nudillo:    rejilla(SEIS, { 3: 'o', 6: 'o' }),
+      },
+      jaleos: { pasos: [0], probabilidad: 0.12 },
+    },
+  ]));
+
+  soleaPorBulerias.push(...D('soleaPorBulerias', [
+    {
+      id: 'spb-baile', nombre: 'Soleá por bulerías para el baile', nivel: 3, uso: 'baile',
+      descripcion: 'Claras en los acentos, sordas a contratiempo y cajón grave en el 12 y el 3.',
+      etiquetas: DOCE_DESDE_12, acentos: AC,
+      pistas: {
+        palmaClara: rejilla(DOCE_DESDE_12, fuertes('X')),
+        palmaSorda: CONTRA12('o'),
+        cajonBajo:  rejilla(DOCE_DESDE_12, { 12: 'X', 3: 'x' }),
+        cajonAgudo: rejilla(DOCE_DESDE_12, { 8: 'x', 10: 'x' }),
+      },
+      jaleos: { pasos: [0], probabilidad: 0.12 },
+    },
+  ]));
+
+  guajiras.push(...D('guajiras', [
+    {
+      id: 'guajiras-baile', nombre: 'Guajiras para el baile', nivel: 2, uso: 'baile',
+      descripcion: 'Claras en los acentos y cajón grave en el 12, con aire cadencioso.',
+      etiquetas: DOCE_DESDE_12, acentos: AC,
+      pistas: {
+        palmaClara: rejilla(DOCE_DESDE_12, fuertes('x')),
+        cajonBajo:  rejilla(DOCE_DESDE_12, { 12: 'X' }),
+        cajonAgudo: rejilla(DOCE_DESDE_12, { 6: 'o', 10: 'o' }),
+      },
+      jaleos: { pasos: [0], probabilidad: 0.08 },
+    },
+  ]));
+
+  farruca.push(...B4('farruca', [
+    {
+      id: 'farruca-remate', nombre: 'Remate de farruca', nivel: 3, uso: 'baile',
+      descripcion: 'Golpes secos en semicorcheas que cortan en el 4, para practicar los remates.',
+      acentos: [1, 4],
+      pistas: {
+        palmaClara: 'X.xx x.xx x.xx X...',
+        cajonBajo:  'X... .... .... X...',
+      },
+    },
+  ]));
+
+  garrotin.push(...B4('garrotin', [
+    {
+      id: 'garrotin-cante', nombre: 'Garrotín para el cante', nivel: 1, uso: 'cante',
+      descripcion: 'Sordas suaves en el 2 y el 4 y nudillo en el 1.',
+      acentos: [2, 4],
+      pistas: { palmaSorda: '.... x... .... x...', nudillo: 'o... .... .... ....' },
+      jaleos: { pasos: [12], probabilidad: 0.08 },
+    },
+  ]));
+
+  zapateado.push(...TER('zapateado', 6, [
+    {
+      id: 'zapateado-redoble', nombre: 'Zapateado redoblado', nivel: 3, uso: 'baile',
+      descripcion: 'Claras en todas las corcheas con el 1 y el 4 fuertes: para subir la intensidad.',
+      acentos: [1, 4],
+      pistas: { palmaClara: rejilla(SEIS, { 1: 'X', 4: 'X' }, 'o', 'o') },
+    },
+  ]));
+
+  jaleosExtremenos.push(...D('jaleosExtremenos', [
+    {
+      id: 'jaleos-cajon', nombre: 'Jaleos extremeños con cajón', nivel: 3, uso: 'baile',
+      descripcion: 'Cajón grave en el 12 y el 6, agudo en el 3, el 8 y el 10, y claras en los acentos.',
+      etiquetas: DOCE_DESDE_12, acentos: AC,
+      pistas: {
+        cajonBajo:  rejilla(DOCE_DESDE_12, { 12: 'X', 6: 'x' }),
+        cajonAgudo: rejilla(DOCE_DESDE_12, { 3: 'x', 8: 'X', 10: 'X' }),
+        palmaClara: rejilla(DOCE_DESDE_12, fuertes('x')),
+      },
+      jaleos: { pasos: [0], probabilidad: 0.15 },
+    },
+  ]));
+
+  canaYPolo.push(...D('canaYPolo', [
+    {
+      id: 'cana-baile', nombre: 'Caña y polo para el baile', nivel: 3, uso: 'baile',
+      descripcion: 'Claras en los acentos, cajón grave en el 3 y el 10, y agudo en el 12.',
+      acentos: AC,
+      pistas: {
+        palmaClara: SOLO_ACENTOS('x'),
+        cajonBajo:  rejilla(DOCE, { 3: 'X', 10: 'X' }),
+        cajonAgudo: rejilla(DOCE, { 12: 'x' }),
+      },
+    },
+  ]));
+
   const FlamencoMarcajes = {
     tangos, tientos, soleares, alegrias, bulerias, seguiriyas, fandangos,
     rumba, sevillanas, tanguillos, soleaPorBulerias, guajiras, farruca, garrotin,

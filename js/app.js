@@ -86,10 +86,28 @@
   });
 
   /* ---------- Marcajes ---------- */
+  const USOS = [['', 'Todos'], ['estudio', 'Estudio'], ['cante', 'Cante'], ['baile', 'Baile']];
+  let filtroUso = '';
+  function pintarFiltro() {
+    const caja = $('#filtroUso'); if (!caja) return;
+    caja.innerHTML = '';
+    const lista = marcajes(palo);
+    if (!lista.some(m => m.uso === filtroUso)) filtroUso = '';
+    USOS.forEach(([u, texto]) => {
+      const n = u ? lista.filter(m => m.uso === u).length : lista.length;
+      if (!n) return;
+      const b = document.createElement('button');
+      b.textContent = `${texto} (${n})`;
+      b.setAttribute('aria-pressed', u === filtroUso);
+      b.onclick = () => { filtroUso = u; pintarMarcajes(); };
+      caja.appendChild(b);
+    });
+  }
   function pintarMarcajes() {
+    pintarFiltro();
     const caja = $('#marcajes'); caja.innerHTML = '';
     const actual = Motor.estado().marcaje;
-    marcajes(palo).forEach(m => {
+    marcajes(palo).filter(m => !filtroUso || m.uso === filtroUso).forEach(m => {
       const b = document.createElement('button');
       b.className = 'marcaje'; b.setAttribute('aria-pressed', m.id === actual);
       b.innerHTML = `<div class="etiquetas"><span class="etq ${m.uso}">${m.uso}</span><span class="etq">nivel ${m.nivel}</span></div>

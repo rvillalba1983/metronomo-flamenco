@@ -213,3 +213,8 @@ input[type=range]{width:100%;accent-color:var(--almagra)}
 .sesion:not(.dentro) .sesion-btn{background:var(--almagra);border-color:var(--almagra);color:#fff}
 .sesion-btn:hover{border-color:var(--teja)}
 .sesion-btn:disabled{opacity:.5;cursor:wait}
+/* Filtro de marcajes por uso */
+.filtro-uso{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.filtro-uso button{border:1px solid var(--linea);background:#fff;border-radius:999px;padding:5px 13px;font-weight:600;font-size:.88rem;color:var(--tinta);cursor:pointer}
+.filtro-uso button:hover{border-color:var(--teja)}
+.filtro-uso button[aria-pressed="true"]{background:var(--azul);border-color:var(--azul);color:#fff}
