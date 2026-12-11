@@ -64,6 +64,8 @@
 
     let tramos = [];
     let i = -1, inicioTramo = 0, compasesTramo = 0, activo = false, avisado = false, reloj = null;
+    let pausa = null;       // {i, enTramo, compasesTramo} si está en pausa: se puede seguir desde ahí
+    let terminada = false;  // llegó al final (se queda en el visor hasta cerrarla)
     let pendiente = null;   // tramo ya pedido al motor, que entra en el compás siguiente
 
     function actual() { return tramos[i]; }
@@ -99,7 +101,7 @@
     function alCompas() {
       if (!activo) return;
       if (pendiente !== null) {
-        if (pendiente < 0) { detener(); op.onFin(); return; }
+        if (pendiente < 0) { terminar(); return; }
         entrarEn(pendiente, true);
       }
       const t = actual();
@@ -129,9 +131,10 @@
       const total = tramos.reduce((s, x) => s + segundosDe(x, op.tiemposPorCompas(x.palo)), 0);
       const previo = tramos.slice(0, Math.max(0, i)).reduce((s, x) => s + segundosDe(x, op.tiemposPorCompas(x.palo)), 0);
       const durT = t ? segundosDe(t, op.tiemposPorCompas(t.palo)) : 0;
-      const enTramo = t ? Math.min(durT, (t.unidad === 'compases' ? fraccionTramo() * durT : ahora() - inicioTramo)) : 0;
+      const enTramo = !t ? 0 : terminada ? durT : pausa ? Math.min(durT, t.unidad === 'compases' ? pausa.compasesTramo / t.duracion * durT : pausa.enTramo)
+        : Math.min(durT, (t.unidad === 'compases' ? fraccionTramo() * durT : ahora() - inicioTramo));
       return {
-        activo, indice: i, tramo: t,
+        activo, pausada: !!pausa, terminada, indice: i, tramo: t,
         bpmActual: t ? bpmEn(t, fraccionTramo()) : null,
         quedaTramo: durT - enTramo,
         transcurrido: previo + enTramo, total,
@@ -139,21 +142,62 @@
       };
     }
 
-    function iniciar(lista) {
-      if (lista) tramos = lista.map(tramo);
-      if (!tramos.length) return;
-      activo = true;
-      entrarEn(0);
-      motor.start();
+    function arrancarReloj() {
       clearInterval(reloj);
       reloj = setInterval(() => op.onProgreso(estado()), 250);
     }
 
-    function detener() {
+    function iniciar(lista) {
+      if (lista) tramos = lista.map(tramo);
+      if (!tramos.length) return;
+      pausa = null; terminada = false;
+      activo = true;
+      entrarEn(0);
+      motor.start();
+      arrancarReloj();
+    }
+
+    // Pausa: para el sonido pero recuerda el tramo y lo que llevaba, para seguir desde ahí.
+    function pausar() {
       if (!activo) return;
-      activo = false; clearInterval(reloj); reloj = null;
-      motor.stop(); i = -1;
+      const t = actual();
+      pausa = { i, enTramo: ahora() - inicioTramo, compasesTramo };
+      activo = false; clearInterval(reloj); reloj = null; pendiente = null;
+      if (motor.estado().sonando) motor.stop();
       op.onProgreso(estado());
+    }
+
+    function reanudar() {
+      if (!pausa) return iniciar();
+      if (!tramos.length) return;
+      i = Math.min(pausa.i, tramos.length - 1);
+      const t = actual();
+      inicioTramo = ahora() - pausa.enTramo; compasesTramo = pausa.compasesTramo;
+      avisado = false; pendiente = null; pausa = null; terminada = false;
+      activo = true;
+      pedir(t, bpmEn(t, fraccionTramo()));
+      op.onCambio(i, t);
+      motor.start();
+      arrancarReloj();
+    }
+
+    // Llega al final: se para y se queda en el visor como terminada.
+    function terminar() {
+      activo = false; clearInterval(reloj); reloj = null; pendiente = null;
+      pausa = null; terminada = true;
+      motor.stop();
+      op.onProgreso(estado());
+      op.onFin();
+    }
+
+    // Cerrar del todo: se olvida dónde iba.
+    function detener() {
+      const habia = activo || pausa || terminada;
+      activo = false; clearInterval(reloj); reloj = null; pendiente = null;
+      pausa = null; terminada = false;
+      if (motor.estado().sonando) motor.stop();
+      i = -1;
+      if (habia) op.onProgreso(estado());
     }
 
     // Saltar a otro tramo: entra en el compás siguiente.
@@ -164,10 +208,11 @@
     }
 
     motor.onCompas(alCompas);
-    if (motor.onStop) motor.onStop(() => { if (activo) { activo = false; clearInterval(reloj); i = -1; op.onFin(); } });
+    // Si se para desde fuera (botón grande, barra espaciadora…), queda en pausa
+    if (motor.onStop) motor.onStop(() => { if (activo) { pausar(); op.onPausa && op.onPausa(); } });
 
     return {
-      iniciar, detener, saltar, estado,
+      iniciar, detener, pausar, reanudar, saltar, estado,
       setTramos(l) { tramos = l.map(tramo); },
       getTramos() { return tramos.slice(); },
       set repetir(v) { op.repetir = !!v; },
@@ -255,7 +300,7 @@
       </div>
       <div class="sec-estado" hidden>
         <div class="sec-cab"><span class="sec-etiqueta">Secuencia</span><span class="sec-ahora"></span>
-          <span class="sec-mini"><button type="button" class="sec-p-ant" title="Tramo anterior">⏮</button><button type="button" class="sec-p-parar" title="Parar la secuencia">■ Parar</button><button type="button" class="sec-p-sig" title="Tramo siguiente">⏭</button></span></div>
+          <span class="sec-mini"><button type="button" class="sec-p-ant" title="Tramo anterior">⏮</button><button type="button" class="sec-p-parar" title="Pausar la secuencia">⏸ Pausa</button><button type="button" class="sec-p-sig" title="Tramo siguiente">⏭</button><button type="button" class="sec-p-reiniciar" title="Empezar la secuencia desde el principio">↺</button><button type="button" class="sec-p-cerrar" title="Cerrar la secuencia">✕</button></span></div>
         <div class="sec-cifras">
           <div><small>Cambio en</small><b class="sec-cambio">0:00</b></div>
           <div><small>Total</small><b class="sec-total-t">0:00 / 0:00</b></div>
@@ -277,7 +322,8 @@
       tiemposPorCompas: cfg.tiemposPorCompas,
       onCambio: (i) => marcarActivo(i),
       onProgreso: pintarEstado,
-      onFin: () => { pintarParado(); },
+      onFin: () => pintarModo(),
+      onPausa: () => pintarModo(),
     });
 
     // Marcajes propios nuevos o borrados: recargar listas y repintar
@@ -354,7 +400,7 @@
       const pl = plantillas.find(x => x.id === e.target.value); if (!pl) return;
       tramos = pl.tramos.map(t => S.tramo(Object.assign({}, t))); abierta = null;
       $('.sec-desc').textContent = pl.descripcion; $('.sec-desc').hidden = false;
-      e.target.value = ''; pintarLista(); seq.setTramos(tramos); pintarMias(); mostrarEditor(true);
+      e.target.value = ''; cerrarSecuencia(); pintarLista(); seq.setTramos(tramos); pintarMias(); mostrarEditor(true);
     };
     pintarPlantillas();
 
@@ -398,7 +444,7 @@
       if (!t) return;
       tramos = t.map(S.tramo);
       abierta = fila ? { origen, nombre: fila.nombre, id: fila.id, fila } : { origen, nombre: clave };
-      e.target.value = ''; pintarLista(); seq.setTramos(tramos); pintarMias(); mostrarEditor(true);
+      e.target.value = ''; cerrarSecuencia(); pintarLista(); seq.setTramos(tramos); pintarMias(); mostrarEditor(true);
     };
     $('.sec-guardar').onclick = async () => {
       // La de otra persona no se pisa: se guarda una copia tuya
@@ -419,7 +465,7 @@
         try { await nube.borrar(abierta.fila); } catch (e) { alert('No se pudo borrar: ' + (e.message || e)); return; }
         abierta = null; await refrescarNube();
       } else { S.borrar(abierta.nombre); abierta = null; pintarMias(); }
-      if (seq.estado().activo) { seq.detener(); pintarParado(); }
+      cerrarSecuencia();
       tramos = []; seq.setTramos(tramos); mostrarEditor(false);
     };
     if (nube) nube.alCambiarSesion(refrescarNube);
@@ -432,18 +478,30 @@
     };
 
     $('.sec-repetir').onchange = e => { seq.repetir = e.target.checked; };
-    $('.sec-play').onclick = () => {
-      if (seq.estado().activo) { seq.detener(); pintarParado(); return; }
-      seq.iniciar(tramos);
-      $('.sec-play').textContent = '■ Parar';
-      $('.sec-ant').disabled = $('.sec-sig').disabled = false;
-      $('.sec-estado').hidden = false;
-      pintarMarcas();
-      if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    };
+    // Empezar / pausar / seguir (botón de abajo y el del visor hacen lo mismo)
+    function alternarSecuencia() {
+      const e = seq.estado();
+      if (e.activo) seq.pausar();
+      else if (e.pausada) seq.reanudar();
+      else { seq.iniciar(tramos); pintarMarcas(); if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      pintarModo();
+    }
+    function cerrarSecuencia() { seq.detener(); pintarModo(); }
+    $('.sec-play').onclick = alternarSecuencia;
+    $('.sec-p-parar').onclick = alternarSecuencia;
+    $('.sec-p-reiniciar').onclick = () => { seq.detener(); seq.iniciar(tramos); pintarMarcas(); pintarModo(); };
+    $('.sec-p-cerrar').onclick = cerrarSecuencia;
     $('.sec-ant').onclick = $('.sec-p-ant').onclick = () => seq.saltar(-1);
     $('.sec-sig').onclick = $('.sec-p-sig').onclick = () => seq.saltar(1);
-    $('.sec-p-parar').onclick = () => { if (seq.estado().activo) seq.detener(); pintarParado(); };
+    // Con la secuencia en pausa, el botón grande y la barra espaciadora la siguen donde iba
+    const seguirSiPausada = e => {
+      if (!seq.estado().pausada || (motor.estado && motor.estado().sonando)) return;
+      if (e.type === 'keydown' && (e.code !== 'Space' || e.target.closest('input, select, textarea'))) return;
+      e.preventDefault(); e.stopImmediatePropagation(); alternarSecuencia();
+    };
+    const play = document.getElementById('play');
+    if (play) play.addEventListener('click', seguirSiPausada, true);
+    document.addEventListener('keydown', seguirSiPausada, true);
     // Rayitas en la barra total donde empieza cada tramo
     function pintarMarcas() {
       const dur = tramos.map(t => S.segundosDe(t, cfg.tiemposPorCompas(t.palo)));
@@ -455,17 +513,24 @@
     function marcarActivo(i) {
       lista.querySelectorAll('li').forEach((li, k) => li.classList.toggle('activo', k === i));
     }
-    function pintarParado() {
-      $('.sec-play').textContent = '▶ Empezar secuencia';
-      $('.sec-ant').disabled = $('.sec-sig').disabled = true;
-      $('.sec-estado').hidden = true; marcarActivo(-1);
+    // Sonando, en pausa, terminada o cerrada: la secuencia sigue en el visor hasta que se cierra
+    function pintarModo() {
+      const e = seq.estado(), visible = e.activo || e.pausada || e.terminada;
+      $('.sec-play').textContent = e.activo ? '⏸ Pausar secuencia' : e.pausada ? '▶ Seguir secuencia' : '▶ Empezar secuencia';
+      $('.sec-ant').disabled = $('.sec-sig').disabled = $('.sec-p-ant').disabled = $('.sec-p-sig').disabled = !e.activo;
+      $('.sec-p-parar').textContent = e.activo ? '⏸ Pausa' : e.pausada ? '▶ Seguir' : '▶ Otra vez';
+      $('.sec-p-parar').title = e.activo ? 'Pausar la secuencia' : e.pausada ? 'Seguir donde iba' : 'Volver a empezar';
+      $('.sec-etiqueta').textContent = e.activo ? 'Secuencia' : e.pausada ? 'En pausa' : 'Terminada';
+      estadoEl.classList.toggle('pausada', !e.activo);
+      $('.sec-estado').hidden = !visible;
+      if (visible) pintarEstado(e); else marcarActivo(-1);
     }
     function nombreTramo(t, i) {
       const marc = (cfg.marcajes[t.palo] || {})[t.marcaje] || t.marcaje;
       return `${t.nombre ? esc(t.nombre) + ' · ' : ''}${esc(cfg.palos[t.palo] || t.palo)}, ${esc(marc)}`;
     }
     function pintarEstado(e) {
-      if (!e.activo || !e.tramo) return;
+      if (!e.tramo) return;
       $('.sec-ahora').innerHTML = `<b>Tramo ${e.indice + 1}/${tramos.length}</b> · ${nombreTramo(e.tramo)} · <b>${e.bpmActual} bpm</b>`;
       $('.sec-cambio').textContent = S.formatoTiempo(e.quedaTramo);
       $('.sec-total-t').textContent = `${S.formatoTiempo(e.transcurrido)} / ${S.formatoTiempo(e.total)}`;
@@ -484,7 +549,7 @@
       if (!si) $('.sec-desc').hidden = true;
     }
     $('.sec-nueva').onclick = () => {
-      if (seq.estado().activo) { seq.detener(); pintarParado(); }
+      cerrarSecuencia();
       const p = $('.sec-filtro').value || paloActual();
       const marc = Object.keys(cfg.marcajes[p] || {})[0];
       const inf = (global.FlamencoMarcajes && global.FlamencoMarcajes.info && global.FlamencoMarcajes.info[p]) || {};
@@ -537,6 +602,7 @@
   function adaptar(M) {
     return {
       configurar: c => M.configurar(c),
+      estado: () => M.estado(),
       start: () => { if (!(M.estado && M.estado().sonando)) M.start(); },
       stop: () => M.stop(),
       onCompas: fn => M.on('compas', fn),

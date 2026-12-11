@@ -100,7 +100,7 @@
   function fijarBpm(v) {
     v = Math.round(Math.max(+$('#bpm').min, Math.min(+$('#bpm').max, v)));
     pref.bpm[palo] = v; guardar();
-    Motor.configurar({ bpm: v });
+    Motor.configurar({ bpm: v }, { ya: true });
     $('#bpm').value = v; $('#bpmVal').textContent = v;
   }
   $('#bpm').addEventListener('input', e => fijarBpm(+e.target.value));

@@ -2,13 +2,14 @@
 window.__sonda = function (palo, bpm, segundos, cambioCada) {
   return new Promise(async (fin) => {
     const M = FlamencoMarcajes, Mo = FlamencoMotor, S = FlamencoSonidos;
-    const lista = M[palo].filter(m => !m.propio);
+    const lista = M[palo].filter(m => !m.propio && (!window.__soloMarcaje || m.id === window.__soloMarcaje));
     const r = { palo, bpm, sonidos: 0, fueraDeRejilla: 0, noEnPatron: 0, tarde: 0, recolocados: 0, deriva: 0,
       pasos: 0, saltos: 0, luzMal: 0, rejillaMal: 0, fuerzaMal: 0, lag: [], compases: 0, marcajes: new Set(), errores: [] };
     document.querySelectorAll('#palos button').forEach(b => { if (b.textContent.trim().startsWith(M.info[palo].nombre) && b.textContent.trim().length <= M.info[palo].nombre.length + 1) b.click(); });
     Mo.configurar({ palo, marcaje: lista[0].id, bpm });
     const orig = S.play.bind(S);
     let T0 = null, d = null, ultimoPaso = null;
+    const porCompas = {};  // golpes que han sonado en cada compás (para ver si falta alguno)
     S.play = (inst, t, o) => {
       const ctx = Mo.ctx, m = Mo.marcaje();
       if (inst !== 'jaleo') {
@@ -20,6 +21,7 @@ window.__sonda = function (palo, bpm, segundos, cambioCada) {
         if (err > 1e-6) r.fueraDeRejilla++;
         r.deriva = Math.max(r.deriva, err);
         if (!(m.pistas[inst] && m.pistas[inst][((k % total) + total) % total] > 0)) r.noEnPatron++;
+        const c = Math.floor(k / total); porCompas[c] = (porCompas[c] || 0) + 1;
       }
       return orig(inst, t, o);
     };
@@ -59,6 +61,13 @@ window.__sonda = function (palo, bpm, segundos, cambioCada) {
       r.lag.sort((a, b) => a - b);
       const q = p => r.lag.length ? +r.lag[Math.floor(p * (r.lag.length - 1))].toFixed(3) : null;
       r.luzRetraso = { mediana: q(0.5), p95: q(0.95), max: q(1) };
+      // Con un solo marcaje: cada compás completo debe tener todos sus golpes
+      if (window.__soloMarcaje) {
+        const m = lista[0]; let esperados = 0;
+        for (const k in m.pistas) esperados += m.pistas[k].filter(v => v > 0).length;
+        r.faltan = 0;
+        for (let c = 0; c < r.compases - 1; c++) r.faltan += Math.max(0, esperados - (porCompas[c] || 0));
+      }
       delete r.lag; r.marcajes = r.marcajes.size; r.deriva = +r.deriva.toExponential(1);
       fin(r);
     }, segundos * 1000);

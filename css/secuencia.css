@@ -34,3 +34,9 @@
 .sec-prog-total { height: 8px; }
 .sec-marcas i { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; }
 @media (max-width: 560px) { .sec-mini { margin-left: 0; } .sec-cifras b { font-size: 1.2rem; } }
+
+/* Secuencia en pausa o terminada: se queda en el visor, más apagada */
+.sec-estado.pausada .sec-etiqueta { background: var(--ocre, #c8902f); }
+.sec-estado.pausada .sec-prog div { opacity: .55; }
+.sec-mini .sec-p-cerrar { padding: .25rem .55rem; }
+.sec-mini button:disabled { opacity: .4; cursor: default; }
