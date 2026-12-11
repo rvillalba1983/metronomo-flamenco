@@ -31,7 +31,12 @@
     caja.classList.add('dentro');
     caja.classList.toggle('autor', admin);
     quien.textContent = (admin ? '● Autor · ' : '● ') + nombre.split(' ')[0];
-    quien.title = (u.email || '') + (admin ? ' — autor: puedes borrar lo de todos' : ' — lo que guardes va a la web y lo ve todo el mundo');
+    const lleno = !admin && (await N.registro().catch(() => 'ok')) === 'lleno';
+    caja.classList.toggle('lleno', lleno);
+    if (lleno) quien.textContent += ' · solo en tu navegador';
+    quien.title = (u.email || '') + (admin ? ' — autor: puedes borrar lo de todos'
+      : lleno ? ' — el metrónomo ha llegado al máximo de 200 usuarios: lo que guardes se queda en este navegador'
+      : ' — lo que guardes va a la web y lo ve todo el mundo (hasta 20 marcajes, 20 secuencias y 2 audios de cada sonido)');
     btn.textContent = 'Salir';
     btn.title = 'Cerrar sesión';
     btn.disabled = false;

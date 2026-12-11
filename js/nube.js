@@ -50,6 +50,7 @@
   }
 
   let idsAdmin = null, listaAdmin = [];
+  const registros = {};
   const API = {
     disponible: !!sb,
     async listar() {
@@ -80,12 +81,29 @@
       return idsAdmin = idsAdmin || sb.rpc('metronomo_admin_ids').then(r => (r.data || []).map(x => typeof x === 'string' ? x : Object.values(x)[0]), () => []).then(ids => (listaAdmin = ids));
     },
     esOficial(f) { return !!f && (!f.autor || listaAdmin.includes(f.autor)); },
+    // null si no hay sesión o si la web está llena (200 usuarios): entonces todo se guarda en el navegador
     async yo() {
       const u = await API.sesion().catch(() => null);
       if (!u) return null;
       const nombre = (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || (u.email || '').split('@')[0] || 'Anónimo';
+      if ((await API.registro()) === 'lleno') return null;
       return { id: u.id, nombre, admin: await API.esAdmin() };
     },
+    // Alta en el metrónomo y último acceso (supabase/limites.sql): 'ok' | 'lleno'. Una vez por usuario y carga.
+    async registro() {
+      const u = await API.sesion().catch(() => null);
+      if (!u) return null;
+      if (registros[u.id]) return registros[u.id];
+      const nombre = (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || null;
+      return registros[u.id] = sb.rpc('metronomo_entrar', { p_nombre: nombre })
+        .then(r => r.error ? 'ok' : r.data, () => 'ok');   // sin limites.sql todavía: como antes
+    },
+    // Cuánto lleva guardado quien ha entrado: {admin, usuarios, marcajes, secuencias, audios: {instrumento: n}}
+    async cuentas() {
+      const r = await sb.rpc('metronomo_mis_cuentas');
+      return r.error ? null : r.data;
+    },
+    LIMITES: { usuarios: 200, audios: 2, marcajes: 20, secuencias: 20 },
     async esAdmin() {
       if (!sb || !(await API.sesion())) return false;
       const { data, error } = await sb.rpc('es_admin_metronomo');

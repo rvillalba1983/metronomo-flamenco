@@ -192,6 +192,10 @@
       if (datosDe(inst).golpe) limpio.pcm = ajustarLargo(limpio.pcm, limpio.sr, inst);
       const t = texto || `${datosDe(inst).nombre} ${tomasDe(inst).length + 1}`;
       if (yo) {
+        const lim = (N.LIMITES || {}).audios || 2;
+        if (!yo.admin && nube.filter(j => j.instrumento === inst && j.autor === yo.id).length >= lim) {
+          throw new Error(`Límite: puedes tener ${lim} audios de ${datosDe(inst).nombre.toLowerCase()} en la web. Borra uno de los tuyos para subir otro.`);
+        }
         aviso('Subiendo a la web…');
         await N.subir({ instrumento: inst, texto: t, sr: limpio.sr, pcm: limpio.pcm });
         await cargarNube();
@@ -242,7 +246,10 @@
       try {
         const r = await procesar(await f.arrayBuffer(), inst, texto);
         if (!r) mal.push(f.name + ' (no se oye nada)'); else bien++;
-      } catch (e) { mal.push(f.name + ' (formato no compatible)'); }
+      } catch (e) {
+        if (/^Límite/.test(e.message || '')) { aviso(e.message); await refrescar(); return; }
+        mal.push(f.name + ' (formato no compatible)');
+      }
     }
     aviso((bien ? `${bien} audio(s) añadidos a ${datosDe(inst).nombre}${texto ? ' como «' + texto + '»' : ''}${yo ? ' en la web' : ' en este navegador'}.` : '') +
           (mal.length ? ' No se pudieron usar: ' + mal.join(', ') + '.' : ''));
@@ -299,7 +306,11 @@
     const usuario = await N.sesion().catch(() => null);
     yo = usuario ? await N.yo().catch(() => null) : null;
     admin = !!(yo && yo.admin);
-    if (admin) { try { await subirLocales(); } catch (e) { aviso('No se pudieron subir: ' + (e.message || e)); } }
+    if (admin) {
+      try { await subirLocales(); } catch (e) { aviso('No se pudieron subir: ' + (e.message || e)); }
+      // restos de usuarios borrados por inactividad (la base de datos no puede borrar los archivos)
+      if (N.limpiarHuerfanos) N.limpiarHuerfanos().catch(() => {});
+    }
   }
 
   // ---------- Interfaz ----------
@@ -464,6 +475,7 @@
       grabando = null; pintarBoton();
       aviso(e && e.name === 'NotAllowedError'
         ? 'Hace falta dar permiso al micrófono para grabar.'
+        : /^Límite/.test(e && e.message || '') ? e.message
         : 'No se ha podido grabar: ' + (e && e.message || e));
     });
   };

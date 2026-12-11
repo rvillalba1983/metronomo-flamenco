@@ -210,7 +210,8 @@
       if (window.FlamencoApp) window.FlamencoApp.elegirMarcaje(d.palo, d.id);
     } catch (e) {
       console.error(e);
-      estado('No se pudo guardar en la web' + (/metronomo_marcajes/.test(e.message || '') ? ': falta crear la tabla (supabase/marcajes.sql).' : '.') + ' Lo guardo en este navegador.', true);
+      const msg = e.message || '';
+      estado((/^Límite/.test(msg) ? msg : 'No se pudo guardar en la web' + (/metronomo_marcajes/.test(msg) ? ': falta crear la tabla (supabase/marcajes.sql).' : '.')) + ' Lo guardo en este navegador.', true);
       try { P.guardarLocal(d); st.id = d.id; pintarCampos(); } catch (e2) { /* nada */ }
     } finally { btn.disabled = false; }
   });

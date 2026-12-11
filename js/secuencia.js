@@ -461,7 +461,7 @@
         bpmFinal: t.bpmFinal || null, duracion: t.duracion, unidad: t.unidad }));
       if (yo) {
         try { await nube.guardar(n, limpios); abierta = { origen: 'web', nombre: n }; await refrescarNube(); }
-        catch (e) { alert('No se pudo guardar en la web: ' + (e.message || e)); }
+        catch (e) { const m = e.message || String(e); alert(/^Límite/.test(m) ? m : 'No se pudo guardar en la web: ' + m); }
       } else {
         S.guardar(n, limpios); abierta = { origen: 'local', nombre: n }; pintarMias();
       }
