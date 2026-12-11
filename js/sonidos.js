@@ -244,19 +244,25 @@
     });
     delete crudas[nombre];
   }
-  let ultimaToma = null;
+  const ultimaToma = {};
   function tocarMuestra(nombre, t, vel, dest, opciones, listaDada) {
     let lista = listaDada || muestras[nombre];
     // si hay una grabación de la frase pedida, se usa esa
     const texto = opciones && opciones.texto;
     const iguales = texto ? lista.filter(b => b.texto === texto) : [];
     if (iguales.length) lista = iguales;
-    // evitar repetir la misma toma dos veces seguidas
-    if (lista.length > 1) lista = lista.filter(b => b !== ultimaToma);
     const s = ctx.createBufferSource();
-    s.buffer = lista[Math.floor(Math.random() * lista.length)];
-    ultimaToma = s.buffer;
-    s.playbackRate.value = 1 + azar(0.02);
+    // Por defecto suena SIEMPRE la misma toma, sin variar el tono: el compás no cambia de timbre.
+    // Solo se turnan las tomas si se pide (API.alternar[nombre]) o en los jaleos (frases distintas).
+    const turnar = nombre === 'jaleo' || API.alternar[nombre];
+    if (turnar && lista.length > 1) {
+      const ultima = ultimaToma[nombre];
+      const resto = lista.filter(b => b !== ultima);           // no repetir la misma dos veces seguidas
+      s.buffer = resto[Math.floor(Math.random() * resto.length)];
+    } else {
+      s.buffer = lista[0];
+    }
+    ultimaToma[nombre] = s.buffer;
     const g = ctx.createGain();
     g.gain.value = vel;
     s.connect(g).connect(dest);
@@ -342,7 +348,12 @@
 
     // true = ignorar los sonidos de serie grabados y usar la síntesis
     soloSintesis: false,
-    tieneDeSerie(nombre) { return !!(deSerie[nombre] && deSerie[nombre].length); },
+    // instrumento -> true para turnar entre sus tomas grabadas (si no, siempre la primera)
+    alternar: {},
+    tieneDeSerie(nombre) {
+      const R = global.FlamencoSonidosReales;
+      return !!((deSerie[nombre] && deSerie[nombre].length) || (R && R.sonidos && R.sonidos[nombre] && R.sonidos[nombre].length));
+    },
 
     // Exponente de la curva de dinámica (1 = lineal; más alto = acentos más marcados)
     contraste: 2.4,

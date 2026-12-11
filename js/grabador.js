@@ -141,10 +141,12 @@
       const tomas = tomasDe(i.id);
       let e = eleccion[i.id] || 'auto';
       let usar;
-      if (e === 'sintetico') usar = [];
-      else if (e === 'todas' || e === 'auto') usar = tomas;
+      if (e === 'sintetico' || e === 'serie-turnar') usar = [];
+      else if (e === 'todas') usar = tomas;
       else usar = tomas.filter(j => clave(j) === e);
-      if (e !== 'sintetico' && e !== 'todas' && e !== 'auto' && !usar.length) usar = tomas;   // la toma elegida ya no existe
+      // 'auto' o toma elegida que ya no existe: la primera grabación (siempre la misma)
+      if (e !== 'sintetico' && e !== 'serie-turnar' && e !== 'todas' && !usar.length) usar = tomas.slice(0, 1);
+      S.alternar[i.id] = e === 'todas' || e === 'serie-turnar';
       S.ponerGrabaciones(i.id, usar.map(j => ({ pcm: j.pcm, sr: j.sr, texto: j.texto })));
     });
   }
@@ -306,19 +308,24 @@
     const tomas = tomasDe(actual), esJaleo = actual === 'jaleo';
     usar.innerHTML = '';
     const op = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; usar.appendChild(o); };
-    if (!esJaleo) op('sintetico', 'El sonido de serie del metrónomo');
-    if (tomas.length) op('todas', tomas.length > 1 ? `Mis ${tomas.length} grabaciones, turnándose` : 'Mi grabación');
-    if (!esJaleo && tomas.length > 1) tomas.forEach(j => op(clave(j), 'Solo esta: ' + j.texto));
+    if (!esJaleo) {
+      op('sintetico', 'Sonido de serie, siempre el mismo');
+      if (S.tieneDeSerie && S.tieneDeSerie(actual)) op('serie-turnar', 'Sonido de serie, turnando varias tomas');
+    }
+    if (!esJaleo) tomas.forEach(j => op(clave(j), 'Mi grabación: ' + j.texto + ' (siempre la misma)'));
+    if (tomas.length > 1 || esJaleo) op('todas', esJaleo ? 'Todas las grabadas' : `Mis ${tomas.length} grabaciones, turnándose`);
     let e = eleccion[actual] || 'auto';
-    if (e === 'auto') e = esJaleo || tomas.length ? 'todas' : 'sintetico';
+    if (e === 'auto') e = esJaleo ? 'todas' : tomas.length ? clave(tomas[0]) : 'sintetico';
     if (![...usar.options].some(o => o.value === e)) e = tomas.length ? 'todas' : 'sintetico';
     usar.value = e;
     caja.querySelector('.fila-usar').hidden = esJaleo;
     caja.querySelector('.ayuda-usar').textContent = e === 'sintetico'
-      ? 'Suena el sonido que trae el metrónomo: grabaciones reales de palmas flamencas, cajón y nudillos.'
-      : e === 'todas' && tomas.length > 1
-        ? 'En cada golpe suena una de tus grabaciones, cambiando entre ellas para que no suene siempre igual, como unas palmas de verdad.'
-        : 'Suena siempre la misma grabación.';
+      ? 'Suena siempre el mismo golpe de serie (grabación real), sin cambios de timbre.'
+      : e === 'serie-turnar'
+        ? 'Cada golpe usa una toma de serie distinta: más natural, pero el timbre va cambiando.'
+        : e === 'todas'
+          ? 'Cada golpe usa una de tus grabaciones: más natural, pero el timbre va cambiando.'
+          : 'Suena siempre esta grabación, sin cambios de timbre.';
   }
 
   async function refrescar() {
