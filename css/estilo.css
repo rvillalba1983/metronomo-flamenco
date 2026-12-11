@@ -271,3 +271,14 @@ input[type=range]{width:100%;accent-color:var(--almagra)}
 .ed-estado{margin:10px 0 0;font-size:.9rem;color:var(--verde)}
 .ed-estado.error{color:var(--almagra)}
 @media (max-width:560px){.ed-fila{grid-template-columns:70px 1fr}}
+
+/* Cuadrados de cada parte del tiempo, entre los números y los golpes */
+.pista.cuenta{margin-bottom:4px}
+.pista.cuenta > span{font-weight:700;color:var(--azul)}
+.celda.cuadro{height:30px;display:grid;place-items:center;font-size:.72rem;font-weight:700;line-height:1;
+  color:var(--polvo);background:transparent;border:1.5px solid var(--linea);border-radius:5px;box-shadow:none;font-variant-numeric:tabular-nums}
+.celda.cuadro.t{border-color:var(--azul);color:var(--azul);background:var(--cal-2);font-size:.85rem}
+.celda.cuadro.t.fuerte{border-color:var(--almagra);color:var(--almagra)}
+.celda.cuadro.ahora{background:var(--ocre-2);color:var(--tinta);outline:none;border-color:var(--ocre)}
+/* Separación clara entre tiempos en todas las filas */
+.celdas > .celda.t:not(:first-child){margin-left:4px}

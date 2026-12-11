@@ -182,6 +182,24 @@
     const rej = $('#rejilla'); rej.innerHTML = '';
     const total = m.pulsosPorCompas * m.subdivision;
     celdasPorPaso = Array.from({ length: total }, () => []);
+    // Fila de cuadrados: un cuadrado por cada parte del tiempo, con el número del tiempo
+    // en la primera y «y» a mitad, para ver en qué parte de cada tiempo cae cada golpe.
+    const sub = m.subdivision, etiquetaParte = k => {
+      if (sub === 2) return 'y';
+      if (sub === 4) return k === 2 ? 'y' : '·';
+      return '·';
+    };
+    const cuenta = document.createElement('div'); cuenta.className = 'pista cuenta';
+    cuenta.innerHTML = `<span>Tiempo</span><div class="celdas" style="grid-template-columns:repeat(${total},1fr)"></div>`;
+    const cc = cuenta.querySelector('.celdas');
+    for (let i = 0; i < total; i++) {
+      const c = document.createElement('div'), k = i % sub, t = Math.floor(i / sub);
+      const n = m.etiquetas ? m.etiquetas[t] : t + 1;
+      c.className = 'celda cuadro' + (k === 0 ? ' t' : '') + (k === 0 && acentos.includes(n) ? ' fuerte' : '');
+      c.textContent = k === 0 ? n : etiquetaParte(k);
+      cc.appendChild(c); celdasPorPaso[i].push(c);
+    }
+    rej.appendChild(cuenta);
     Object.keys(m.pistas).forEach(inst => {
       const fila = document.createElement('div'); fila.className = 'pista';
       fila.innerHTML = `<span>${NOMBRE_PISTA[inst] || inst}</span><div class="celdas" style="grid-template-columns:repeat(${total},1fr)"></div>`;
