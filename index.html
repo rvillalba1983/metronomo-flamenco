@@ -16,8 +16,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/estilo.css?v=50">
-<link rel="stylesheet" href="css/secuencia.css?v=50">
+<link rel="stylesheet" href="css/estilo.css?v=52">
+<link rel="stylesheet" href="css/secuencia.css?v=52">
 </head>
 <body>
 <header class="hero">
@@ -28,7 +28,7 @@
     <h1>Metrónomo flamenco</h1>
     <p class="lema">Palmas, cajón y nudillos con el compás de cada palo, <em>desde el Albaicín</em>.</p>
   </div>
-  <img class="paisaje" src="img/albaicin.svg?v=50" alt="" width="1200" height="240">
+  <img class="paisaje" src="img/albaicin.svg?v=52" alt="" width="1200" height="240">
   <div class="palos-zona">
     <div class="wrap"><nav class="palos" id="palos" aria-label="Palos"></nav></div>
   </div>
@@ -74,13 +74,14 @@
           <span class="visual-ayuda">En cada acento se ilumina el fondo y sale grande su número.</span>
         </div>
         <div class="opciones-extra">
-          <label title="Antes del primer compás suenan unos nudillos para que sepas cuándo entra el 1">Cuenta de entrada
-            <select id="cuentaEntrada">
-              <option value="0">Sin cuenta</option>
-              <option value="mitad">Medio compás</option>
-              <option value="1">Un compás</option>
-            </select>
-          </label>
+          <div class="cuenta-entrada" title="Antes del primer compás suenan unos nudillos para que sepas cuándo entra el 1">
+            <span id="cuentaEtq">Cuenta de entrada</span>
+            <div class="segmentado" id="cuentaEntrada" role="radiogroup" aria-labelledby="cuentaEtq">
+              <button type="button" role="radio" data-v="0" aria-checked="true">Sin cuenta</button>
+              <button type="button" role="radio" data-v="mitad" aria-checked="false">½ compás</button>
+              <button type="button" role="radio" data-v="1" aria-checked="false">1 compás</button>
+            </div>
+          </div>
           <label title="Con auriculares Bluetooth el sonido llega tarde y la luz se adelanta: súbelo hasta que coincidan">Retraso de la luz
             <input type="range" id="retrasoLuz" min="0" max="400" step="10" value="0" aria-describedby="retrasoAyuda">
             <output id="retrasoVal">0 ms</output>
@@ -123,20 +124,20 @@
   <div class="zocalo" aria-hidden="true"></div>
 </footer>
 
-<script charset="utf-8" src="js/sonidos.js?v=50"></script>
-<script charset="utf-8" src="js/sonidos-reales.js?v=50"></script>
-<script charset="utf-8" src="js/marcajes.js?v=50"></script>
-<script charset="utf-8" src="js/marcajes-propios.js?v=50"></script>
-<script charset="utf-8" src="js/motor.js?v=50"></script>
-<script charset="utf-8" src="js/app.js?v=50"></script>
-<script charset="utf-8" src="js/movil.js?v=50"></script>
-<script charset="utf-8" src="js/plantillas.js?v=50"></script>
-<script charset="utf-8" src="js/secuencia.js?v=50"></script>
+<script charset="utf-8" src="js/sonidos.js?v=52"></script>
+<script charset="utf-8" src="js/sonidos-reales.js?v=52"></script>
+<script charset="utf-8" src="js/marcajes.js?v=52"></script>
+<script charset="utf-8" src="js/marcajes-propios.js?v=52"></script>
+<script charset="utf-8" src="js/motor.js?v=52"></script>
+<script charset="utf-8" src="js/app.js?v=52"></script>
+<script charset="utf-8" src="js/movil.js?v=52"></script>
+<script charset="utf-8" src="js/plantillas.js?v=52"></script>
+<script charset="utf-8" src="js/secuencia.js?v=52"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script charset="utf-8" src="js/nube.js?v=50"></script>
-<script charset="utf-8" src="js/grabador.js?v=50"></script>
-<script charset="utf-8" src="js/sesion.js?v=50"></script>
-<script charset="utf-8" src="js/editor-marcajes.js?v=50"></script>
-<script charset="utf-8" src="js/pwa.js?v=50"></script>
+<script charset="utf-8" src="js/nube.js?v=52"></script>
+<script charset="utf-8" src="js/grabador.js?v=52"></script>
+<script charset="utf-8" src="js/sesion.js?v=52"></script>
+<script charset="utf-8" src="js/editor-marcajes.js?v=52"></script>
+<script charset="utf-8" src="js/pwa.js?v=52"></script>
 </body>
 </html>

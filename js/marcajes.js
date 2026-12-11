@@ -1272,6 +1272,38 @@
       nuevos.forEach(d => lista.push(Object.assign({}, base, d)));
     });
   })();
+  // ---------- Solo nudillos (11-dic, pedido de Lito): en todos los palos, también en el martinete ----------
+  (function () {
+    const contra = sub => sub === 2 ? 1 : 2;
+    Object.keys(FlamencoMarcajes).forEach(palo => {
+      const lista = FlamencoMarcajes[palo];
+      const ref = lista.find(m => m.uso === 'estudio') || lista[0];
+      const n = ref.pulsosPorCompas, sub = ref.subdivision, largo = n * sub;
+      const etq = ref.etiquetas, acentos = ref.acentos.slice();
+      const pulsoDe = lab => etq ? etq.indexOf(lab) : lab - 1;
+      const principal = acentos.includes(1) ? 1 : acentos[acentos.length - 1];
+      const esAcento = i => acentos.some(a => pulsoDe(a) === i);
+      const vel = i => pulsoDe(principal) === i ? 1 : esAcento(i) ? 0.7 : 0.4;
+      const base = { pulsosPorCompas: n, subdivision: sub, acentos, uso: 'estudio' };
+      if (etq) base.etiquetas = etq.slice();
+      const nombre = (FlamencoMarcajes.info[palo] || {}).nombre || palo;
+      const tiempos = new Array(largo).fill(0), conY = new Array(largo).fill(0);
+      for (let i = 0; i < n; i++) {
+        tiempos[i * sub] = vel(i);
+        conY[i * sub] = vel(i);
+        if (!esAcento((i + 1) % n) || sub < 2) continue;
+        conY[i * sub + contra(sub)] = 0.4;            // un golpecito antes de cada acento
+      }
+      // en palos de pocos acentos (tangos…) el golpecito va en todos los «y»
+      if (acentos.length <= 2) for (let i = 0; i < n; i++) conY[i * sub + contra(sub)] = conY[i * sub + contra(sub)] || 0.4;
+      lista.push(Object.assign({}, base, { id: palo + '-solo-nudillos', nombre: 'Solo nudillos', nivel: 1,
+        descripcion: `Nudillos en la mesa en cada tiempo: fuertes en los acentos de ${nombre} y suaves en el resto.`,
+        pistas: { nudillo: tiempos } }));
+      lista.push(Object.assign({}, base, { id: palo + '-solo-nudillos-contra', nombre: 'Solo nudillos con contratiempo', nivel: 2,
+        descripcion: 'Como el anterior, con golpes suaves en el contratiempo que empujan hacia los acentos.',
+        pistas: { nudillo: conY } }));
+    });
+  })();
 
   // ---------- Compás en silencio (para secuencias) ----------
   // No suena nada, pero el compás sigue contando y se ve. En una secuencia sirve para

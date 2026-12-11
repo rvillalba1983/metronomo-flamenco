@@ -173,13 +173,14 @@
   /* ---------- Marcajes ---------- */
   const USOS = [['', 'Todos'], ['estudio', 'Estudio'], ['cante', 'Cante'], ['baile', 'Baile']];
   let filtroUso = '';
-  // Por instrumento: solo palmas, solo cajón o mezcla (según qué pistas suenan)
-  const INSTRS = [['', 'Cualquier instrumento'], ['palmas', 'Solo palmas'], ['cajon', 'Solo cajón']];
+  // Por instrumento: solo palmas, solo cajón, solo nudillos o mezcla (según qué pistas suenan)
+  const INSTRS = [['', 'Cualquier instrumento'], ['palmas', 'Solo palmas'], ['cajon', 'Solo cajón'], ['nudillos', 'Solo nudillos']];
   let filtroInst = '';
   const tipoDe = m => {
     const k = Object.keys(m.pistas || {}).filter(x => (m.pistas[x] || []).some(v => v > 0));
     if (k.length && k.every(x => x.startsWith('palma'))) return 'palmas';
     if (k.length && k.every(x => x.startsWith('cajon'))) return 'cajon';
+    if (k.length && k.every(x => x === 'nudillo')) return 'nudillos';
     return 'mezcla';
   };
   const pasaFiltro = m => (!filtroUso || m.uso === filtroUso) && (!filtroInst || tipoDe(m) === filtroInst);
@@ -394,11 +395,25 @@
     const aplicar = () => {
       Motor.cuentaEntrada = pref.cuentaEntrada === 'mitad' ? 'mitad' : +pref.cuentaEntrada || 0;
       Motor.retrasoLuz = (+pref.retrasoLuz || 0) / 1000;
-      if (sel) sel.value = String(pref.cuentaEntrada || 0);
+      if (sel) sel.querySelectorAll('button').forEach(b => {
+        const si = b.dataset.v === String(pref.cuentaEntrada || 0);
+        b.setAttribute('aria-checked', si); b.tabIndex = si ? 0 : -1;
+      });
       if (rango) rango.value = +pref.retrasoLuz || 0;
       if (val) val.textContent = (+pref.retrasoLuz || 0) + ' ms';
     };
-    if (sel) sel.onchange = () => { pref.cuentaEntrada = sel.value === 'mitad' ? 'mitad' : +sel.value; guardar(); aplicar(); };
+    const elegir = v => { pref.cuentaEntrada = v === 'mitad' ? 'mitad' : +v; guardar(); aplicar(); };
+    if (sel) {
+      const bs = [...sel.querySelectorAll('button')];
+      bs.forEach(b => { b.onclick = () => elegir(b.dataset.v); });
+      // Flechas: como un grupo de opciones
+      sel.addEventListener('keydown', e => {
+        const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
+        e.preventDefault(); e.stopPropagation();
+        const i = bs.findIndex(b => b.getAttribute('aria-checked') === 'true'), b = bs[(i + d + bs.length) % bs.length];
+        elegir(b.dataset.v); b.focus();
+      });
+    }
     if (rango) rango.oninput = () => { pref.retrasoLuz = +rango.value; guardar(); aplicar(); };
     aplicar();
   })();
