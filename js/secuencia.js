@@ -254,13 +254,23 @@
         <label><input type="checkbox" class="sec-repetir"> Repetir al acabar</label>
       </div>
       <div class="sec-estado" hidden>
-        <div class="sec-ahora"></div>
-        <div class="sec-reloj"></div>
-        <div class="sec-prog"><div></div></div>
+        <div class="sec-cab"><span class="sec-etiqueta">Secuencia</span><span class="sec-ahora"></span>
+          <span class="sec-mini"><button type="button" class="sec-p-ant" title="Tramo anterior">⏮</button><button type="button" class="sec-p-parar" title="Parar la secuencia">■ Parar</button><button type="button" class="sec-p-sig" title="Tramo siguiente">⏭</button></span></div>
+        <div class="sec-cifras">
+          <div><small>Cambio en</small><b class="sec-cambio">0:00</b></div>
+          <div><small>Total</small><b class="sec-total-t">0:00 / 0:00</b></div>
+          <div><small>Queda</small><b class="sec-queda">0:00</b></div>
+        </div>
+        <div class="sec-prog sec-prog-tramo" title="Tramo actual"><div></div></div>
+        <div class="sec-prog sec-prog-total" title="Secuencia completa"><div></div><span class="sec-marcas"></span></div>
         <div class="sec-luego"></div>
       </div>
       </div>`;
-    const $ = c => raiz.querySelector(c);
+    // El estado de la secuencia se muestra en el panel del compás de arriba, no aquí abajo.
+    const estadoEl = raiz.querySelector('.sec-estado');
+    const panel = document.getElementById('compas'), rejillaEl = document.getElementById('rejilla');
+    if (panel && rejillaEl) { estadoEl.classList.add('en-panel'); rejillaEl.after(estadoEl); }
+    const $ = c => raiz.querySelector(c) || (estadoEl.matches(c) ? estadoEl : estadoEl.querySelector(c));
     const lista = $('.sec-lista');
 
     const seq = S.crearSecuenciador(motor, {
@@ -412,9 +422,19 @@
       $('.sec-play').textContent = '■ Parar';
       $('.sec-ant').disabled = $('.sec-sig').disabled = false;
       $('.sec-estado').hidden = false;
+      pintarMarcas();
+      if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
-    $('.sec-ant').onclick = () => seq.saltar(-1);
-    $('.sec-sig').onclick = () => seq.saltar(1);
+    $('.sec-ant').onclick = $('.sec-p-ant').onclick = () => seq.saltar(-1);
+    $('.sec-sig').onclick = $('.sec-p-sig').onclick = () => seq.saltar(1);
+    $('.sec-p-parar').onclick = () => { if (seq.estado().activo) seq.detener(); pintarParado(); };
+    // Rayitas en la barra total donde empieza cada tramo
+    function pintarMarcas() {
+      const dur = tramos.map(t => S.segundosDe(t, cfg.tiemposPorCompas(t.palo)));
+      const total = dur.reduce((a, b) => a + b, 0) || 1;
+      let acc = 0;
+      $('.sec-marcas').innerHTML = dur.slice(0, -1).map(d => { acc += d; return `<i style="left:${(100 * acc / total).toFixed(2)}%"></i>`; }).join('');
+    }
 
     function marcarActivo(i) {
       lista.querySelectorAll('li').forEach((li, k) => li.classList.toggle('activo', k === i));
@@ -431,8 +451,12 @@
     function pintarEstado(e) {
       if (!e.activo || !e.tramo) return;
       $('.sec-ahora').innerHTML = `<b>Tramo ${e.indice + 1}/${tramos.length}</b> · ${nombreTramo(e.tramo)} · <b>${e.bpmActual} bpm</b>`;
-      $('.sec-reloj').textContent = `Cambio en ${S.formatoTiempo(e.quedaTramo)} · Total ${S.formatoTiempo(e.transcurrido)} / ${S.formatoTiempo(e.total)}`;
-      $('.sec-prog div').style.width = (100 * e.transcurrido / e.total).toFixed(1) + '%';
+      $('.sec-cambio').textContent = S.formatoTiempo(e.quedaTramo);
+      $('.sec-total-t').textContent = `${S.formatoTiempo(e.transcurrido)} / ${S.formatoTiempo(e.total)}`;
+      $('.sec-queda').textContent = S.formatoTiempo(e.total - e.transcurrido);
+      const durT = S.segundosDe(e.tramo, cfg.tiemposPorCompas(e.tramo.palo)) || 1;
+      $('.sec-prog-tramo div').style.width = Math.min(100, 100 * (1 - e.quedaTramo / durT)).toFixed(1) + '%';
+      $('.sec-prog-total div').style.width = (100 * e.transcurrido / e.total).toFixed(1) + '%';
       $('.sec-luego').innerHTML = e.siguiente ? `Después: ${nombreTramo(e.siguiente)} a ${e.siguiente.bpm} bpm` : 'Último tramo';
     }
 
