@@ -3,12 +3,12 @@
  *
  * window.JaleosNube:
  *   disponible            hay cliente de Supabase
- *   listar()              -> [{id, texto, ruta, duracion}]   (público)
+ *   listar()              -> [{id, instrumento, texto, ruta, duracion}]   (público)
  *   descargar(j)          -> {pcm, sr}                       (público)
  *   sesion()              -> usuario o null
  *   esAdmin()             -> true si puede subir/borrar
  *   entrar(), salir()     login con Google
- *   subir({pcm, sr, texto}), borrar(j)                        (solo admin)
+ *   subir({pcm, sr, texto, instrumento}), borrar(j)           (solo admin)
  * Lo que se puede hacer lo deciden las reglas de la base de datos (supabase/jaleos.sql).
  */
 (function () {
@@ -50,7 +50,8 @@
       if (!sb) return [];
       const { data, error } = await sb.from('jaleos').select('id,texto,ruta,duracion').order('creado');
       if (error) throw error;
-      return data || [];
+      // el instrumento va en la carpeta del archivo (palmaClara/123.wav); sin carpeta, es un jaleo
+      return (data || []).map(j => Object.assign({ instrumento: j.ruta.includes('/') ? j.ruta.split('/')[0] : 'jaleo' }, j));
     },
     async descargar(j) {
       const url = sb.storage.from(BUCKET).getPublicUrl(j.ruta).data.publicUrl;
@@ -76,8 +77,9 @@
     },
     salir() { return sb.auth.signOut(); },
     alCambiarSesion(fn) { if (sb) sb.auth.onAuthStateChange(() => fn()); },
-    async subir({ pcm, sr, texto }) {
-      const ruta = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.wav`;
+    async subir({ pcm, sr, texto, instrumento }) {
+      const carpeta = instrumento && instrumento !== 'jaleo' ? instrumento + '/' : '';
+      const ruta = `${carpeta}${Date.now()}-${Math.random().toString(36).slice(2, 8)}.wav`;
       const up = await sb.storage.from(BUCKET).upload(ruta, aWav(pcm, sr), { contentType: 'audio/wav' });
       if (up.error) throw up.error;
       const { error } = await sb.from('jaleos').insert({ texto, ruta, duracion: +(pcm.length / sr).toFixed(2) });

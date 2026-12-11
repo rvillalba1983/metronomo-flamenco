@@ -122,3 +122,10 @@ input[type=range]{width:100%;accent-color:var(--rojo)}
 .jaleos-propios h4{margin:14px 0 0;font-size:.85rem;color:var(--laton);text-transform:uppercase;letter-spacing:.06em}
 .grabador .subir{border:1px solid var(--laton);color:var(--laton-2);border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer}
 .grabador .subir:hover{background:var(--madera-2)}
+.jaleos-propios .instr{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.jaleos-propios .instr button{border:1px solid var(--veta);background:var(--noche);border-radius:999px;padding:6px 12px;font-weight:600;font-size:.9rem}
+.jaleos-propios .instr button[aria-pressed="true"]{background:var(--laton);border-color:var(--laton);color:var(--noche)}
+.jaleos-propios .instr small{font-weight:700;margin-left:4px;opacity:.8}
+.jaleos-propios .fila-usar{display:flex;gap:10px;align-items:center;margin-top:10px;font-weight:600}
+.jaleos-propios .fila-usar[hidden]{display:none}
+.jaleos-propios .usar{font:inherit;background:var(--noche);color:var(--marfil);border:1px solid var(--veta);border-radius:10px;padding:6px 10px;max-width:100%}
