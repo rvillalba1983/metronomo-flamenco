@@ -16,8 +16,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/estilo.css?v=44">
-<link rel="stylesheet" href="css/secuencia.css?v=44">
+<link rel="stylesheet" href="css/estilo.css?v=45">
+<link rel="stylesheet" href="css/secuencia.css?v=45">
 </head>
 <body>
 <header class="hero">
@@ -28,7 +28,7 @@
     <h1>Metrónomo flamenco</h1>
     <p class="lema">Palmas, cajón y nudillos con el compás de cada palo, <em>desde el Albaicín</em>.</p>
   </div>
-  <img class="paisaje" src="img/albaicin.svg?v=44" alt="" width="1200" height="240">
+  <img class="paisaje" src="img/albaicin.svg?v=45" alt="" width="1200" height="240">
   <div class="palos-zona">
     <div class="wrap"><nav class="palos" id="palos" aria-label="Palos"></nav></div>
   </div>
@@ -36,6 +36,8 @@
 
 <main class="wrap">
   <section class="tablao" id="compas" aria-label="Compás">
+    <div class="destello" aria-hidden="true"></div>
+    <div class="destello-num" aria-hidden="true"></div>
     <div class="sellos">
       <div class="sello sello-palo" id="selloPalo"><span>Palo</span><b id="selloPaloNombre"></b><span id="selloPaloCompas"></span></div>
       <button type="button" class="sello sello-jaleos" id="selloJaleos" aria-haspopup="dialog" hidden><span class="sello-arriba">Jaleos</span><b id="selloTexto">¡Olé!</b><span class="sello-abajo">activos</span></button>
@@ -63,6 +65,10 @@
           <button id="tap" class="tap" title="Pulsa al ritmo (3 veces o más) para fijar la velocidad. También con la tecla T" aria-describedby="tapAyuda">Tap</button>
         </div>
         <p class="tap-ayuda" id="tapAyuda"><b>Tap:</b> toca el botón al ritmo que quieras, 3 veces o más, y la velocidad se ajusta sola a tus toques. También vale la tecla <kbd>T</kbd>.</p>
+        <div class="opciones-visual">
+          <label class="opcion-destello"><input type="checkbox" id="destello"> Modo visual: en cada acento se ilumina el fondo y sale grande su número</label>
+          <label class="opcion-destello" id="opcionMudo" hidden><input type="checkbox" id="mudo"> Sin sonido (solo ver)</label>
+        </div>
       </div>
     </div>
   </section>
@@ -99,19 +105,19 @@
   <div class="zocalo" aria-hidden="true"></div>
 </footer>
 
-<script charset="utf-8" src="js/sonidos.js?v=44"></script>
-<script charset="utf-8" src="js/sonidos-reales.js?v=44"></script>
-<script charset="utf-8" src="js/marcajes.js?v=44"></script>
-<script charset="utf-8" src="js/marcajes-propios.js?v=44"></script>
-<script charset="utf-8" src="js/motor.js?v=44"></script>
-<script charset="utf-8" src="js/app.js?v=44"></script>
-<script charset="utf-8" src="js/plantillas.js?v=44"></script>
-<script charset="utf-8" src="js/secuencia.js?v=44"></script>
+<script charset="utf-8" src="js/sonidos.js?v=45"></script>
+<script charset="utf-8" src="js/sonidos-reales.js?v=45"></script>
+<script charset="utf-8" src="js/marcajes.js?v=45"></script>
+<script charset="utf-8" src="js/marcajes-propios.js?v=45"></script>
+<script charset="utf-8" src="js/motor.js?v=45"></script>
+<script charset="utf-8" src="js/app.js?v=45"></script>
+<script charset="utf-8" src="js/plantillas.js?v=45"></script>
+<script charset="utf-8" src="js/secuencia.js?v=45"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script charset="utf-8" src="js/nube.js?v=44"></script>
-<script charset="utf-8" src="js/grabador.js?v=44"></script>
-<script charset="utf-8" src="js/sesion.js?v=44"></script>
-<script charset="utf-8" src="js/editor-marcajes.js?v=44"></script>
-<script charset="utf-8" src="js/pwa.js?v=44"></script>
+<script charset="utf-8" src="js/nube.js?v=45"></script>
+<script charset="utf-8" src="js/grabador.js?v=45"></script>
+<script charset="utf-8" src="js/sesion.js?v=45"></script>
+<script charset="utf-8" src="js/editor-marcajes.js?v=45"></script>
+<script charset="utf-8" src="js/pwa.js?v=45"></script>
 </body>
 </html>

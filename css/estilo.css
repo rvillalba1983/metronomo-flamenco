@@ -476,3 +476,14 @@ button.sello{font-family:var(--display);padding:0}
   .pista > .inst small{font-size:.62rem}
 }
 .pista > .inst small::after{content:" ▾"}
+
+/* Destello opcional del fondo del visor en los acentos (luz cálida de atardecer) */
+.tablao .destello{position:absolute;inset:0;border-radius:10px;pointer-events:none;opacity:0;z-index:0;
+  background:radial-gradient(ellipse at 50% 35%, rgba(233,188,92,.55), rgba(212,154,42,.28) 45%, rgba(176,58,46,.10) 75%, transparent 100%)}
+.tablao > :not(.destello):not(.destello-num):not(.ajuste-sonido){position:relative;z-index:1}
+.opcion-destello{display:inline-flex;align-items:center;gap:8px;font-size:.88rem;color:var(--polvo);cursor:pointer;user-select:none}
+.opcion-destello input{accent-color:var(--almagra,#B03A2E);width:18px;height:18px}
+.tablao .destello-num{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:2}
+.destello-num{font-family:var(--display);font-size:clamp(7rem,22vw,14rem);line-height:1;color:var(--almagra);opacity:0;
+  text-shadow:0 4px 30px rgba(233,188,92,.7)}
+.opciones-visual{display:flex;flex-wrap:wrap;gap:6px 18px}

@@ -289,13 +289,40 @@
     pintarEstadoFilas();
   }
   let ultimoPaso = null, ultimoPulso = null, ultimoCompas = null;
+
+  /* ---------- Modo visual (opcional): en cada acento se ilumina el fondo y sale grande su número ---------- */
+  const destelloEl = document.querySelector('#compas .destello'), numEl = document.querySelector('#compas .destello-num');
+  const casilla = $('#destello'), casillaMudo = $('#mudo');
+  const pocoMovimiento = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+  function aplicarMudo() {
+    const mudo = !!(pref.destello && pref.mudo);
+    if (Motor.ctx && window.FlamencoSonidos.setVolumenGeneral) window.FlamencoSonidos.setVolumenGeneral(mudo ? 0 : 1);
+  }
+  function pintarVisual() {
+    casilla.checked = !!pref.destello; casillaMudo.checked = !!pref.mudo;
+    $('#opcionMudo').hidden = !pref.destello;
+    aplicarMudo();
+  }
+  casilla.onchange = () => { pref.destello = casilla.checked; guardar(); pintarVisual(); };
+  casillaMudo.onchange = () => { pref.mudo = casillaMudo.checked; guardar(); pintarVisual(); };
+  pintarVisual();
+  function destellar(d) {
+    if (!destelloEl || !destelloEl.animate) return;
+    const suave = pocoMovimiento && pocoMovimiento.matches;
+    const pico = (d.dataset.f === 'fuerte' ? 1 : 0.65) * (suave ? 0.5 : 1);
+    const dur = Math.min(600, Math.max(180, 60000 / Motor.estado().bpm * 0.9));
+    numEl.textContent = d.textContent;
+    destelloEl.animate([{ opacity: pico }, { opacity: 0 }], { duration: dur, easing: 'ease-out' });
+    numEl.animate(suave ? [{ opacity: 1 }, { opacity: 0 }]
+      : [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.12)' }], { duration: dur * 1.3, easing: 'ease-out' });
+  }
   Motor.on('paso', (x) => {
     const { paso, pulso, compas } = x;
     // El paso trae el marcaje con el que se programó: la luz y la rejilla cambian justo cuando suena
     // el nuevo (aunque el navegador se haya saltado algún fotograma)
     const e = Motor.estado();
     // Si arranca otra parte (la secuencia), el botón grande también pasa a «Parar»
-    if (!$('#play').classList.contains('sonando')) { $('#play').classList.add('sonando'); $('#play').setAttribute('aria-label', 'Parar'); }
+    if (!$('#play').classList.contains('sonando')) { $('#play').classList.add('sonando'); $('#play').setAttribute('aria-label', 'Parar'); aplicarMudo(); }
     const clave = (x.palo || e.palo) + '/' + (x.marcaje || e.marcaje);
     if (clave !== pintado) { pintarCompas(x); pintarMarcajes(); ultimoPaso = ultimoPulso = null; }
     if (compas !== ultimoCompas) {
@@ -308,6 +335,7 @@
     ultimoPaso = paso;
     if (pulso !== ultimoPulso) {
       pulsosEl.forEach((d, i) => d.classList.toggle('on', i === pulso));
+      if (pref.destello && pulsosEl[pulso] && pulsosEl[pulso].classList.contains('fuerte')) destellar(pulsosEl[pulso]);
       ultimoPulso = pulso;
     }
   });
@@ -335,6 +363,7 @@
   async function alternar() {
     if (Motor.estado().sonando) { Motor.stop(); return; }
     await Motor.start();
+    aplicarMudo();
     $('#play').classList.add('sonando'); $('#play').setAttribute('aria-label', 'Parar');
   }
   $('#play').addEventListener('click', alternar);
