@@ -26,9 +26,10 @@
   const guardar = () => localStorage.setItem(GUARDADO, JSON.stringify(pref));
 
   const info = p => (M.info && M.info[p]) || { nombre: p, estado: 'listo', bpm: { min: 60, max: 200, defecto: 100 } };
-  const marcajes = p => M[p] || [];
+  const marcajes = p => (M[p] || []).filter(m => !m.soloSecuencia);
+  const todos = p => M[p] || [];
   const marcajeDe = (p, id) => (id === '__editor' && Motor.borrador) ? Motor.borrador
-    : marcajes(p).find(m => m.id === id) || marcajes(p)[0];
+    : todos(p).find(m => m.id === id) || marcajes(p)[0];
 
   let palo = M[pref.palo] && info(pref.palo).estado === 'listo' ? pref.palo : 'tangos';
 
@@ -368,7 +369,7 @@
     if (compas !== ultimoCompas) {
       ultimoCompas = compas;
       if (Math.round(e.bpm) !== +$('#bpmVal').textContent) { $('#bpmVal').textContent = Math.round(e.bpm); $('#bpm').value = e.bpm; }
-      $('#nCompas').textContent = compas + 1;
+      $('#nCompas').textContent = x.entrada ? '–' : compas + 1;
     }
     if (ultimoPaso != null && celdasPorPaso[ultimoPaso]) celdasPorPaso[ultimoPaso].forEach(c => c.classList.remove('ahora'));
     (celdasPorPaso[paso] || []).forEach(c => c.classList.add('ahora'));
@@ -385,6 +386,37 @@
     document.querySelectorAll('.celda.ahora').forEach(c => c.classList.remove('ahora'));
     ultimoPaso = ultimoPulso = ultimoCompas = null;
   });
+
+  /* ---------- Cuenta de entrada y retraso de la luz (auriculares Bluetooth) ---------- */
+  (function () {
+    const sel = $('#cuentaEntrada'), rango = $('#retrasoLuz'), val = $('#retrasoVal');
+    const aplicar = () => {
+      Motor.cuentaEntrada = pref.cuentaEntrada === 'mitad' ? 'mitad' : +pref.cuentaEntrada || 0;
+      Motor.retrasoLuz = (+pref.retrasoLuz || 0) / 1000;
+      if (sel) sel.value = String(pref.cuentaEntrada || 0);
+      if (rango) rango.value = +pref.retrasoLuz || 0;
+      if (val) val.textContent = (+pref.retrasoLuz || 0) + ' ms';
+    };
+    if (sel) sel.onchange = () => { pref.cuentaEntrada = sel.value === 'mitad' ? 'mitad' : +sel.value; guardar(); aplicar(); };
+    if (rango) rango.oninput = () => { pref.retrasoLuz = +rango.value; guardar(); aplicar(); };
+    aplicar();
+  })();
+
+  /* ---------- Pantalla encendida mientras suena (Wake Lock) ---------- */
+  (function () {
+    if (!('wakeLock' in navigator)) return;
+    let cerrojo = null;
+    const pedir = async () => {
+      if (cerrojo || document.visibilityState !== 'visible') return;
+      try { cerrojo = await navigator.wakeLock.request('screen'); cerrojo.addEventListener('release', () => { cerrojo = null; }); }
+      catch (e) { cerrojo = null; }
+    };
+    const soltar = () => { if (cerrojo) { cerrojo.release().catch(() => {}); cerrojo = null; } };
+    Motor.on('start', pedir);
+    Motor.on('stop', soltar);
+    // El navegador lo suelta al cambiar de pestaña: al volver, si sigue sonando, se pide otra vez
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Motor.estado().sonando) pedir(); });
+  })();
 
   /* ---------- Botón flotante para volver al compás ---------- */
   (function () {
