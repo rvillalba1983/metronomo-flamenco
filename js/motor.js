@@ -11,6 +11,10 @@
 (function () {
   'use strict';
   const ADELANTO = 0.3;    // segundos que se programan por delante (margen ante parones del ordenador)
+  // Con la pantalla bloqueada o la pestaña oculta el navegador despierta el reloj con menos frecuencia:
+  // se programa más por delante para que no se pierda ningún golpe.
+  const ADELANTO_FONDO = 2.5;
+  const adelanto = () => (document.hidden ? ADELANTO_FONDO : ADELANTO);
   const TICK_MS = 25;
 
   const oyentes = { compas: [], paso: [], stop: [], programado: [] };
@@ -52,7 +56,8 @@
     // Si el ordenador se ha parado más que el margen (otro programa abriéndose, pestaña ocupada…),
     // los golpes que ya no llegan a tiempo se saltan en silencio, pero el pulso NO se mueve:
     // se sigue contando sobre la misma rejilla, así que al volver el compás sigue en su sitio.
-    while (siguiente < ctx.currentTime + ADELANTO) {
+    const margen = adelanto();
+    while (siguiente < ctx.currentTime + margen) {
       const perdido = siguiente < ctx.currentTime + 0.005;
       if (paso === 0) {
         emitir('compas', compas, siguiente);
