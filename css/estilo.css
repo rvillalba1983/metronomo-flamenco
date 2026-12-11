@@ -264,9 +264,6 @@ input[type=range]{width:100%;accent-color:var(--almagra)}
 .ed-num.acento{border-color:var(--azul);color:var(--azul);background:#E3ECF7}
 .ed-botones{display:flex;flex-wrap:wrap;gap:8px}
 .ed-botones button{font:inherit;font-weight:700;border-radius:999px;padding:8px 16px;border:1px solid var(--linea);background:#fff;color:var(--tinta);cursor:pointer}
-.ed-botones .ed-escuchar{background:var(--azul);border-color:var(--azul);color:#fff}
-.ed-botones .ed-guardar{background:var(--almagra);border-color:var(--almagra);color:#fff}
-.ed-botones .ed-borrar{color:var(--almagra);border-color:var(--almagra)}
 .ed-botones button:disabled{opacity:.5}
 .ed-estado{margin:10px 0 0;font-size:.9rem;color:var(--verde)}
 .ed-estado.error{color:var(--almagra)}
@@ -320,3 +317,45 @@ input[type=range]{width:100%;accent-color:var(--almagra)}
   .celda.cuadro{font-size:.55rem;border-radius:3px}
   .celda.cuadro.t{font-size:.6rem}
 }
+
+/* ---------- Sistema de botones (unificado) ----------
+   Todos los botones de acción son pastillas con la misma forma, letra y altura.
+   · Principal: almagra relleno (guardar, grabar, empezar secuencia, entrar).
+   · Secundario: blanco con borde de cal (resto de acciones).
+   · Peligro: blanco con borde y letra almagra (borrar, quitar).
+   · Pequeño: misma forma, para iconos dentro de listas. */
+.ed-botones button,#secuencia button,.grabador .grabar,.grabador .subir,.tomas button,.ajustes button,
+.editor-marcajes summary,.editar-marcaje,.sesion .sesion-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;
+  font:700 .95rem/1.2 var(--body);letter-spacing:0;padding:8px 18px;border-radius:999px;
+  border:1.5px solid var(--linea);background:#fff;color:var(--tinta);cursor:pointer;
+  box-shadow:0 1px 0 var(--cal-3);transition:background .12s,border-color .12s,color .12s,box-shadow .12s;text-decoration:none}
+.ed-botones button:hover:not(:disabled),#secuencia button:hover:not(:disabled),.grabador .subir:hover,.tomas button:hover,
+.ajustes button:hover,.editor-marcajes summary:hover,.editar-marcaje:hover,.sesion .sesion-btn:hover:not(:disabled){
+  border-color:var(--teja);background:var(--cal)}
+/* Principal */
+.ed-botones .ed-guardar,#secuencia .sec-guardar,#secuencia .sec-play,.grabador .grabar,.sesion:not(.dentro) .sesion-btn{
+  background:var(--almagra);border-color:var(--almagra);color:#fff;box-shadow:0 3px 10px rgba(168,50,31,.25)}
+.ed-botones .ed-guardar:hover:not(:disabled),#secuencia .sec-guardar:hover:not(:disabled),
+#secuencia .sec-play:hover:not(:disabled),.grabador .grabar:hover,.sesion:not(.dentro) .sesion-btn:hover:not(:disabled){
+  background:var(--almagra-2);border-color:var(--almagra-2);color:#fff}
+.grabador .grabar.activo{background:var(--ocre);border-color:var(--ocre);color:var(--tinta)}
+/* Peligro */
+.ed-botones .ed-borrar,#secuencia .sec-borrar,#secuencia .f-botones [data-a="quitar"],.tomas .quitar{
+  color:var(--almagra);border-color:#E3B3A8;background:#fff}
+.ed-botones .ed-borrar:hover:not(:disabled),#secuencia .sec-borrar:hover:not(:disabled),#secuencia .f-botones [data-a="quitar"]:hover,.tomas .quitar:hover{
+  border-color:var(--almagra);background:#FBEDE8;color:var(--almagra)}
+/* Pequeño (iconos en listas y ajustes de tempo) */
+#secuencia .f-botones button,.tomas button,.sesion .sesion-btn{min-height:32px;padding:4px 12px;font-size:.88rem}
+#secuencia .f-botones button,.tomas button{min-width:34px}
+.ajustes button{min-width:52px}
+.ajustes .tap{color:var(--azul);border-color:var(--azul)}
+.ajustes .tap.golpe{background:var(--azul);color:#fff}
+.editar-marcaje{justify-self:start;min-height:30px;padding:3px 12px;font-size:.82rem}
+/* Desactivado, igual en todas partes */
+.ed-botones button:disabled,#secuencia button:disabled,.sesion .sesion-btn:disabled{opacity:.45;cursor:default;box-shadow:none}
+/* «Crea tu propio marcaje»: abre el editor con un botón como los demás */
+.editor-marcajes{padding:14px 18px}
+.editor-marcajes:not([open]){background:none;border:0;padding:6px 0 0}
+.editor-marcajes summary{display:inline-flex;list-style:none;width:auto}
+.editor-marcajes[open] summary{margin-bottom:14px}
