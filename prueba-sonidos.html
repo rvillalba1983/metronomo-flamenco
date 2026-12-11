@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prueba de sonidos y marcajes</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#1d1410;color:#f3e6d6;max-width:760px;margin:2rem auto;padding:0 1rem}
+h1{font-size:1.4rem}button{background:#7a2a1a;color:#fff;border:0;border-radius:6px;padding:.6rem .9rem;margin:.25rem;font-size:1rem;cursor:pointer}
+button:hover{background:#9c3a24}select,input{font-size:1rem;padding:.3rem}.d{opacity:.8;font-size:.95rem;margin:.5rem 0 1rem}
+</style></head><body>
+<h1>Prueba de sonidos y marcajes</h1>
+<p>Página de prueba para afinar los sonidos. Pulsa cada sonido o elige un marcaje.</p>
+<div id="botones"></div>
+<h2>Marcaje</h2>
+<select id="marcaje"></select> <label>bpm <input id="bpm" type="number" value="120" min="40" max="320" style="width:5rem"></label>
+<label><input type="checkbox" id="jaleos" checked> jaleos</label>
+<button id="tocar">▶ Tocar</button>
+<p class="d" id="desc"></p>
+<script src="js/sonidos.js"></script>
+<script src="js/marcajes.js"></script>
+<script>
+let ctx;
+function audio(){ if(!ctx){ ctx=new AudioContext(); FlamencoSonidos.init(ctx);} ctx.resume(); return ctx; }
+FlamencoSonidos.NOMBRES.forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{audio();FlamencoSonidos.play(n,ctx.currentTime+0.02)};botones.appendChild(b)});
+const sel=document.getElementById('marcaje');
+Object.keys(FlamencoMarcajes).forEach(p=>FlamencoMarcajes[p].forEach(m=>{const o=document.createElement('option');o.value=p+'|'+m.id;o.textContent=FlamencoMarcajes.info[p].nombre+' · '+m.nombre+' ('+m.uso+')';sel.appendChild(o)}));
+function actual(){const [p,id]=sel.value.split('|');return [p,FlamencoMarcajes[p].find(m=>m.id===id)]}
+sel.onchange=()=>{const [p,m]=actual();desc.textContent=m.descripcion;bpm.value=FlamencoMarcajes.info[p].bpm.defecto};sel.onchange();
+let timer=null,paso=0,siguiente=0;const jalear=FlamencoMarcajes.crearJaleador();
+function programar(){const [,m]=actual();const L=m.pulsosPorCompas*m.subdivision;const dur=60/(+bpm.value||120)/m.subdivision;
+ while(siguiente<ctx.currentTime+0.12){const i=paso%L;
+  for(const [inst,arr] of Object.entries(m.pistas)) if(arr[i]>0) FlamencoSonidos.play(inst,siguiente,{vel:arr[i]});
+  if(jaleos.checked){const tx=jalear(actual()[0],m,i,Math.floor(paso/L)); if(tx) FlamencoSonidos.play('jaleo',siguiente,{texto:tx});}
+  siguiente+=dur;paso++;}}
+tocar.onclick=()=>{audio();if(timer){clearInterval(timer);timer=null;tocar.textContent='▶ Tocar';return}
+ paso=0;jalear.reiniciar();siguiente=ctx.currentTime+0.05;timer=setInterval(programar,25);tocar.textContent='■ Parar'};
+sel.addEventListener('change',()=>{paso=0;jalear.reiniciar()});
+</script></body></html>

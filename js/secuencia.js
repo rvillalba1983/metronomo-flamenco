@@ -1,0 +1,453 @@
+/*
+ * Modo secuencia del Metrónomo flamenco.
+ *
+ * Una secuencia es una lista de tramos. Cada tramo dice qué palo, qué marcaje
+ * y a qué velocidad suena, y cuánto dura (minutos, segundos o compases).
+ * El cambio de un tramo al siguiente se hace siempre al empezar un compás,
+ * para no romper el compás a mitad.
+ *
+ * El módulo no hace sonido: habla con el motor del metrónomo por esta API
+ * (adaptable en crearSecuenciador):
+ *   motor.configurar({ palo, marcaje, bpm })   cambia en caliente
+ *   motor.start() / motor.stop()
+ *   motor.onCompas(fn)                         fn(numeroCompas) al empezar cada compás
+ *   motor.avisar?(texto)                        opcional: jaleo/voz de aviso antes del cambio
+ */
+(function (global) {
+  'use strict';
+
+  const UNIDADES = { min: 60, seg: 1 };
+
+  /** Tramo con valores por defecto. */
+  function tramo(datos) {
+    return Object.assign({
+      nombre: '',
+      palo: 'tangos',
+      marcaje: 'tangos-tradicional',
+      bpm: 90,
+      bpmFinal: null,          // si se pone, la velocidad sube/baja poco a poco durante el tramo
+      duracion: 2,
+      unidad: 'min',           // 'min' | 'seg' | 'compases'
+    }, datos);
+  }
+
+  /** Duración del tramo en segundos (aprox. si va en compases). */
+  function segundosDe(t, tiemposPorCompas) {
+    if (t.unidad === 'compases') {
+      const bpmMedio = t.bpmFinal ? (t.bpm + t.bpmFinal) / 2 : t.bpm;
+      return t.duracion * (tiemposPorCompas || 4) * 60 / bpmMedio;
+    }
+    return t.duracion * UNIDADES[t.unidad];
+  }
+
+  function formatoTiempo(seg) {
+    seg = Math.max(0, Math.round(seg));
+    const m = Math.floor(seg / 60), s = seg % 60;
+    return m + ':' + String(s).padStart(2, '0');
+  }
+
+  /**
+   * Crea el secuenciador.
+   * opciones:
+   *   tiemposPorCompas(palo) -> número (por defecto 4, tangos)
+   *   avisoCompases: compases antes del cambio en que se avisa (0 = sin aviso)
+   *   repetir: al acabar vuelve al primer tramo
+   *   onCambio(indice, tramo), onProgreso(estado), onFin()
+   */
+  function crearSecuenciador(motor, opciones) {
+    const op = Object.assign({
+      tiemposPorCompas: () => 4,
+      avisoCompases: 0,          // sin jaleo de aviso: Lito quiere jaleos solo esporádicos y propios de cada palo
+      repetir: false,
+      onCambio: () => {}, onProgreso: () => {}, onFin: () => {},
+    }, opciones);
+
+    let tramos = [];
+    let i = -1, inicioTramo = 0, compasesTramo = 0, activo = false, avisado = false, reloj = null;
+    let pendiente = null;   // tramo ya pedido al motor, que entra en el compás siguiente
+
+    function actual() { return tramos[i]; }
+    function ahora() { return performance.now() / 1000; }
+
+    function bpmEn(t, fraccion) {
+      if (!t.bpmFinal) return t.bpm;
+      return Math.round(t.bpm + (t.bpmFinal - t.bpm) * Math.min(1, Math.max(0, fraccion)));
+    }
+
+    function fraccionTramo() {
+      const t = actual();
+      if (!t) return 0;
+      if (t.unidad === 'compases') return compasesTramo / t.duracion;
+      return (ahora() - inicioTramo) / segundosDe(t);
+    }
+
+    function pedir(t, bpm) { motor.configurar({ palo: t.palo, marcaje: t.marcaje, bpm: bpm || t.bpm }); }
+
+    function entrarEn(n, yaPedido) {
+      i = n; inicioTramo = ahora(); compasesTramo = 0; avisado = false; pendiente = null;
+      if (!yaPedido) pedir(actual());
+      op.onCambio(i, actual());
+    }
+
+    function siguienteIndice() {
+      if (i + 1 < tramos.length) return i + 1;
+      return op.repetir ? 0 : -1;
+    }
+
+    // El motor aplica configurar() al empezar el compás SIGUIENTE, así que en cada
+    // compás decidimos si el próximo ya pertenece al tramo siguiente.
+    function alCompas() {
+      if (!activo) return;
+      if (pendiente !== null) {
+        if (pendiente < 0) { detener(); op.onFin(); return; }
+        entrarEn(pendiente, true);
+      }
+      const t = actual();
+      compasesTramo++;
+      const segCompas = op.tiemposPorCompas(t.palo) * 60 / bpmEn(t, fraccionTramo());
+      const acabaTrasEste = t.unidad === 'compases'
+        ? compasesTramo >= t.duracion
+        : (ahora() - inicioTramo) + segCompas >= segundosDe(t) - segCompas / 2;
+      if (acabaTrasEste) {
+        pendiente = siguienteIndice();
+        if (pendiente >= 0) pedir(tramos[pendiente]);
+        return;
+      }
+      // Rampa de velocidad, compás a compás.
+      if (t.bpmFinal) pedir(t, bpmEn(t, fraccionTramo() + segCompas / segundosDe(t, op.tiemposPorCompas(t.palo))));
+      // Aviso opcional (voz/jaleo) un compás antes del cambio.
+      if (op.avisoCompases && !avisado && motor.avisar && siguienteIndice() >= 0) {
+        const quedan = t.unidad === 'compases'
+          ? (t.duracion - compasesTramo) * segCompas
+          : segundosDe(t) - (ahora() - inicioTramo) - segCompas;
+        if (quedan <= segCompas * op.avisoCompases) { avisado = true; motor.avisar('cambio'); }
+      }
+    }
+
+    function estado() {
+      const t = actual();
+      const total = tramos.reduce((s, x) => s + segundosDe(x, op.tiemposPorCompas(x.palo)), 0);
+      const previo = tramos.slice(0, Math.max(0, i)).reduce((s, x) => s + segundosDe(x, op.tiemposPorCompas(x.palo)), 0);
+      const durT = t ? segundosDe(t, op.tiemposPorCompas(t.palo)) : 0;
+      const enTramo = t ? Math.min(durT, (t.unidad === 'compases' ? fraccionTramo() * durT : ahora() - inicioTramo)) : 0;
+      return {
+        activo, indice: i, tramo: t,
+        bpmActual: t ? bpmEn(t, fraccionTramo()) : null,
+        quedaTramo: durT - enTramo,
+        transcurrido: previo + enTramo, total,
+        siguiente: tramos[i + 1] || (op.repetir ? tramos[0] : null),
+      };
+    }
+
+    function iniciar(lista) {
+      if (lista) tramos = lista.map(tramo);
+      if (!tramos.length) return;
+      activo = true;
+      entrarEn(0);
+      motor.start();
+      clearInterval(reloj);
+      reloj = setInterval(() => op.onProgreso(estado()), 250);
+    }
+
+    function detener() {
+      if (!activo) return;
+      activo = false; clearInterval(reloj); reloj = null;
+      motor.stop(); i = -1;
+      op.onProgreso(estado());
+    }
+
+    // Saltar a otro tramo: entra en el compás siguiente.
+    function saltar(delta) {
+      if (!activo) return;
+      pendiente = Math.min(tramos.length - 1, Math.max(0, i + delta));
+      pedir(tramos[pendiente]);
+    }
+
+    motor.onCompas(alCompas);
+    if (motor.onStop) motor.onStop(() => { if (activo) { activo = false; clearInterval(reloj); i = -1; op.onFin(); } });
+
+    return {
+      iniciar, detener, saltar, estado,
+      setTramos(l) { tramos = l.map(tramo); },
+      getTramos() { return tramos.slice(); },
+      set repetir(v) { op.repetir = !!v; },
+      get repetir() { return op.repetir; },
+    };
+  }
+
+  /* ---- Guardar y compartir ---- */
+
+  const CLAVE = 'metronomo-flamenco.secuencias';
+
+  function guardadas() {
+    try { return JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { return {}; }
+  }
+  function guardar(nombre, tramos) {
+    const todas = guardadas(); todas[nombre] = tramos; localStorage.setItem(CLAVE, JSON.stringify(todas));
+  }
+  function borrar(nombre) {
+    const todas = guardadas(); delete todas[nombre]; localStorage.setItem(CLAVE, JSON.stringify(todas));
+  }
+  // Para compartir por enlace: #sec=<base64 de JSON>
+  function aEnlace(tramos) {
+    const json = JSON.stringify(tramos.map(t => [t.palo, t.marcaje, t.bpm, t.bpmFinal || 0, t.duracion, t.unidad, t.nombre || '']));
+    return '#sec=' + btoa(unescape(encodeURIComponent(json)));
+  }
+  function deEnlace(hash) {
+    const m = /#sec=([^&]+)/.exec(hash || '');
+    if (!m) return null;
+    try {
+      return JSON.parse(decodeURIComponent(escape(atob(m[1])))).map(a => tramo({
+        palo: a[0], marcaje: a[1], bpm: a[2], bpmFinal: a[3] || null, duracion: a[4], unidad: a[5], nombre: a[6],
+      }));
+    } catch (e) { return null; }
+  }
+
+  /* ---- Secuencias de ejemplo (tangos). Ids de js/marcajes.js. ---- */
+
+  const PLANTILLAS = {
+    'Estudio progresivo (tangos, 10 min)': [
+      tramo({ nombre: 'Calentar', marcaje: 'tangos-tradicional', bpm: 70, duracion: 2 }),
+      tramo({ nombre: 'Subiendo', marcaje: 'tangos-tradicional', bpm: 70, bpmFinal: 95, duracion: 4 }),
+      tramo({ nombre: 'Contratiempo', marcaje: 'tangos-contratiempo', bpm: 95, duracion: 2 }),
+      tramo({ nombre: 'A tope', marcaje: 'tangos-baile', bpm: 110, duracion: 2 }),
+    ],
+    'Acompañar cante (tangos)': [
+      tramo({ nombre: 'Salida / temple', marcaje: 'tangos-pulso', bpm: 80, duracion: 8, unidad: 'compases' }),
+      tramo({ nombre: 'Letra', marcaje: 'tangos-cante', bpm: 85, duracion: 1.5 }),
+      tramo({ nombre: 'Falseta', marcaje: 'tangos-baile', bpm: 85, duracion: 30, unidad: 'seg' }),
+      tramo({ nombre: 'Letra', marcaje: 'tangos-cante', bpm: 85, duracion: 1.5 }),
+      tramo({ nombre: 'Remate', marcaje: 'tangos-baile', bpm: 85, bpmFinal: 100, duracion: 16, unidad: 'compases' }),
+    ],
+    'Acompañar baile (tangos)': [
+      tramo({ nombre: 'Llamada', marcaje: 'tangos-baile', bpm: 95, duracion: 4, unidad: 'compases' }),
+      tramo({ nombre: 'Letra', marcaje: 'tangos-pulso', bpm: 90, duracion: 2 }),
+      tramo({ nombre: 'Escobilla', marcaje: 'tangos-tradicional', bpm: 95, bpmFinal: 120, duracion: 2 }),
+      tramo({ nombre: 'Subida / cierre', marcaje: 'tangos-baile', bpm: 125, bpmFinal: 140, duracion: 1 }),
+    ],
+  };
+
+  global.Secuencia = { tramo, segundosDe, formatoTiempo, crearSecuenciador, guardadas, guardar, borrar, aEnlace, deEnlace, PLANTILLAS };
+})(typeof window !== 'undefined' ? window : globalThis);
+/*
+ * Interfaz del modo secuencia. Uso:
+ *   SecuenciaUI.montar(document.getElementById('secuencia'), motor, {
+ *     palos: { tangos: 'Tangos' },
+ *     marcajes: { tangos: { basico: 'Básico', ... } },
+ *     tiemposPorCompas: palo => 4,
+ *   });
+ */
+(function (global) {
+  'use strict';
+  const S = global.Secuencia;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function montar(raiz, motor, cfg) {
+    let tramos = S.deEnlace(location.hash) || S.PLANTILLAS[Object.keys(S.PLANTILLAS)[0]].map(S.tramo);
+    const opcionesDe = (obj, sel) => Object.entries(obj).map(([v, t]) => `<option value="${esc(v)}"${v === sel ? ' selected' : ''}>${esc(t)}</option>`).join('');
+
+    raiz.classList.add('sec');
+    raiz.innerHTML = `
+      <h2>Secuencia por tiempos</h2>
+      <p class="sec-ayuda">Encadena tramos: cada uno con su palo, marcaje y velocidad, y cuánto dura. El cambio entra al empezar el compás siguiente.</p>
+      <div class="sec-barra">
+        <label>Plantilla <select class="sec-plantilla"><option value="">— elegir —</option>${Object.keys(S.PLANTILLAS).map(n => `<option>${esc(n)}</option>`).join('')}</select></label>
+        <label>Mis secuencias <select class="sec-mias"></select></label>
+        <button type="button" class="sec-guardar">Guardar</button>
+        <button type="button" class="sec-compartir">Copiar enlace</button>
+      </div>
+      <ol class="sec-lista"></ol>
+      <button type="button" class="sec-anadir">+ Añadir tramo</button>
+      <div class="sec-total"></div>
+      <div class="sec-controles">
+        <button type="button" class="sec-play">▶ Empezar secuencia</button>
+        <button type="button" class="sec-ant" disabled>⏮</button>
+        <button type="button" class="sec-sig" disabled>⏭</button>
+        <label><input type="checkbox" class="sec-repetir"> Repetir al acabar</label>
+      </div>
+      <div class="sec-estado" hidden>
+        <div class="sec-ahora"></div>
+        <div class="sec-reloj"></div>
+        <div class="sec-prog"><div></div></div>
+        <div class="sec-luego"></div>
+      </div>`;
+    const $ = c => raiz.querySelector(c);
+    const lista = $('.sec-lista');
+
+    const seq = S.crearSecuenciador(motor, {
+      tiemposPorCompas: cfg.tiemposPorCompas,
+      onCambio: (i) => marcarActivo(i),
+      onProgreso: pintarEstado,
+      onFin: () => { pintarParado(); },
+    });
+
+    function pintarLista() {
+      lista.innerHTML = tramos.map((t, k) => {
+        const marc = (cfg.marcajes[t.palo] || {});
+        return `<li data-k="${k}">
+          <input class="f-nombre" placeholder="Nombre (opcional)" value="${esc(t.nombre || '')}">
+          <select class="f-palo">${opcionesDe(cfg.palos, t.palo)}</select>
+          <select class="f-marcaje">${opcionesDe(marc, t.marcaje)}</select>
+          <span class="f-grupo"><input class="f-bpm" type="number" min="30" max="300" value="${t.bpm}"> bpm</span>
+          <span class="f-grupo">→ <input class="f-bpmfin" type="number" min="30" max="300" placeholder="igual" value="${t.bpmFinal || ''}" title="Velocidad al final del tramo (vacío = sin cambio)"></span>
+          <span class="f-grupo"><input class="f-dur" type="number" min="0.25" step="0.25" value="${t.duracion}">
+          <select class="f-unidad">${opcionesDe({ min: 'min', seg: 'seg', compases: 'compases' }, t.unidad)}</select></span>
+          <span class="f-botones"><button type="button" data-a="arriba" title="Subir">↑</button><button type="button" data-a="abajo" title="Bajar">↓</button><button type="button" data-a="dup" title="Duplicar">⧉</button><button type="button" data-a="quitar" title="Quitar">✕</button></span>
+        </li>`;
+      }).join('');
+      pintarTotal();
+    }
+
+    function pintarTotal() {
+      const total = tramos.reduce((s, t) => s + S.segundosDe(t, cfg.tiemposPorCompas(t.palo)), 0);
+      $('.sec-total').textContent = `${tramos.length} tramos · duración total ≈ ${S.formatoTiempo(total)}`;
+    }
+
+    function leerFila(li) {
+      const k = +li.dataset.k, t = tramos[k];
+      const v = c => li.querySelector(c).value;
+      const paloAntes = t.palo;
+      Object.assign(t, {
+        nombre: v('.f-nombre'), palo: v('.f-palo'), marcaje: v('.f-marcaje'),
+        bpm: +v('.f-bpm') || 90, bpmFinal: +v('.f-bpmfin') || null,
+        duracion: +v('.f-dur') || 1, unidad: v('.f-unidad'),
+      });
+      if (t.palo !== paloAntes) { t.marcaje = Object.keys(cfg.marcajes[t.palo] || {})[0]; pintarLista(); }
+      else pintarTotal();
+      seq.setTramos(tramos);
+    }
+
+    lista.addEventListener('change', e => { const li = e.target.closest('li'); if (li) leerFila(li); });
+    lista.addEventListener('click', e => {
+      const a = e.target.dataset.a; if (!a) return;
+      const k = +e.target.closest('li').dataset.k;
+      if (a === 'quitar' && tramos.length > 1) tramos.splice(k, 1);
+      if (a === 'dup') tramos.splice(k + 1, 0, Object.assign({}, tramos[k]));
+      if (a === 'arriba' && k > 0) [tramos[k - 1], tramos[k]] = [tramos[k], tramos[k - 1]];
+      if (a === 'abajo' && k < tramos.length - 1) [tramos[k + 1], tramos[k]] = [tramos[k], tramos[k + 1]];
+      pintarLista(); seq.setTramos(tramos);
+    });
+    $('.sec-anadir').onclick = () => {
+      const ult = tramos[tramos.length - 1] || {};
+      tramos.push(S.tramo({ palo: ult.palo || Object.keys(cfg.palos)[0], marcaje: ult.marcaje, bpm: ult.bpmFinal || ult.bpm || 90 }));
+      pintarLista(); seq.setTramos(tramos);
+    };
+    $('.sec-plantilla').onchange = e => {
+      if (!e.target.value) return;
+      tramos = S.PLANTILLAS[e.target.value].map(t => S.tramo(Object.assign({}, t)));
+      e.target.value = ''; pintarLista(); seq.setTramos(tramos);
+    };
+
+    function pintarMias() {
+      const nombres = Object.keys(S.guardadas());
+      $('.sec-mias').innerHTML = `<option value="">${nombres.length ? '— abrir —' : '(ninguna)'}</option>` + nombres.map(n => `<option>${esc(n)}</option>`).join('');
+    }
+    $('.sec-mias').onchange = e => {
+      const t = S.guardadas()[e.target.value]; if (!t) return;
+      tramos = t.map(S.tramo); e.target.value = ''; pintarLista(); seq.setTramos(tramos);
+    };
+    $('.sec-guardar').onclick = () => {
+      const n = prompt('Nombre para esta secuencia:'); if (!n) return;
+      S.guardar(n, tramos); pintarMias();
+    };
+    $('.sec-compartir').onclick = async () => {
+      const url = location.href.split('#')[0] + S.aEnlace(tramos);
+      history.replaceState(null, '', S.aEnlace(tramos));
+      try { await navigator.clipboard.writeText(url); $('.sec-compartir').textContent = '¡Copiado!'; }
+      catch (e) { $('.sec-compartir').textContent = 'Enlace en la barra'; }
+      setTimeout(() => { $('.sec-compartir').textContent = 'Copiar enlace'; }, 2000);
+    };
+
+    $('.sec-repetir').onchange = e => { seq.repetir = e.target.checked; };
+    $('.sec-play').onclick = () => {
+      if (seq.estado().activo) { seq.detener(); pintarParado(); return; }
+      seq.iniciar(tramos);
+      $('.sec-play').textContent = '■ Parar';
+      $('.sec-ant').disabled = $('.sec-sig').disabled = false;
+      $('.sec-estado').hidden = false;
+    };
+    $('.sec-ant').onclick = () => seq.saltar(-1);
+    $('.sec-sig').onclick = () => seq.saltar(1);
+
+    function marcarActivo(i) {
+      lista.querySelectorAll('li').forEach((li, k) => li.classList.toggle('activo', k === i));
+    }
+    function pintarParado() {
+      $('.sec-play').textContent = '▶ Empezar secuencia';
+      $('.sec-ant').disabled = $('.sec-sig').disabled = true;
+      $('.sec-estado').hidden = true; marcarActivo(-1);
+    }
+    function nombreTramo(t, i) {
+      const marc = (cfg.marcajes[t.palo] || {})[t.marcaje] || t.marcaje;
+      return `${t.nombre ? esc(t.nombre) + ' · ' : ''}${esc(cfg.palos[t.palo] || t.palo)}, ${esc(marc)}`;
+    }
+    function pintarEstado(e) {
+      if (!e.activo || !e.tramo) return;
+      $('.sec-ahora').innerHTML = `<b>Tramo ${e.indice + 1}/${tramos.length}</b> · ${nombreTramo(e.tramo)} · <b>${e.bpmActual} bpm</b>`;
+      $('.sec-reloj').textContent = `Cambio en ${S.formatoTiempo(e.quedaTramo)} · Total ${S.formatoTiempo(e.transcurrido)} / ${S.formatoTiempo(e.total)}`;
+      $('.sec-prog div').style.width = (100 * e.transcurrido / e.total).toFixed(1) + '%';
+      $('.sec-luego').innerHTML = e.siguiente ? `Después: ${nombreTramo(e.siguiente)} a ${e.siguiente.bpm} bpm` : 'Último tramo';
+    }
+
+    pintarLista(); pintarMias(); seq.setTramos(tramos);
+    return seq;
+  }
+
+  global.SecuenciaUI = { montar };
+})(window);
+/* Enganche con el motor del repo (window.FlamencoMotor / window.FlamencoMarcajes). */
+(function () {
+  'use strict';
+  // Tiempos por compás según palo (tangos = 4). Se usa solo para calcular duraciones aproximadas.
+  const TIEMPOS = { tangos: 4, tientos: 4, rumba: 4, farruca: 4, garrotin: 4, tanguillos: 6,
+    sevillanas: 3, fandangos: 3, verdiales: 3, bulerias: 12, alegrias: 12, solea: 12,
+    'solea-por-bulerias': 12, guajiras: 12, peteneras: 12, siguiriyas: 12 };
+
+  function nombreDe(v, k) { return typeof v === 'string' ? v : (v && (v.nombre || v.titulo || v.label)) || k; }
+
+  // Acepta FlamencoMarcajes[palo] como objeto {id: nombre|{nombre}} o como array [{id, nombre}].
+  function leerMarcajes() {
+    const M = window.FlamencoMarcajes || { tangos: { basico: 'Básico' } };
+    const palos = {}, marcajes = {};
+    for (const palo of Object.keys(M)) {
+      const fuente = M[palo] && (M[palo].marcajes || M[palo]);
+      palos[palo] = (M[palo] && M[palo].nombre) || palo.charAt(0).toUpperCase() + palo.slice(1);
+      marcajes[palo] = {};
+      if (Array.isArray(fuente)) fuente.forEach((m, k) => { const id = m.id || String(k); marcajes[palo][id] = nombreDe(m, id); });
+      else for (const id of Object.keys(fuente || {})) if (id !== 'nombre') marcajes[palo][id] = nombreDe(fuente[id], id);
+    }
+    return { palos, marcajes };
+  }
+
+  // Pulsos por compás: del marcaje (pulsosPorCompas) si existe, si no por palo.
+  function pulsos(palo) {
+    const l = (window.FlamencoMarcajes || {})[palo];
+    const m = Array.isArray(l) && l.find(x => x.pulsosPorCompas);
+    return (m && m.pulsosPorCompas) || TIEMPOS[palo] || 4;
+  }
+
+  function adaptar(M) {
+    return {
+      configurar: c => M.configurar(c),
+      start: () => { if (!(M.estado && M.estado().sonando)) M.start(); },
+      stop: () => M.stop(),
+      onCompas: fn => M.on('compas', fn),
+      onStop: fn => M.on('stop', fn),
+      avisar: M.avisar ? t => M.avisar(t) : undefined,
+    };
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const raiz = document.getElementById('secuencia');
+    if (!raiz || !window.FlamencoMotor) return;
+    const { palos, marcajes } = leerMarcajes();
+    // Las plantillas usan nombres de marcaje genéricos: si no existen en el motor, se cambian por el primero del palo.
+    for (const lista of Object.values(Secuencia.PLANTILLAS)) for (const t of lista) {
+      if (!marcajes[t.palo]) t.palo = Object.keys(palos)[0];
+      if (!marcajes[t.palo][t.marcaje]) t.marcaje = Object.keys(marcajes[t.palo])[0];
+    }
+    window.FlamencoSecuencia = SecuenciaUI.montar(raiz, adaptar(window.FlamencoMotor), {
+      palos, marcajes, tiemposPorCompas: pulsos,
+    });
+  });
+})();

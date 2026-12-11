@@ -1,0 +1,205 @@
+/* Interfaz: palos, marcajes, velocidad, sonidos y visualización del compás. */
+(function () {
+  'use strict';
+  const M = window.FlamencoMarcajes, S = window.FlamencoSonidos, Motor = window.FlamencoMotor;
+  const $ = s => document.querySelector(s);
+  const GUARDADO = 'metronomo-flamenco:v1';
+
+  const INSTRUMENTOS = [
+    { id: 'nudillo', nombre: 'Nudillos', nota: 'nudillos contra madera', buses: ['nudillo'] },
+    { id: 'cajon', nombre: 'Cajón', nota: 'bajo y agudo', buses: ['cajonBajo', 'cajonAgudo'] },
+    { id: 'palmaClara', nombre: 'Palmas claras', nota: 'palma abierta, sonido brillante', buses: ['palmaClara'] },
+    { id: 'palmaSorda', nombre: 'Palmas sordas', nota: 'palma hueca, sonido apagado', buses: ['palmaSorda'] },
+    { id: 'jaleo', nombre: 'Jaleos', nota: 'voces de ánimo ("¡olé!", "¡eso es!")', buses: ['jaleo'] }
+  ];
+  const NOMBRE_PISTA = { nudillo: 'Nudillos', cajonBajo: 'Cajón bajo', cajonAgudo: 'Cajón agudo', palmaClara: 'Palma clara', palmaSorda: 'Palma sorda' };
+
+  const pref = Object.assign({
+    palo: 'tangos', marcaje: {}, bpm: {}, humano: 0.4,
+    sonidos: { nudillo: [true, 0.9], cajon: [true, 0.85], palmaClara: [true, 0.8], palmaSorda: [true, 0.9], jaleo: [false, 0.9] }
+  }, JSON.parse(localStorage.getItem(GUARDADO) || '{}'));
+  const guardar = () => localStorage.setItem(GUARDADO, JSON.stringify(pref));
+
+  const info = p => (M.info && M.info[p]) || { nombre: p, estado: 'listo', bpm: { min: 60, max: 200, defecto: 100 } };
+  const marcajes = p => M[p] || [];
+  const marcajeDe = (p, id) => marcajes(p).find(m => m.id === id) || marcajes(p)[0];
+
+  let palo = M[pref.palo] && info(pref.palo).estado === 'listo' ? pref.palo : 'tangos';
+
+  /* ---------- Palos ---------- */
+  function pintarPalos() {
+    const nav = $('#palos'); nav.innerHTML = '';
+    Object.keys(M).forEach(p => {
+      const i = info(p), b = document.createElement('button');
+      const listo = i.estado === 'listo';
+      b.textContent = i.nombre;
+      if (!listo) { b.disabled = true; b.insertAdjacentHTML('beforeend', '<small>pronto</small>'); b.title = 'En preparación'; }
+      b.setAttribute('aria-pressed', p === palo);
+      b.onclick = () => elegirPalo(p);
+      nav.appendChild(b);
+    });
+  }
+  function elegirPalo(p) {
+    palo = p; pref.palo = p; guardar();
+    const m = marcajeDe(p, pref.marcaje[p]);
+    Motor.configurar({ palo: p, marcaje: m.id, bpm: bpmDe(p) });
+    pintarPalos(); pintarMarcajes(); pintarTempo(); pintarCompas();
+  }
+
+  /* ---------- Velocidad ---------- */
+  const bpmDe = p => pref.bpm[p] || info(p).bpm.defecto;
+  function pintarTempo() {
+    const r = info(palo).bpm, v = Motor.estado().bpm;
+    const rango = $('#bpm');
+    rango.min = Math.min(40, r.min); rango.max = Math.max(r.max, 240); rango.value = v;
+    $('#bpmVal').textContent = Math.round(v);
+  }
+  function fijarBpm(v) {
+    v = Math.round(Math.max(+$('#bpm').min, Math.min(+$('#bpm').max, v)));
+    pref.bpm[palo] = v; guardar();
+    Motor.configurar({ bpm: v });
+    $('#bpm').value = v; $('#bpmVal').textContent = v;
+  }
+  $('#bpm').addEventListener('input', e => fijarBpm(+e.target.value));
+  document.querySelectorAll('.ajustes [data-d]').forEach(b => b.onclick = () => fijarBpm(Motor.estado().bpm + +b.dataset.d));
+  let golpes = [];
+  $('#tap').addEventListener('pointerdown', e => {
+    const ahora = performance.now();
+    golpes = golpes.filter(t => ahora - t < 2500); golpes.push(ahora);
+    e.currentTarget.classList.add('golpe'); setTimeout(() => $('#tap').classList.remove('golpe'), 90);
+    if (golpes.length >= 3) {
+      const d = (golpes[golpes.length - 1] - golpes[0]) / (golpes.length - 1);
+      fijarBpm(60000 / d);
+    }
+  });
+
+  /* ---------- Marcajes ---------- */
+  function pintarMarcajes() {
+    const caja = $('#marcajes'); caja.innerHTML = '';
+    const actual = Motor.estado().marcaje;
+    marcajes(palo).forEach(m => {
+      const b = document.createElement('button');
+      b.className = 'marcaje'; b.setAttribute('aria-pressed', m.id === actual);
+      b.innerHTML = `<div class="etiquetas"><span class="etq ${m.uso}">${m.uso}</span><span class="etq">nivel ${m.nivel}</span></div>
+        <h3></h3><p></p>`;
+      b.querySelector('h3').textContent = m.nombre;
+      b.querySelector('p').textContent = m.descripcion || '';
+      b.onclick = () => {
+        pref.marcaje[palo] = m.id; guardar();
+        Motor.configurar({ marcaje: m.id });
+        if (!Motor.estado().sonando) pintarCompas();
+        caja.querySelectorAll('.marcaje').forEach(x => x.setAttribute('aria-pressed', x === b));
+      };
+      caja.appendChild(b);
+    });
+  }
+
+  /* ---------- Compás visual ---------- */
+  let celdasPorPaso = [], pulsosEl = [], pintado = '';
+  function pintarCompas() {
+    const e = Motor.estado(), m = marcajeDe(e.palo, e.marcaje);
+    if (!m) return;
+    pintado = e.palo + '/' + m.id;
+    const pul = $('#pulsos'); pul.innerHTML = '';
+    const acentos = m.acentos || [1];
+    pul.classList.toggle('muchos', m.pulsosPorCompas > 6);
+    pulsosEl = [];
+    for (let i = 1; i <= m.pulsosPorCompas; i++) {
+      const d = document.createElement('div');
+      d.className = 'pulso' + (acentos.includes(i) ? ' fuerte' : '');
+      d.textContent = i; pul.appendChild(d); pulsosEl.push(d);
+    }
+    const rej = $('#rejilla'); rej.innerHTML = '';
+    const total = m.pulsosPorCompas * m.subdivision;
+    celdasPorPaso = Array.from({ length: total }, () => []);
+    Object.keys(m.pistas).forEach(inst => {
+      const fila = document.createElement('div'); fila.className = 'pista';
+      fila.innerHTML = `<span>${NOMBRE_PISTA[inst] || inst}</span><div class="celdas" style="grid-template-columns:repeat(${total},1fr)"></div>`;
+      const cel = fila.querySelector('.celdas');
+      m.pistas[inst].forEach((v, i) => {
+        const c = document.createElement('div');
+        c.className = 'celda' + (i % m.subdivision === 0 ? ' t' : '');
+        if (v > 0) { c.dataset.v = v; c.style.setProperty('--v', v); }
+        cel.appendChild(c); celdasPorPaso[i].push(c);
+      });
+      rej.appendChild(fila);
+    });
+  }
+  let ultimoPaso = null, ultimoPulso = null;
+  Motor.on('paso', ({ paso, pulso, compas }) => {
+    if (paso === 0) {
+      const e = Motor.estado();
+      if (e.palo + '/' + e.marcaje !== pintado) { pintarCompas(); pintarMarcajes(); }
+      if (Math.round(e.bpm) !== +$('#bpmVal').textContent) { $('#bpmVal').textContent = Math.round(e.bpm); $('#bpm').value = e.bpm; }
+      $('#nCompas').textContent = compas + 1;
+    }
+    if (ultimoPaso != null && celdasPorPaso[ultimoPaso]) celdasPorPaso[ultimoPaso].forEach(c => c.classList.remove('ahora'));
+    (celdasPorPaso[paso] || []).forEach(c => c.classList.add('ahora'));
+    ultimoPaso = paso;
+    if (pulso !== ultimoPulso) {
+      pulsosEl.forEach((d, i) => d.classList.toggle('on', i === pulso));
+      ultimoPulso = pulso;
+    }
+  });
+  Motor.on('stop', () => {
+    $('#play').classList.remove('sonando'); $('#play').setAttribute('aria-label', 'Empezar');
+    pulsosEl.forEach(d => d.classList.remove('on'));
+    document.querySelectorAll('.celda.ahora').forEach(c => c.classList.remove('ahora'));
+    ultimoPaso = ultimoPulso = null;
+  });
+
+  /* ---------- Reproducción ---------- */
+  async function alternar() {
+    if (Motor.estado().sonando) { Motor.stop(); return; }
+    await Motor.start();
+    $('#play').classList.add('sonando'); $('#play').setAttribute('aria-label', 'Parar');
+  }
+  $('#play').addEventListener('click', alternar);
+  document.addEventListener('keydown', e => {
+    if (e.target.closest('input, select, textarea')) return;
+    if (e.code === 'Space') { e.preventDefault(); alternar(); }
+    if (e.code === 'ArrowUp' || e.code === 'ArrowRight') { e.preventDefault(); fijarBpm(Motor.estado().bpm + 1); }
+    if (e.code === 'ArrowDown' || e.code === 'ArrowLeft') { e.preventDefault(); fijarBpm(Motor.estado().bpm - 1); }
+  });
+
+  /* ---------- Sonidos ---------- */
+  function aplicarSonidos() {
+    Motor.jaleos = !!pref.sonidos.jaleo[0];
+    Motor.humano = pref.humano;
+    if (!Motor.ctx) return;
+    INSTRUMENTOS.forEach(i => {
+      const [on, vol] = pref.sonidos[i.id];
+      i.buses.forEach(b => S.setVolumen(b, on ? vol : 0));
+    });
+  }
+  Motor.alIniciarAudio = aplicarSonidos;
+  function pintarSonidos() {
+    const caja = $('#sonidos');
+    INSTRUMENTOS.forEach(i => {
+      const [on, vol] = pref.sonidos[i.id];
+      const fila = document.createElement('label'); fila.className = 'fila';
+      fila.innerHTML = `<input type="checkbox" ${on ? 'checked' : ''}>
+        <span>${i.nombre}<small>${i.nota}</small></span>
+        <input type="range" min="0" max="1" step="0.05" value="${vol}" aria-label="Volumen de ${i.nombre}">`;
+      const [chk, rng] = fila.querySelectorAll('input');
+      chk.onchange = () => { pref.sonidos[i.id][0] = chk.checked; guardar(); aplicarSonidos(); };
+      rng.oninput = () => { pref.sonidos[i.id][1] = +rng.value; guardar(); aplicarSonidos(); };
+      caja.appendChild(fila);
+    });
+    const h = $('#humano'); h.value = pref.humano;
+    h.oninput = () => { pref.humano = +h.value; guardar(); aplicarSonidos(); };
+  }
+
+  /* ---------- Pestañas ---------- */
+  document.querySelectorAll('[role=tab]').forEach(t => t.onclick = () => {
+    document.querySelectorAll('[role=tab]').forEach(x => {
+      x.setAttribute('aria-selected', x === t);
+      document.getElementById(x.dataset.tab).hidden = x !== t;
+    });
+  });
+
+  /* ---------- Inicio ---------- */
+  Motor.configurar({ palo, marcaje: marcajeDe(palo, pref.marcaje[palo]).id, bpm: bpmDe(palo) });
+  aplicarSonidos();
+  pintarPalos(); pintarMarcajes(); pintarTempo(); pintarCompas(); pintarSonidos();
+})();

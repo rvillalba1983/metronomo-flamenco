@@ -1,0 +1,285 @@
+/*
+ * sonidos.js — Sonidos flamencos sintetizados con Web Audio (sin dependencias).
+ *
+ * Uso:
+ *   const ctx = new AudioContext();
+ *   FlamencoSonidos.init(ctx);                 // o init(ctx, nodoDestino)
+ *   FlamencoSonidos.play('palmaClara', ctx.currentTime + 0.1, { vel: 1 });
+ *
+ * Nombres: 'nudillo', 'cajonBajo', 'cajonAgudo', 'palmaSorda', 'palmaClara', 'jaleo'
+ *
+ * Cualquier sonido puede sustituirse por una grabación real:
+ *   await FlamencoSonidos.cargarMuestra('palmaClara', 'audio/palma.wav');
+ *   (varias tomas: cargarMuestra('jaleo', ['ole1.mp3','ole2.mp3']) y se elige una al azar)
+ *
+ * Opciones de play: { vel: 0..1, humano: 0..1 (variación natural, por defecto 0.5) }
+ * Volumen por instrumento: FlamencoSonidos.setVolumen('palmaClara', 0.8)
+ */
+(function (global) {
+  'use strict';
+
+  let ctx = null;
+  let salida = null;
+  let ruido = null;            // buffer de ruido blanco reutilizable
+  const buses = {};            // un GainNode por instrumento
+  const muestras = {};         // nombre -> [AudioBuffer]
+  const volumenes = {
+    nudillo: 0.9, cajonBajo: 0.85, cajonAgudo: 0.8,
+    palmaSorda: 0.9, palmaClara: 0.8, jaleo: 0.9,
+  };
+
+  const NOMBRES = Object.keys(volumenes);
+
+  // ---------- utilidades ----------
+  function azar(amp) { return (Math.random() * 2 - 1) * amp; }
+
+  function crearRuido() {
+    const len = Math.floor(ctx.sampleRate * 1.0);
+    const b = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return b;
+  }
+
+  function fuenteRuido(t, dur) {
+    const s = ctx.createBufferSource();
+    s.buffer = ruido;
+    // empezar en un punto aleatorio para que cada golpe sea distinto
+    s.start(t, Math.random() * 0.8, dur + 0.05);
+    return s;
+  }
+
+  function envolvente(t, pico, ataque, caida) {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(pico, t + ataque);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + ataque + caida);
+    return g;
+  }
+
+  function filtro(tipo, freq, q) {
+    const f = ctx.createBiquadFilter();
+    f.type = tipo;
+    f.frequency.value = freq;
+    if (q !== undefined) f.Q.value = q;
+    return f;
+  }
+
+  // ---------- síntesis de cada instrumento ----------
+
+  // Nudillos sobre madera: golpe seco con dos resonancias de la tabla.
+  function nudillo(t, vel, h, dest) {
+    const modos = [[620, 0.09], [1480, 0.05], [2900, 0.025]];
+    const base = 1 + azar(0.06 * h);
+    modos.forEach(([f, dec], i) => {
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f * base * 1.15, t);
+      o.frequency.exponentialRampToValueAtTime(f * base, t + 0.01);
+      const g = envolvente(t, vel * [0.7, 0.35, 0.15][i], 0.001, dec);
+      o.connect(g).connect(dest);
+      o.start(t); o.stop(t + dec + 0.05);
+    });
+    // chasquido del contacto
+    const n = fuenteRuido(t, 0.02);
+    const bp = filtro('bandpass', 3200 * base, 1.2);
+    const g = envolvente(t, vel * 0.5, 0.0005, 0.012);
+    n.connect(bp).connect(g).connect(dest);
+  }
+
+  // Cajón, golpe grave (centro de la tapa).
+  function cajonBajo(t, vel, h, dest) {
+    const base = 1 + azar(0.04 * h);
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(130 * base, t);
+    o.frequency.exponentialRampToValueAtTime(58 * base, t + 0.08);
+    const g = envolvente(t, vel * 1.0, 0.002, 0.32);
+    o.connect(g).connect(dest);
+    o.start(t); o.stop(t + 0.4);
+    // cuerpo de madera
+    const o2 = ctx.createOscillator();
+    o2.type = 'triangle';
+    o2.frequency.setValueAtTime(210 * base, t);
+    const g2 = envolvente(t, vel * 0.25, 0.001, 0.06);
+    o2.connect(g2).connect(dest);
+    o2.start(t); o2.stop(t + 0.1);
+    // golpe de la mano
+    const n = fuenteRuido(t, 0.05);
+    const lp = filtro('lowpass', 900, 0.7);
+    const gn = envolvente(t, vel * 0.35, 0.001, 0.035);
+    n.connect(lp).connect(gn).connect(dest);
+    // un poco de bordón (cuerdas internas), muy suave
+    const nb = fuenteRuido(t, 0.15);
+    const hp = filtro('bandpass', 2500, 0.8);
+    const gb = envolvente(t + 0.004, vel * 0.06, 0.002, 0.12);
+    nb.connect(hp).connect(gb).connect(dest);
+  }
+
+  // Cajón, golpe agudo (borde / esquina): chasquido con bordón.
+  function cajonAgudo(t, vel, h, dest) {
+    const base = 1 + azar(0.05 * h);
+    const o = ctx.createOscillator();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(360 * base, t);
+    o.frequency.exponentialRampToValueAtTime(240 * base, t + 0.03);
+    const g = envolvente(t, vel * 0.45, 0.001, 0.05);
+    o.connect(g).connect(dest);
+    o.start(t); o.stop(t + 0.1);
+    const n = fuenteRuido(t, 0.25);
+    const bp = filtro('bandpass', 1900 * base, 0.9);
+    const gn = envolvente(t, vel * 0.9, 0.001, 0.06);
+    n.connect(bp).connect(gn).connect(dest);
+    // bordón: ruido agudo que vibra un poco más
+    const hp = filtro('highpass', 3500);
+    const gb = envolvente(t + 0.003, vel * 0.3, 0.002, 0.16);
+    n.connect(hp).connect(gb).connect(dest);
+  }
+
+  // Palma clara (abierta, aguda): varias microrrafagas, como una palmada real.
+  function palmaClara(t, vel, h, dest) {
+    const centro = 1500 * (1 + azar(0.12 * h));
+    const bp = filtro('bandpass', centro, 1.4);
+    const hp = filtro('highpass', 500);
+    const refuerzo = ctx.createGain();
+    refuerzo.gain.value = 3.5;   // el filtro estrecho se come mucha energía
+    bp.connect(hp).connect(refuerzo).connect(dest);
+    const rafagas = [0, 0.007 + azar(0.002 * h), 0.015 + azar(0.003 * h)];
+    rafagas.forEach((dt, i) => {
+      const n = fuenteRuido(t + dt, 0.02);
+      const g = envolvente(t + dt, vel * [0.6, 0.75, 1.0][i], 0.0008, 0.008);
+      n.connect(g).connect(bp);
+    });
+    // cola
+    const n = fuenteRuido(t + 0.017, 0.15);
+    const g = envolvente(t + 0.017, vel * 0.8, 0.001, 0.09 + azar(0.015 * h));
+    n.connect(g).connect(bp);
+  }
+
+  // Palma sorda (manos huecas): golpe grave y apagado.
+  function palmaSorda(t, vel, h, dest) {
+    const base = 1 + azar(0.1 * h);
+    const lp = filtro('lowpass', 750 * base, 1.0);
+    const bp = filtro('peaking', 380 * base, 2);
+    bp.gain.value = 8;
+    lp.connect(bp).connect(dest);
+    const n = fuenteRuido(t, 0.08);
+    const g = envolvente(t, vel * 3.0, 0.0015, 0.05);
+    n.connect(g).connect(lp);
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(170 * base, t);
+    o.frequency.exponentialRampToValueAtTime(110 * base, t + 0.04);
+    const go = envolvente(t, vel * 0.35, 0.001, 0.05);
+    o.connect(go).connect(dest);
+    o.start(t); o.stop(t + 0.1);
+  }
+
+  // Jaleos: voz del navegador (speechSynthesis) en español. Suena algo robótica:
+  // para voces reales, cargar grabaciones con cargarMuestra('jaleo', [...]).
+  const JALEOS = ['¡Olé!', '¡Eso es!', '¡Vamos!', '¡Arsa!', '¡Toma que toma!',
+                  '¡Ay!', '¡Agua!', '¡Así se canta!', '¡Venga!', '¡Óle tu mare!'];
+  let vozES = null;
+  function buscarVoz() {
+    if (!('speechSynthesis' in global)) return;
+    const voces = global.speechSynthesis.getVoices();
+    vozES = voces.find(v => /^es[-_]ES/i.test(v.lang)) ||
+            voces.find(v => /^es/i.test(v.lang)) || null;
+  }
+  function jaleo(t, vel, h, dest, opciones) {
+    if (!('speechSynthesis' in global)) return;
+    const texto = (opciones && opciones.texto) ||
+                  JALEOS[Math.floor(Math.random() * JALEOS.length)];
+    const espera = Math.max(0, (t - ctx.currentTime) * 1000);
+    setTimeout(() => {
+      if (!vozES) buscarVoz();
+      const u = new SpeechSynthesisUtterance(texto);
+      u.lang = 'es-ES';
+      if (vozES) u.voice = vozES;
+      u.rate = 1.15 + azar(0.1 * h);
+      u.pitch = 0.9 + Math.random() * 0.5;
+      u.volume = Math.min(1, vel * volumenes.jaleo);
+      global.speechSynthesis.speak(u);
+    }, espera);
+  }
+
+  const SINTES = { nudillo, cajonBajo, cajonAgudo, palmaSorda, palmaClara, jaleo };
+
+  function tocarMuestra(nombre, t, vel, dest) {
+    const lista = muestras[nombre];
+    const s = ctx.createBufferSource();
+    s.buffer = lista[Math.floor(Math.random() * lista.length)];
+    s.playbackRate.value = 1 + azar(0.02);
+    const g = ctx.createGain();
+    g.gain.value = vel;
+    s.connect(g).connect(dest);
+    s.start(t);
+  }
+
+  // ---------- API pública ----------
+  const API = {
+    NOMBRES: NOMBRES.slice(),
+    JALEOS: JALEOS.slice(),
+
+    init(audioCtx, destino) {
+      ctx = audioCtx;
+      salida = ctx.createGain();
+      salida.gain.value = 0.7;
+      // compresor suave para que palmas y cajón no saturen al sumarse
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -10; comp.ratio.value = 4;
+      comp.attack.value = 0.002; comp.release.value = 0.1;
+      salida.connect(comp).connect(destino || ctx.destination);
+      ruido = crearRuido();
+      NOMBRES.forEach(n => {
+        buses[n] = ctx.createGain();
+        buses[n].gain.value = volumenes[n];
+        buses[n].connect(salida);
+      });
+      buscarVoz();
+      if ('speechSynthesis' in global) {
+        global.speechSynthesis.onvoiceschanged = buscarVoz;
+      }
+      return API;
+    },
+
+    play(nombre, tiempo, opciones) {
+      if (!ctx) throw new Error('FlamencoSonidos: llama antes a init(audioCtx)');
+      const o = opciones || {};
+      const vel = Math.max(0, Math.min(1, o.vel === undefined ? 1 : o.vel));
+      if (vel <= 0) return;
+      const h = o.humano === undefined ? 0.5 : o.humano;
+      const t = Math.max(tiempo || 0, ctx.currentTime);
+      const velH = vel * (1 + azar(0.08 * h));
+      if (muestras[nombre] && muestras[nombre].length) {
+        tocarMuestra(nombre, t, velH, buses[nombre]);
+        return;
+      }
+      const f = SINTES[nombre];
+      if (!f) throw new Error('FlamencoSonidos: sonido desconocido ' + nombre);
+      f(t, velH, h, buses[nombre], o);
+    },
+
+    async cargarMuestra(nombre, urls) {
+      if (!ctx) throw new Error('FlamencoSonidos: llama antes a init(audioCtx)');
+      const lista = Array.isArray(urls) ? urls : [urls];
+      muestras[nombre] = await Promise.all(lista.map(async u => {
+        const r = await fetch(u);
+        return ctx.decodeAudioData(await r.arrayBuffer());
+      }));
+    },
+
+    quitarMuestra(nombre) { delete muestras[nombre]; },
+
+    setVolumen(nombre, v) {
+      volumenes[nombre] = v;
+      if (buses[nombre]) buses[nombre].gain.setTargetAtTime(v, ctx.currentTime, 0.02);
+    },
+    getVolumen(nombre) { return volumenes[nombre]; },
+    // GainNode de cada instrumento, para volumen y silencio desde la interfaz
+    bus(nombre) { return buses[nombre]; },
+    setVolumenGeneral(v) { if (salida) salida.gain.setTargetAtTime(v, ctx.currentTime, 0.02); },
+  };
+
+  global.FlamencoSonidos = API;
+})(typeof window !== 'undefined' ? window : globalThis);

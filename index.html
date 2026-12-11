@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Metrónomo flamenco</title>
+<meta name="description" content="Metrónomo flamenco online por palos: tangos con palmas, cajón, nudillos y jaleos, velocidad ajustable y secuencias por minutos.">
+<meta name="theme-color" content="#140E0C">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23C8362B'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23F4EADC'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/estilo.css">
+<link rel="stylesheet" href="css/secuencia.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Compás para estudiar y acompañar</p>
+    <h1>Metrónomo flamenco</h1>
+    <nav class="palos" id="palos" aria-label="Palos"></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="tablao" aria-label="Compás">
+    <div class="compas">
+      <div class="pulsos" id="pulsos"></div>
+      <div class="contador"><span>Compás</span> <b id="nCompas">0</b></div>
+    </div>
+    <div class="rejilla" id="rejilla" aria-hidden="true"></div>
+
+    <div class="mando">
+      <button class="play" id="play" aria-label="Empezar" title="Empezar / parar (barra espaciadora)">
+        <svg viewBox="0 0 24 24" class="i-play"><path d="M8 5v14l11-7z"/></svg>
+        <svg viewBox="0 0 24 24" class="i-stop"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>
+      </button>
+      <div class="tempo">
+        <div class="bpm"><output id="bpmVal">100</output><span>golpes/min</span></div>
+        <input type="range" id="bpm" min="40" max="220" value="100" aria-label="Velocidad">
+        <div class="ajustes">
+          <button data-d="-5">−5</button><button data-d="-1">−1</button>
+          <button data-d="1">+1</button><button data-d="5">+5</button>
+          <button id="tap" class="tap" title="Pulsa al ritmo para fijar la velocidad">Tap</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="pestanas" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="panelMarcajes">Marcajes</button>
+    <button role="tab" aria-selected="false" data-tab="panelSecuencia">Secuencia por minutos</button>
+    <button role="tab" aria-selected="false" data-tab="panelSonidos">Sonidos</button>
+  </div>
+
+  <section class="panel" id="panelMarcajes" role="tabpanel">
+    <div class="marcajes" id="marcajes"></div>
+  </section>
+
+  <section class="panel" id="panelSecuencia" role="tabpanel" hidden>
+    <section id="secuencia"></section>
+  </section>
+
+  <section class="panel" id="panelSonidos" role="tabpanel" hidden>
+    <div class="sonidos" id="sonidos"></div>
+    <label class="fila humano">
+      <span>Toque humano <small>pequeñas variaciones de tiempo y fuerza</small></span>
+      <input type="range" id="humano" min="0" max="1" step="0.05" value="0.4">
+    </label>
+    <p class="nota">Los sonidos se generan en el navegador. Los jaleos usan la voz del sistema y pueden sonar algo robóticos según el dispositivo.</p>
+  </section>
+</main>
+
+<footer class="wrap pie">
+  <p>Espacio: empezar/parar · Flechas: ±1 golpe/min · Hecho con Web Audio, sin anuncios.</p>
+</footer>
+
+<script charset="utf-8" src="js/sonidos.js"></script>
+<script charset="utf-8" src="js/marcajes.js"></script>
+<script charset="utf-8" src="js/motor.js"></script>
+<script charset="utf-8" src="js/app.js"></script>
+<script charset="utf-8" src="js/secuencia.js"></script>
+</body>
+</html>

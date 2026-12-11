@@ -1,0 +1,142 @@
+/* Motor de compás con planificación anticipada en el reloj de Web Audio.
+   API: window.FlamencoMotor
+     configurar({palo, marcaje, bpm})  cambia en caliente; se aplica al empezar el siguiente compás
+     start(), stop(), estado() -> {sonando, palo, marcaje, bpm, compas}
+     on('compas', fn(n, tiempoAudio))  al empezar cada compás (n desde 0); se puede llamar a configurar() dentro
+     on('paso', fn({paso, pulso, compas}))  sincronizado con lo que suena, para la parte visual
+     on('stop', fn)
+     ctx  AudioContext (se crea en el primer start)
+     jaleos  true/false, humano  0..1 (variación de tiempo y fuerza)
+     avisar(texto)  voz de aviso inmediata (si avisos es true) */
+(function () {
+  'use strict';
+  const ADELANTO = 0.12;   // segundos que se programan por delante
+  const TICK_MS = 25;
+
+  const oyentes = { compas: [], paso: [], stop: [] };
+  const emitir = (ev, ...a) => oyentes[ev].forEach(fn => { try { fn(...a); } catch (e) { console.error(e); } });
+
+  let ctx = null, reloj = null;
+  let sonando = false, paso = 0, compas = 0, siguiente = 0;
+  const actual = { palo: 'tangos', marcaje: null, bpm: 100 };
+  let pendiente = null;
+  const cola = [];
+  // Jaleos esporádicos y propios de cada palo (lo decide marcajes.js)
+  const jalear = window.FlamencoMarcajes && window.FlamencoMarcajes.crearJaleador
+    ? window.FlamencoMarcajes.crearJaleador() : null;
+
+  function marcajeActual() {
+    const lista = (window.FlamencoMarcajes || {})[actual.palo] || [];
+    return lista.find(m => m.id === actual.marcaje) || lista[0];
+  }
+
+  function crearReloj() {
+    // Un Worker mantiene el ritmo aunque la pestaña pase a segundo plano.
+    try {
+      const src = `let id=null;onmessage=e=>{if(e.data==='on'){clearInterval(id);id=setInterval(()=>postMessage(0),${TICK_MS})}else{clearInterval(id);id=null}}`;
+      const w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+      w.onmessage = programar;
+      return { on: () => w.postMessage('on'), off: () => w.postMessage('off') };
+    } catch (e) {
+      let id = null;
+      return { on: () => { clearInterval(id); id = setInterval(programar, TICK_MS); }, off: () => clearInterval(id) };
+    }
+  }
+
+  function programar() {
+    if (!sonando) return;
+    const S = window.FlamencoSonidos;
+    while (siguiente < ctx.currentTime + ADELANTO) {
+      if (paso === 0) {
+        emitir('compas', compas, siguiente);
+        if (pendiente) {
+          if (jalear && (pendiente.marcaje || pendiente.palo)) jalear.reiniciar();
+          Object.assign(actual, pendiente); pendiente = null;
+        }
+      }
+      const m = marcajeActual();
+      if (!m) return;
+      const sub = m.subdivision, total = m.pulsosPorCompas * sub;
+      const h = Motor.humano || 0;
+      for (const inst in m.pistas) {
+        const vel = m.pistas[inst][paso] || 0;
+        if (vel <= 0) continue;
+        const desv = h ? (Math.random() - 0.5) * 0.012 * h : 0;
+        const fuerza = h ? vel * (1 - Math.random() * 0.18 * h) : vel;
+        S.play(inst, Math.max(ctx.currentTime, siguiente + desv), { vel: fuerza, humano: h });
+      }
+      if (Motor.jaleos && jalear) {
+        const tx = jalear(actual.palo, m, paso, compas);
+        if (tx) S.play('jaleo', siguiente, { vel: 0.9, texto: tx, humano: h });
+      }
+      cola.push({ t: siguiente, paso, pulso: Math.floor(paso / sub), compas });
+      siguiente += 60 / actual.bpm / sub;
+      paso++;
+      if (paso >= total) { paso = 0; compas++; }
+    }
+  }
+
+  function dibujar() {
+    if (!sonando) return;
+    const ahora = ctx.currentTime;
+    let ultimo = null;
+    while (cola.length && cola[0].t <= ahora) ultimo = cola.shift();
+    if (ultimo) emitir('paso', ultimo);
+    requestAnimationFrame(dibujar);
+  }
+
+  const Motor = {
+    ctx: null,
+    jaleos: false,
+    humano: 0.4,
+    on(ev, fn) { if (oyentes[ev]) oyentes[ev].push(fn); return Motor; },
+    configurar(cfg) {
+      const limpio = {};
+      ['palo', 'marcaje', 'bpm'].forEach(k => { if (cfg && cfg[k] != null) limpio[k] = cfg[k]; });
+      if (limpio.bpm != null) limpio.bpm = Math.max(20, Math.min(320, +limpio.bpm));
+      if (sonando) pendiente = Object.assign(pendiente || {}, limpio);
+      else Object.assign(actual, limpio);
+      return Motor;
+    },
+    async start() {
+      if (sonando) return;
+      if (!ctx) {
+        ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+        Motor.ctx = ctx;
+        window.FlamencoSonidos.init(ctx, ctx.destination);
+        if (Motor.alIniciarAudio) Motor.alIniciarAudio(ctx);
+        reloj = crearReloj();
+      }
+      if (ctx.state !== 'running') await ctx.resume();
+      if (pendiente) { Object.assign(actual, pendiente); pendiente = null; }
+      sonando = true; paso = 0; compas = 0; cola.length = 0;
+      if (jalear) jalear.reiniciar();
+      siguiente = ctx.currentTime + 0.08;
+      reloj.on();
+      programar();
+      requestAnimationFrame(dibujar);
+    },
+    stop() {
+      if (!sonando) return;
+      sonando = false; reloj.off(); cola.length = 0;
+      if (pendiente) { Object.assign(actual, pendiente); pendiente = null; }
+      if ('speechSynthesis' in window) speechSynthesis.cancel();
+      emitir('stop');
+    },
+    estado() {
+      const e = Object.assign({ sonando, compas }, actual, pendiente || {});
+      if (!e.marcaje) { const m = marcajeActual(); e.marcaje = m && m.id; }
+      return e;
+    },
+    // Aviso hablado (lo usa la secuencia un compás antes de cada cambio)
+    avisos: true,
+    avisar(texto) {
+      if (!sonando || !Motor.avisos) return;
+      const frase = texto === 'cambio' ? '¡Cambio!' : texto;
+      window.FlamencoSonidos.play('jaleo', ctx.currentTime, { vel: 1, texto: frase });
+    },
+    marcaje: marcajeActual
+  };
+
+  window.FlamencoMotor = Motor;
+})();
