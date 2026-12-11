@@ -6,7 +6,7 @@ Metrónomo web por palos para estudiar y acompañar al cante o al baile. Funcion
 
 ## Qué hace
 
-- **Palos:** tangos (listo). Tientos, soleá, alegrías, bulerías, seguiriya y fandangos están en preparación.
+- **Palos:** tangos, tientos, soleá, alegrías, bulerías (contadas desde el 12), seguiriya y fandangos de Huelva.
 - **Marcajes:** desde un pulso simple para estudiar hasta palmas, nudillos y cajón para acompañar cante o baile.
 - **Velocidad** ajustable (deslizador, ±1/±5, tap y flechas del teclado).
 - **Secuencia por minutos:** tramos encadenados que cambian de marcaje y velocidad, con acelerando opcional.

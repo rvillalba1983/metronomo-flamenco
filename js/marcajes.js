@@ -6,7 +6,8 @@
  *     id, nombre, nivel (1 básico .. 3 avanzado), uso ('estudio'|'cante'|'baile'),
  *     descripcion, pulsosPorCompas, subdivision,
  *     pistas: { instrumento: [vel 0..1, ...] },   // longitud = pulsosPorCompas * subdivision
- *     acentos: [n.º de pulso, ...],                // pulsos acentuados (1 = primero), para dibujar la rueda
+ *     acentos: [n.º de pulso, ...],                // pulsos acentuados, según la cuenta (etiquetas), para dibujar la rueda
+ *     etiquetas: [n, ...]                          // opcional: cómo se cuenta cada pulso (bulerías: 12, 1, 2 ... 11)
  *     jaleos: { pasos: [i, ...], probabilidad }    // opcional: en qué pasos PUEDE caer un jaleo y con qué probabilidad
  *                                                  // (solo marcajes de cante y baile; los de estudio no llevan)
  *   }
@@ -121,13 +122,23 @@
   ]);
 
   // ======================= TIENTOS (tango lento, aire de tresillo) =======================
+  // Pasos por tiempo: 1 . . | 2 . . | 3 . . | 4 . .
   const tientos = [
     {
       id: 'tientos-basico', nombre: 'Tientos, palmas sordas', nivel: 1, uso: 'estudio',
-      descripcion: 'El tango lento y arrastrado: cada tiempo en tresillo, con el 1 alargado.',
+      descripcion: 'El tango lento y arrastrado: cada tiempo en tresillo, con el 4 apoyado.',
       acentos: [1, 4],
       pistas: {
         palmaSorda: 'x.o x.o x.o X.o',
+      },
+    },
+    {
+      id: 'tientos-palmas', nombre: 'Tientos con el 1 en silencio', nivel: 2, uso: 'estudio',
+      descripcion: 'Como en tangos, el 1 se calla y las claras dan el 2, el 3 y el 4, con el arrastre del tresillo en sordas.',
+      acentos: [1, 4],
+      pistas: {
+        palmaClara: '... x.. x.. X..',
+        palmaSorda: 'o.. ..o ..o ..o',
       },
     },
     {
@@ -144,28 +155,51 @@
   ].map(d => marcaje('tientos', Object.assign({ pulsosPorCompas: 4, subdivision: 3 }, d)));
 
   // ======================= PALOS DE 12 (corcheas: 2 pasos por tiempo) =======================
-  // Cuenta 1 2 3 4 5 6 7 8 9 10 11 12, cada tiempo = "tiempo y".
+  // rejilla(etiquetas, marcas): escribe un patrón por tiempos en vez de carácter a carácter.
+  //   marcas = { '3': 'X', '6': 'x', '8+': 'o' }  ('+' = el contratiempo, "y", de ese tiempo)
+  //   resto: carácter para los tiempos no nombrados (por defecto silencio)
+  const DOCE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  const DOCE_DESDE_12 = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  function rejilla(etiquetas, marcas, resto, restoY) {
+    return etiquetas.map(n =>
+      (marcas[n] || resto || '.') + (marcas[n + '+'] || restoY || '.')).join(' ');
+  }
   const D = (palo, defs) => defs.map(d => marcaje(palo, Object.assign(
     { pulsosPorCompas: 12, subdivision: 2 }, d)));
 
-  //                  1 . 2 . 3 . 4 . 5 . 6 . 7 . 8 . 9 . 10. 11. 12.
-  const ACENTOS_SOLEA = '..o.X...o.X...X...X...X.'; // 3 6 8 10 12
-  const TODOS_SOLEA   = 'o.o.X.o.o.X.o.X.o.X.o.X.';
+  // Amalgama de soleá: acentos en 3, 6, 8, 10 y 12
+  const AC = [3, 6, 8, 10, 12];
+  const fuertes = (c) => AC.reduce((o, n) => (o[n] = c, o), {});
+  const TODOS_SOLEA = rejilla(DOCE, fuertes('X'), 'o');
+  const SOLO_ACENTOS = (c) => rejilla(DOCE, fuertes(c));
+  const CONTRA_SUAVE = rejilla(DOCE, {}, '.', 'o');
 
   const soleares = D('soleares', [
     {
       id: 'solea-cuenta', nombre: 'Soleá, los 12 tiempos', nivel: 1, uso: 'estudio',
-      descripcion: 'Palma en los 12 tiempos con acentos en 3, 6, 8, 10 y 12.',
-      acentos: [3, 6, 8, 10, 12],
+      descripcion: 'Palma en los 12 tiempos con acentos en 3, 6, 8, 10 y 12. Para aprender la cuenta.',
+      acentos: AC,
       pistas: { palmaClara: TODOS_SOLEA },
     },
     {
       id: 'solea-acentos', nombre: 'Soleá, solo acentos', nivel: 2, uso: 'cante',
-      descripcion: 'Palmas sordas solo en los acentos y nudillo en el 12.',
-      acentos: [3, 6, 8, 10, 12],
+      descripcion: 'Palmas sordas solo en los acentos y nudillo en el 12. Deja respirar al cante.',
+      acentos: AC,
       pistas: {
-        palmaSorda: '....x.....x...x...x.....',
-        nudillo:    '......................X.',
+        palmaSorda: SOLO_ACENTOS('x'),
+        nudillo:    rejilla(DOCE, { 12: 'X' }),
+      },
+      jaleos: { pasos: [22], probabilidad: 0.08 },
+    },
+    {
+      id: 'solea-baile', nombre: 'Soleá para el baile', nivel: 3, uso: 'baile',
+      descripcion: 'Claras en los acentos, sordas suaves a contratiempo y cajón grave en el 3, el 10 y el 12.',
+      acentos: AC,
+      pistas: {
+        palmaClara: SOLO_ACENTOS('X'),
+        palmaSorda: CONTRA_SUAVE,
+        cajonBajo:  rejilla(DOCE, { 3: 'x', 10: 'x', 12: 'X' }),
+        cajonAgudo: rejilla(DOCE, { 6: 'x', 8: 'x' }),
       },
       jaleos: { pasos: [22], probabilidad: 0.08 },
     },
@@ -175,75 +209,128 @@
     {
       id: 'alegrias-cuenta', nombre: 'Alegrías, los 12 tiempos', nivel: 1, uso: 'estudio',
       descripcion: 'Mismo compás que la soleá pero más vivo: palma en todos los tiempos, acentos en 3, 6, 8, 10 y 12.',
-      acentos: [3, 6, 8, 10, 12],
+      acentos: AC,
       pistas: { palmaClara: TODOS_SOLEA },
+    },
+    {
+      id: 'alegrias-cante', nombre: 'Alegrías para el cante', nivel: 2, uso: 'cante',
+      descripcion: 'Sordas en los acentos y nudillo suave en el resto: alegre pero sin tapar la letra.',
+      acentos: AC,
+      pistas: {
+        palmaSorda: SOLO_ACENTOS('x'),
+        nudillo:    rejilla(DOCE, { 3: '.', 6: '.', 8: '.', 10: '.', 12: '.' }, 'o'),
+      },
+      jaleos: { pasos: [22], probabilidad: 0.12 },
     },
     {
       id: 'alegrias-baile', nombre: 'Alegrías para el baile', nivel: 3, uso: 'baile',
       descripcion: 'Palmas claras en los acentos, sordas a contratiempo y cajón grave en el 12.',
-      acentos: [3, 6, 8, 10, 12],
+      acentos: AC,
       pistas: {
-        palmaClara: ACENTOS_SOLEA,
-        palmaSorda: '.o.o.o.o.o.o.o.o.o.o.o.o',
-        cajonBajo:  '..........x...........X.',
-        cajonAgudo: '....x.......x...x...x...',
+        palmaClara: SOLO_ACENTOS('X'),
+        palmaSorda: CONTRA_SUAVE,
+        cajonBajo:  rejilla(DOCE, { 10: 'x', 12: 'X' }),
+        cajonAgudo: rejilla(DOCE, { 3: 'x', 6: 'x', 8: 'x' }),
       },
       jaleos: { pasos: [22], probabilidad: 0.12 },
     },
   ]);
 
+  // Bulerías: se cuenta empezando en el 12 (12, 1, 2 ... 11). El paso 0 es el 12.
   const bulerias = D('bulerias', [
     {
       id: 'bulerias-cuenta', nombre: 'Bulerías, los 12 tiempos', nivel: 1, uso: 'estudio',
-      descripcion: 'Bulería de 12 con acentos en 3, 6, 8, 10 y 12 (se suele empezar a contar en el 12).',
-      acentos: [3, 6, 8, 10, 12],
-      pistas: { palmaClara: TODOS_SOLEA },
+      descripcion: 'Palma en todos los tiempos, empezando a contar en el 12, con acentos en 12, 3, 6, 8 y 10.',
+      etiquetas: DOCE_DESDE_12, acentos: AC,
+      pistas: { palmaClara: rejilla(DOCE_DESDE_12, fuertes('X'), 'o') },
     },
     {
       id: 'bulerias-palmas', nombre: 'Bulerías, palmas a contratiempo', nivel: 2, uso: 'baile',
-      descripcion: 'Palma clara en los acentos y en sus contratiempos, sorda en el resto. Con algún jaleo suelto.',
-      acentos: [3, 6, 8, 10, 12],
+      descripcion: 'Claras en los acentos y sordas en los contratiempos, como se palmea en una fiesta.',
+      etiquetas: DOCE_DESDE_12, acentos: AC,
       pistas: {
-        palmaClara: '..o.X.....X...X...X...X.',
-        palmaSorda: 'o.....o.o...o...o...o...',
-        cajonBajo:  '......................X.',
+        palmaClara: rejilla(DOCE_DESDE_12, fuertes('X')),
+        palmaSorda: rejilla(DOCE_DESDE_12, { 12: '.', 3: '.', 6: '.', 8: '.', 10: '.' }, '.', 'x'),
       },
-      jaleos: { pasos: [22], probabilidad: 0.15 },
+      jaleos: { pasos: [0], probabilidad: 0.15 },
+    },
+    {
+      id: 'bulerias-cajon', nombre: 'Bulerías con cajón', nivel: 3, uso: 'baile',
+      descripcion: 'Cajón grave en el 12, el 3 y el 6, agudo en el 8 y el 10, y palmas claras en los acentos.',
+      etiquetas: DOCE_DESDE_12, acentos: AC,
+      pistas: {
+        cajonBajo:  rejilla(DOCE_DESDE_12, { 12: 'X', 3: 'x', 6: 'x' }),
+        cajonAgudo: rejilla(DOCE_DESDE_12, { 8: 'X', 10: 'X', 1: 'o', '4+': 'o', 7: 'o', '11+': 'o' }),
+        palmaClara: rejilla(DOCE_DESDE_12, fuertes('x')),
+      },
+      jaleos: { pasos: [0], probabilidad: 0.15 },
     },
   ]);
 
-  //                    1 . 2 . 3 . 4 . 5 . 6 . 7 . 8 . 9 . 10. 11. 12.
+  // Seguiriya: cinco golpes desiguales (2+2+3+3+2 corcheas): acentos en 1, 3, 5, 8 y 11.
+  const SEG = { 1: 'X', 3: 'x', 5: 'x', 8: 'x', 11: 'x' };
   const seguiriyas = D('seguiriyas', [
     {
       id: 'seguiriya-cinco', nombre: 'Seguiriya, los cinco golpes', nivel: 1, uso: 'estudio',
       descripcion: 'Cinco golpes desiguales (corto, corto, largo, largo, corto): acentos en 1, 3, 5, 8 y 11.',
       acentos: [1, 3, 5, 8, 11],
-      pistas: {
-        palmaClara: 'X...x...x.....x.....x...',
-      },
+      pistas: { palmaClara: rejilla(DOCE, SEG) },
     },
     {
       id: 'seguiriya-cante', nombre: 'Seguiriya para el cante', nivel: 2, uso: 'cante',
       descripcion: 'Palmas sordas en los cinco golpes y nudillo en el primero. Muy sobria.',
       acentos: [1, 3, 5, 8, 11],
       pistas: {
-        palmaSorda: 'x...o...o.....x.....o...',
-        nudillo:    'x.......................',
+        palmaSorda: rejilla(DOCE, { 1: 'x', 3: 'o', 5: 'o', 8: 'x', 11: 'o' }),
+        nudillo:    rejilla(DOCE, { 1: 'x' }),
+      },
+      jaleos: { pasos: [0], probabilidad: 0.06 },
+    },
+    {
+      id: 'seguiriya-baile', nombre: 'Seguiriya para el baile', nivel: 3, uso: 'baile',
+      descripcion: 'Claras en los cinco golpes, cajón grave en el 1 y el 8 y agudo en el 3, el 5 y el 11.',
+      acentos: [1, 3, 5, 8, 11],
+      pistas: {
+        palmaClara: rejilla(DOCE, SEG),
+        cajonBajo:  rejilla(DOCE, { 1: 'X', 8: 'x' }),
+        cajonAgudo: rejilla(DOCE, { 3: 'x', 5: 'x', 11: 'x' }),
       },
       jaleos: { pasos: [0], probabilidad: 0.06 },
     },
   ]);
 
+  // Fandango de Huelva: aire ternario. Se ofrece en tres (como se palmea por lo general)
+  // y en 12 con los acentos de la soleá (como lo frasean muchos guitarristas).
   const fandangos = D('fandangos', [
     {
-      id: 'fandangos-huelva', nombre: 'Fandango de Huelva', nivel: 1, uso: 'estudio',
-      descripcion: 'Aire ternario: palma en todos los tiempos con acentos en 3, 6, 8, 10 y 12.',
-      acentos: [3, 6, 8, 10, 12],
+      id: 'fandangos-tres', nombre: 'Fandango de Huelva, en tres', nivel: 1, uso: 'estudio',
+      descripcion: 'Palma en cada tiempo con el apoyo cada tres (1, 4, 7 y 10). El aire de baile de los fandangos.',
+      acentos: [1, 4, 7, 10],
+      pistas: {
+        palmaClara: rejilla(DOCE, { 1: 'X', 4: 'x', 7: 'X', 10: 'x' }, 'o'),
+      },
+    },
+    {
+      id: 'fandangos-huelva', nombre: 'Fandango de Huelva, en 12', nivel: 2, uso: 'cante',
+      descripcion: 'Palma en todos los tiempos con acentos en 3, 6, 8, 10 y 12, y nudillo cada tres.',
+      acentos: AC,
       pistas: {
         palmaClara: TODOS_SOLEA,
-        nudillo:    'x.....x.....x.....x.....',
+        nudillo:    rejilla(DOCE, { 1: 'x', 4: 'x', 7: 'x', 10: 'x' }),
       },
       jaleos: { pasos: [22], probabilidad: 0.10 },
+    },
+    {
+      id: 'fandangos-baile', nombre: 'Fandangos para el baile', nivel: 2, uso: 'baile',
+      descripcion: 'Claras en el 1 y el 7, sordas en el resto y cajón grave en el 1.',
+      acentos: [1, 4, 7, 10],
+      pistas: {
+        palmaClara: rejilla(DOCE, { 1: 'X', 7: 'X' }),
+        palmaSorda: rejilla(DOCE, { 1: '.', 7: '.' }, 'x'),
+        cajonBajo:  rejilla(DOCE, { 1: 'X', 7: 'x' }),
+        cajonAgudo: rejilla(DOCE, { 4: 'x', 10: 'x' }),
+      },
+      jaleos: { pasos: [0], probabilidad: 0.10 },
     },
   ]);
 
@@ -253,13 +340,13 @@
     enumerable: false,
     value: {
       tangos:     { nombre: 'Tangos',     estado: 'listo',    cuenta: 4,  bpm: { min: 80,  max: 180, defecto: 120 } },
-      tientos:    { nombre: 'Tientos',    estado: 'borrador', cuenta: 4,  bpm: { min: 50,  max: 100, defecto: 70 } },
-      soleares:   { nombre: 'Soleá',      estado: 'borrador', cuenta: 12, bpm: { min: 90,  max: 200, defecto: 140 } },
-      alegrias:   { nombre: 'Alegrías',   estado: 'borrador', cuenta: 12, bpm: { min: 140, max: 240, defecto: 180 } },
-      bulerias:   { nombre: 'Bulerías',   estado: 'borrador', cuenta: 12, bpm: { min: 180, max: 300, defecto: 220 } },
-      seguiriyas: { nombre: 'Seguiriya',  estado: 'borrador', cuenta: 12, bpm: { min: 90,  max: 200, defecto: 130 },
+      tientos:    { nombre: 'Tientos',    estado: 'listo',    cuenta: 4,  bpm: { min: 50,  max: 100, defecto: 70 } },
+      soleares:   { nombre: 'Soleá',      estado: 'listo',    cuenta: 12, bpm: { min: 90,  max: 200, defecto: 140 } },
+      alegrias:   { nombre: 'Alegrías',   estado: 'listo',    cuenta: 12, bpm: { min: 140, max: 240, defecto: 180 } },
+      bulerias:   { nombre: 'Bulerías',   estado: 'listo',    cuenta: 12, bpm: { min: 180, max: 300, defecto: 220 } },
+      seguiriyas: { nombre: 'Seguiriya',  estado: 'listo',    cuenta: 12, bpm: { min: 90,  max: 200, defecto: 130 },
                     nota: 'Escrita en 12 corcheas iguales; en la práctica los golpes largos se estiran un poco.' },
-      fandangos:  { nombre: 'Fandangos',  estado: 'borrador', cuenta: 12, bpm: { min: 120, max: 220, defecto: 160 } },
+      fandangos:  { nombre: 'Fandangos',  estado: 'listo',    cuenta: 12, bpm: { min: 120, max: 220, defecto: 160 } },
     },
   });
 
