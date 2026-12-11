@@ -23,7 +23,19 @@
   if (pref.sonidos.cajon && !pref.sonidos.cajonBajo) { pref.sonidos.cajonBajo = pref.sonidos.cajon.slice(); pref.sonidos.cajonAgudo = pref.sonidos.cajon.slice(); }
   delete pref.sonidos.cajon;
   INSTRUMENTOS.forEach(i => { if (!pref.sonidos[i.id]) pref.sonidos[i.id] = [i.id !== 'jaleo', 0.85]; });
-  const guardar = () => localStorage.setItem(GUARDADO, JSON.stringify(pref));
+  // Última configuración de cada palo (en este navegador): sonidos y volúmenes, toque humano,
+  // cuenta de entrada, modo visual y filtros. El marcaje y la velocidad ya se guardan por palo.
+  const POR_PALO = ['sonidos', 'humano', 'cuentaEntrada', 'destello', 'mudo'];
+  pref.porPalo = pref.porPalo || {};
+  const copia = o => JSON.parse(JSON.stringify(o));
+  const guardar = () => {
+    try {   // (mientras arranca, «palo» aún no existe)
+      const c = pref.porPalo[palo] || (pref.porPalo[palo] = {});
+      POR_PALO.forEach(k => { if (pref[k] !== undefined) c[k] = copia(pref[k]); });
+    } catch (e) {}
+    localStorage.setItem(GUARDADO, JSON.stringify(pref));
+  };
+  var aplicarCuenta = () => {};
 
   const info = p => (M.info && M.info[p]) || { nombre: p, estado: 'listo', bpm: { min: 60, max: 200, defecto: 100 } };
   const marcajes = p => (M[p] || []).filter(m => !m.soloSecuencia);
@@ -80,10 +92,25 @@
     nav.appendChild(resto);
   }
   function elegirPalo(p) {
-    palo = p; pref.palo = p; guardar();
+    palo = p; pref.palo = p;
+    recuperarDelPalo(p);
+    guardar();
     const m = marcajeDe(p, pref.marcaje[p]);
     Motor.configurar({ palo: p, marcaje: m.id, bpm: bpmDe(p) });
     pintarPalos(); pintarMarcajes(); pintarTempo(); pintarCompas(); pintarNota();
+  }
+  // Al volver a un palo se recupera cómo lo dejaste; si es la primera vez, sigue lo que tenías
+  function recuperarDelPalo(p) {
+    const c = pref.porPalo[p];
+    filtroUso = (c && c.filtroUso) || ''; filtroInst = (c && c.filtroInst) || '';
+    if (!c) return;
+    POR_PALO.forEach(k => { if (c[k] !== undefined) pref[k] = copia(c[k]); });
+    INSTRUMENTOS.forEach(i => { if (!pref.sonidos[i.id]) pref.sonidos[i.id] = [i.id !== 'jaleo', 0.85]; });
+    aplicarSonidos(); pintarEstadoFilas(); pintarVisual(); aplicarCuenta(); avisoJaleos();
+  }
+  function guardarFiltros() {
+    const c = pref.porPalo[palo] || (pref.porPalo[palo] = {});
+    c.filtroUso = filtroUso; c.filtroInst = filtroInst; guardar();
   }
   function pintarNota() {
     const n = info(palo).nota, el = $('#notaPalo');
@@ -201,14 +228,14 @@
     USOS.forEach(([u, texto]) => {
       const n = u ? deInst.filter(m => m.uso === u).length : deInst.length;
       if (!n && u !== filtroUso) return;
-      chip(texto, n, u === filtroUso, () => { filtroUso = u; pintarMarcajes(); });
+      chip(texto, n, u === filtroUso, () => { filtroUso = u; guardarFiltros(); pintarMarcajes(); });
     });
     const sep = document.createElement('span'); sep.className = 'filtro-sep'; sep.setAttribute('aria-hidden', 'true'); caja.appendChild(sep);
     const deUso = lista.filter(m => !filtroUso || m.uso === filtroUso);
     INSTRS.forEach(([t, texto]) => {
       const n = t ? deUso.filter(m => tipoDe(m) === t).length : deUso.length;
       if (!n && t !== filtroInst) return;
-      chip(texto, n, t === filtroInst, () => { filtroInst = t; pintarMarcajes(); });
+      chip(texto, n, t === filtroInst, () => { filtroInst = t; guardarFiltros(); pintarMarcajes(); });
     });
   }
   // De quién es un marcaje propio: tuyo (navegador o web), del autor de la web o de otra persona
@@ -415,6 +442,7 @@
       });
     }
     if (rango) rango.oninput = () => { pref.retrasoLuz = +rango.value; guardar(); aplicar(); };
+    aplicarCuenta = aplicar;
     aplicar();
   })();
 
@@ -608,6 +636,7 @@
   });
 
   /* ---------- Inicio ---------- */
+  { const c0 = pref.porPalo[palo]; if (c0) { filtroUso = c0.filtroUso || ''; filtroInst = c0.filtroInst || ''; } }
   Motor.configurar({ palo, marcaje: marcajeDe(palo, pref.marcaje[palo]).id, bpm: bpmDe(palo) });
   aplicarSonidos();
   pintarPalos(); pintarMarcajes(); pintarTempo(); pintarCompas(); avisoJaleos(); pintarNota();
