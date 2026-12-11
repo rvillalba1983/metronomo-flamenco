@@ -93,7 +93,24 @@
     async borrar(j) {
       const { error } = await sb.from('jaleos').delete().eq('id', j.id);
       if (error) throw error;
-      await sb.storage.from(BUCKET).remove([j.ruta]);
+      const rm = await sb.storage.from(BUCKET).remove([j.ruta]);
+      if (rm.error || !(rm.data && rm.data.length)) console.warn('El archivo de audio no se borró del almacén (¿falta supabase/jaleos-borrar-archivos.sql?)', j.ruta, rm.error);
+    },
+    // Solo autor: borra del almacén los .wav que ya no están en la tabla (restos de borrados antiguos)
+    async limpiarHuerfanos() {
+      const { data: filas, error } = await sb.from('jaleos').select('ruta');
+      if (error) throw error;
+      const usadas = new Set(filas.map(f => f.ruta)), sobran = [];
+      const raiz = await sb.storage.from(BUCKET).list('', { limit: 1000 });
+      if (raiz.error) throw raiz.error;
+      for (const x of raiz.data) {
+        if (x.id) { if (!usadas.has(x.name)) sobran.push(x.name); continue; }   // archivo suelto (jaleo)
+        const sub = await sb.storage.from(BUCKET).list(x.name, { limit: 1000 });  // carpeta de instrumento
+        if (sub.error) throw sub.error;
+        sub.data.forEach(y => { const r = x.name + '/' + y.name; if (y.id && !usadas.has(r)) sobran.push(r); });
+      }
+      if (sobran.length) { const rm = await sb.storage.from(BUCKET).remove(sobran); if (rm.error) throw rm.error; }
+      return sobran;
     },
     _aWav: aWav
   };

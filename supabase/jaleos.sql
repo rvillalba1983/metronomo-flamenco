@@ -45,5 +45,10 @@ drop policy if exists "jaleos: admin borra audio" on storage.objects;
 create policy "jaleos: admin borra audio" on storage.objects for delete to authenticated
   using (bucket_id = 'jaleos' and public.es_admin_metronomo());
 
+drop policy if exists "jaleos: admin ve audio" on storage.objects;
+-- Sin esta política, borrar un archivo desde la web no hace nada (Supabase necesita poder «verlo» para borrarlo)
+create policy "jaleos: admin ve audio" on storage.objects for select to authenticated
+  using (bucket_id = 'jaleos' and public.es_admin_metronomo());
+
 -- Comprobación: debe salir una fila con tu correo
 select u.email as administrador from public.metronomo_admins a join auth.users u on u.id = a.user_id;
