@@ -127,6 +127,29 @@
     setTimeout(() => { const t = document.getElementById('panelSonidos'); if (t) t.scrollIntoView({ behavior: 'smooth' }); }, 300);
   }
 
+  // Duración de los golpes grabados: la misma que el sonido de serie de cada instrumento,
+  // para que una grabación propia no descuadre el compás. Los jaleos no se tocan.
+  const LARGO_RESERVA = { palmaClara: 0.18, palmaSorda: 0.14, cajonBajo: 0.3, cajonAgudo: 0.2, nudillo: 0.1 };
+  function largoDe(inst) {
+    const R = window.FlamencoSonidosReales;
+    const b64 = R && R.sonidos && R.sonidos[inst] && R.sonidos[inst][0];
+    if (b64) return Math.floor(b64.length * 3 / 4 - (b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0)) / R.sr;
+    return LARGO_RESERVA[inst] || 0;
+  }
+  function ajustarLargo(pcm, sr, inst) {
+    const seg = largoDe(inst);
+    if (!seg) return pcm;
+    const n = Math.round(seg * sr);
+    if (pcm.length === n) return pcm;
+    const out = new Float32Array(n);                 // si es más corta, el resto queda en silencio
+    out.set(pcm.subarray(0, n));
+    if (pcm.length > n) {                            // si es más larga, se corta con un fundido de 20 ms
+      const f = Math.min(n, Math.floor(sr * 0.02));
+      for (let i = 0; i < f; i++) out[n - 1 - i] *= i / f;
+    }
+    return out;
+  }
+
   // ---------- Estado ----------
   let admin = false;
   let nube = [];        // [{id, instrumento, texto, ruta, pcm, sr}]
@@ -147,7 +170,8 @@
       // 'auto' o toma elegida que ya no existe: la primera grabación (siempre la misma)
       if (e !== 'sintetico' && e !== 'serie-turnar' && e !== 'todas' && !usar.length) usar = tomas.slice(0, 1);
       S.alternar[i.id] = e === 'todas' || e === 'serie-turnar';
-      S.ponerGrabaciones(i.id, usar.map(j => ({ pcm: j.pcm, sr: j.sr, texto: j.texto })));
+      S.ponerGrabaciones(i.id, usar.map(j => ({
+        pcm: i.golpe ? ajustarLargo(j.pcm, j.sr, i.id) : j.pcm, sr: j.sr, texto: j.texto })));
     });
   }
 
@@ -158,6 +182,7 @@
       const buf = await ac.decodeAudioData(datos);
       const limpio = datosDe(inst).golpe ? limpiarGolpe(buf) : limpiarVoz(buf);
       if (!limpio) return null;
+      if (datosDe(inst).golpe) limpio.pcm = ajustarLargo(limpio.pcm, limpio.sr, inst);
       const t = texto || `${datosDe(inst).nombre} ${tomasDe(inst).length + 1}`;
       if (admin) {
         aviso('Subiendo a la web…');
