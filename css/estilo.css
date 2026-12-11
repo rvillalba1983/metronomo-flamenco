@@ -99,6 +99,7 @@ input[type=range]{width:100%;accent-color:var(--rojo)}
 #secuencia button{background:var(--madera-2);border:1px solid var(--veta);border-radius:10px;padding:7px 12px;font-weight:600}
 #secuencia button:hover{border-color:var(--laton)}
 #secuencia .sec-lista li{background:var(--madera);border-color:var(--veta)}
+.nota-palo{margin:0}
 
 /* Tus jaleos (grabador) */
 .jaleos-propios{margin-top:22px;background:var(--madera);border:1px solid var(--veta);border-radius:14px;padding:16px}

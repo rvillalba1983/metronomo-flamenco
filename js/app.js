@@ -43,7 +43,11 @@
     palo = p; pref.palo = p; guardar();
     const m = marcajeDe(p, pref.marcaje[p]);
     Motor.configurar({ palo: p, marcaje: m.id, bpm: bpmDe(p) });
-    pintarPalos(); pintarMarcajes(); pintarTempo(); pintarCompas();
+    pintarPalos(); pintarMarcajes(); pintarTempo(); pintarCompas(); pintarNota();
+  }
+  function pintarNota() {
+    const n = info(palo).nota, el = $('#notaPalo');
+    el.textContent = n || ''; el.hidden = !n;
   }
 
   /* ---------- Velocidad ---------- */
@@ -106,8 +110,9 @@
     pulsosEl = [];
     for (let i = 1; i <= m.pulsosPorCompas; i++) {
       const d = document.createElement('div');
-      d.className = 'pulso' + (acentos.includes(i) ? ' fuerte' : '');
-      d.textContent = i; pul.appendChild(d); pulsosEl.push(d);
+      const n = m.etiquetas ? m.etiquetas[i - 1] : i;
+      d.className = 'pulso' + (acentos.includes(n) ? ' fuerte' : '');
+      d.textContent = n; pul.appendChild(d); pulsosEl.push(d);
     }
     const rej = $('#rejilla'); rej.innerHTML = '';
     const total = m.pulsosPorCompas * m.subdivision;
@@ -201,5 +206,5 @@
   /* ---------- Inicio ---------- */
   Motor.configurar({ palo, marcaje: marcajeDe(palo, pref.marcaje[palo]).id, bpm: bpmDe(palo) });
   aplicarSonidos();
-  pintarPalos(); pintarMarcajes(); pintarTempo(); pintarCompas(); pintarSonidos();
+  pintarPalos(); pintarMarcajes(); pintarTempo(); pintarCompas(); pintarSonidos(); pintarNota();
 })();
