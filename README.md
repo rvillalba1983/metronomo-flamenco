@@ -10,7 +10,7 @@ Metrónomo web por palos para estudiar y acompañar al cante o al baile. Funcion
 - **Marcajes:** desde un pulso simple para estudiar hasta palmas, nudillos y cajón para acompañar cante o baile.
 - **Velocidad** ajustable (deslizador, ±1/±5, tap y flechas del teclado).
 - **Secuencia por minutos:** tramos encadenados que cambian de marcaje y velocidad, con acelerando opcional.
-- **Sonidos:** nudillos en madera, cajón (bajo y agudo), palmas claras y sordas, y jaleos opcionales y esporádicos.
+- **Sonidos:** nudillos en madera, cajón (bajo y agudo), palmas claras y sordas, y jaleos opcionales y esporádicos con voces reales que grabas tú desde la propia página (pestaña Sonidos → Tus jaleos). La voz robótica del sistema ya no se usa para jalear.
 
 ## Estructura
 
@@ -20,6 +20,7 @@ Metrónomo web por palos para estudiar y acompañar al cante o al baile. Funcion
 | `js/motor.js` | Planificador de compás sobre el reloj de Web Audio |
 | `js/sonidos.js` | Sonidos sintetizados (se pueden cambiar por grabaciones con `cargarMuestra`) |
 | `js/marcajes.js` | Patrones por palo y jaleos |
+| `js/grabador.js` | Grabar jaleos con el micrófono: recorta, normaliza y guarda en el navegador (IndexedDB) |
 | `js/secuencia.js`, `css/secuencia.css` | Modo secuencia |
 | `prueba-sonidos.html` | Página para oír cada sonido por separado |
 

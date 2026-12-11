@@ -10,7 +10,7 @@
     { id: 'cajon', nombre: 'Cajón', nota: 'bajo y agudo', buses: ['cajonBajo', 'cajonAgudo'] },
     { id: 'palmaClara', nombre: 'Palmas claras', nota: 'palma abierta, sonido brillante', buses: ['palmaClara'] },
     { id: 'palmaSorda', nombre: 'Palmas sordas', nota: 'palma hueca, sonido apagado', buses: ['palmaSorda'] },
-    { id: 'jaleo', nombre: 'Jaleos', nota: 'voces de ánimo ("¡olé!", "¡eso es!")', buses: ['jaleo'] }
+    { id: 'jaleo', nombre: 'Jaleos', nota: 'esporádicos y propios de cada palo; suenan con las voces que grabes abajo', buses: ['jaleo'] }
   ];
   const NOMBRE_PISTA = { nudillo: 'Nudillos', cajonBajo: 'Cajón bajo', cajonAgudo: 'Cajón agudo', palmaClara: 'Palma clara', palmaSorda: 'Palma sorda' };
 
