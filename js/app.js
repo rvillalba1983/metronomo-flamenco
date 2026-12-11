@@ -287,15 +287,19 @@
     const caja = $('#sonidos');
     INSTRUMENTOS.forEach(i => {
       const [on, vol] = pref.sonidos[i.id];
-      const fila = document.createElement('label'); fila.className = 'fila';
+      const fila = document.createElement('label'); fila.className = 'mezcla'; fila.title = i.nota;
       fila.innerHTML = `<input type="checkbox" ${on ? 'checked' : ''}>
-        <span>${i.nombre}<small>${i.nota}</small></span>
+        <span>${i.nombre}</span>
         <input type="range" min="0" max="1" step="0.05" value="${vol}" aria-label="Volumen de ${i.nombre}">`;
       const [chk, rng] = fila.querySelectorAll('input');
       chk.onchange = () => { pref.sonidos[i.id][0] = chk.checked; guardar(); aplicarSonidos(); };
       rng.oninput = () => { pref.sonidos[i.id][1] = +rng.value; guardar(); aplicarSonidos(); };
       caja.appendChild(fila);
     });
+    const fh = document.createElement('label'); fh.className = 'mezcla humano';
+    fh.title = 'Pequeñas variaciones de tiempo y fuerza, como al tocar de verdad';
+    fh.innerHTML = '<span>Toque humano</span><input type="range" id="humano" min="0" max="1" step="0.05" aria-label="Toque humano">';
+    caja.appendChild(fh);
     const h = $('#humano'); h.value = pref.humano;
     h.oninput = () => { pref.humano = +h.value; guardar(); aplicarSonidos(); };
   }
