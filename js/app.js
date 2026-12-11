@@ -82,7 +82,7 @@
     const ahora = performance.now(), d = ahora - ultimoTap;
     ultimoTap = ahora;
     const media = intervalos.length ? intervalos.reduce((a, b) => a + b, 0) / intervalos.length : 0;
-    if (d > 2000 || d < 150 || (media && Math.abs(d - media) / media > 0.35)) intervalos = d > 2000 || d < 150 ? [] : [d];
+    if (d > 2000 || d < 150 || (media && Math.abs(d - media) / media > 0.2)) intervalos = d > 2000 || d < 150 ? [] : [d];
     else intervalos.push(d);
     if (intervalos.length > 6) intervalos.shift();
     const b = $('#tap');
