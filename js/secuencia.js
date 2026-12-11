@@ -222,7 +222,9 @@
     const plantillas = cfg.plantillas || [];
     const paloActual = () => (cfg.paloActual && cfg.paloActual()) || Object.keys(cfg.palos)[0];
     const primeraDe = p => plantillas.find(x => x.palo === p && x.tipo === 'estudio') || plantillas[0];
-    let tramos = S.deEnlace(location.hash) || (primeraDe(paloActual()) ? primeraDe(paloActual()).tramos.map(t => S.tramo(Object.assign({}, t))) : [S.tramo({ palo: paloActual() })]);
+    // Sin tramos a la vista hasta que se crea una nueva o se abre una plantilla o una guardada
+    // (o se entra con un enlace compartido #sec=).
+    let tramos = S.deEnlace(location.hash) || [];
     const opcionesDe = (obj, sel) => Object.entries(obj).map(([v, t]) => `<option value="${esc(v)}"${v === sel ? ' selected' : ''}>${esc(t)}</option>`).join('');
 
     raiz.classList.add('sec');
@@ -233,12 +235,15 @@
         <label>Palo <select class="sec-filtro">${opcionesDe(cfg.palos, paloActual())}</select></label>
         <label>Plantilla <select class="sec-plantilla"></select></label>
         <label>Mis secuencias <select class="sec-mias"></select></label>
+        <button type="button" class="sec-nueva">+ Nueva</button>
         <button type="button" class="sec-guardar">Guardar</button>
         <button type="button" class="sec-borrar" disabled title="Borrar la secuencia abierta">Borrar</button>
         <button type="button" class="sec-compartir">Copiar enlace</button>
       </div>
       <p class="sec-desc" hidden></p>
       <div class="sec-donde"></div>
+      <p class="sec-vacia">Elige una plantilla, abre una de tus secuencias o pulsa «+ Nueva» para crear una.</p>
+      <div class="sec-editor" hidden>
       <ol class="sec-lista"></ol>
       <button type="button" class="sec-anadir">+ Añadir tramo</button>
       <div class="sec-total"></div>
@@ -253,6 +258,7 @@
         <div class="sec-reloj"></div>
         <div class="sec-prog"><div></div></div>
         <div class="sec-luego"></div>
+      </div>
       </div>`;
     const $ = c => raiz.querySelector(c);
     const lista = $('.sec-lista');
@@ -338,7 +344,7 @@
       const pl = plantillas.find(x => x.id === e.target.value); if (!pl) return;
       tramos = pl.tramos.map(t => S.tramo(Object.assign({}, t))); abierta = null;
       $('.sec-desc').textContent = pl.descripcion; $('.sec-desc').hidden = false;
-      e.target.value = ''; pintarLista(); seq.setTramos(tramos); pintarMias();
+      e.target.value = ''; pintarLista(); seq.setTramos(tramos); pintarMias(); mostrarEditor(true);
     };
     pintarPlantillas();
 
@@ -368,7 +374,7 @@
       const t = origen === 'web' ? (deLaWeb.find(x => x.nombre === nombre) || {}).tramos : S.guardadas()[nombre];
       if (!t) return;
       tramos = t.map(S.tramo); abierta = { origen, nombre };
-      e.target.value = ''; pintarLista(); seq.setTramos(tramos); pintarMias();
+      e.target.value = ''; pintarLista(); seq.setTramos(tramos); pintarMias(); mostrarEditor(true);
     };
     $('.sec-guardar').onclick = async () => {
       const n = prompt('Nombre para esta secuencia:', abierta ? abierta.nombre : ''); if (!n) return;
@@ -387,6 +393,8 @@
         try { await nube.borrar(abierta.nombre); } catch (e) { alert('No se pudo borrar: ' + (e.message || e)); return; }
         abierta = null; await refrescarNube();
       } else { S.borrar(abierta.nombre); abierta = null; pintarMias(); }
+      if (seq.estado().activo) { seq.detener(); pintarParado(); }
+      tramos = []; seq.setTramos(tramos); mostrarEditor(false);
     };
     if (nube) nube.alCambiarSesion(refrescarNube);
     $('.sec-compartir').onclick = async () => {
@@ -428,7 +436,26 @@
       $('.sec-luego').innerHTML = e.siguiente ? `Después: ${nombreTramo(e.siguiente)} a ${e.siguiente.bpm} bpm` : 'Último tramo';
     }
 
+    // Mostrar u ocultar la lista de tramos y lo que depende de ella.
+    function mostrarEditor(si) {
+      $('.sec-editor').hidden = !si;
+      $('.sec-vacia').hidden = si;
+      $('.sec-guardar').disabled = $('.sec-compartir').disabled = !si;
+      if (!si) $('.sec-desc').hidden = true;
+    }
+    $('.sec-nueva').onclick = () => {
+      if (seq.estado().activo) { seq.detener(); pintarParado(); }
+      const p = $('.sec-filtro').value || paloActual();
+      const marc = Object.keys(cfg.marcajes[p] || {})[0];
+      const inf = (global.FlamencoMarcajes && global.FlamencoMarcajes.info && global.FlamencoMarcajes.info[p]) || {};
+      tramos = [S.tramo({ palo: p, marcaje: marc, bpm: (inf.bpm && inf.bpm.defecto) || 90 })];
+      abierta = null; $('.sec-desc').hidden = true;
+      pintarLista(); seq.setTramos(tramos); pintarMias(); mostrarEditor(true);
+      const n = lista.querySelector('.f-nombre'); if (n) n.focus();
+    };
+
     pintarLista(); pintarMias(); refrescarNube(); seq.setTramos(tramos);
+    mostrarEditor(tramos.length > 0);
     return seq;
   }
 
