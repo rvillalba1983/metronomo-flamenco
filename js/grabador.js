@@ -315,7 +315,7 @@
     usar.value = e;
     caja.querySelector('.fila-usar').hidden = esJaleo;
     caja.querySelector('.ayuda-usar').textContent = e === 'sintetico'
-      ? 'Suena el sonido que trae el metrónomo, generado por el navegador.'
+      ? 'Suena el sonido que trae el metrónomo: grabaciones reales de palmas flamencas, cajón y nudillos.'
       : e === 'todas' && tomas.length > 1
         ? 'En cada golpe suena una de tus grabaciones, cambiando entre ellas para que no suene siempre igual, como unas palmas de verdad.'
         : 'Suena siempre la misma grabación.';

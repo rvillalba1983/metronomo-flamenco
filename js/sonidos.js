@@ -212,6 +212,26 @@
 
   const SINTES = { nudillo, cajonBajo, cajonAgudo, palmaSorda, palmaClara, jaleo };
 
+  // Sonidos de serie grabados (js/sonidos-reales.js: μ-law en base64, grabaciones CC0).
+  // Suenan cuando no hay grabaciones propias; si no está el archivo, suena la síntesis.
+  const deSerie = {};
+  function cargarDeSerie() {
+    const R = global.FlamencoSonidosReales;
+    if (!R || !ctx) return;
+    Object.keys(R.sonidos || {}).forEach(nombre => {
+      deSerie[nombre] = R.sonidos[nombre].map(b64 => {
+        const bin = atob(b64), n = bin.length;
+        const b = ctx.createBuffer(1, n, R.sr);
+        const d = b.getChannelData(0);
+        for (let i = 0; i < n; i++) {
+          const c = bin.charCodeAt(i), mag = (Math.pow(256, (c & 0x7f) / 127) - 1) / 255;
+          d[i] = c & 0x80 ? -mag : mag;
+        }
+        return b;
+      });
+    });
+  }
+
   // Grabaciones en crudo ({pcm: Float32Array, sr, texto}) que llegan antes o después de init.
   const crudas = {};
   function convertirCrudas(nombre) {
@@ -225,8 +245,8 @@
     delete crudas[nombre];
   }
   let ultimaToma = null;
-  function tocarMuestra(nombre, t, vel, dest, opciones) {
-    let lista = muestras[nombre];
+  function tocarMuestra(nombre, t, vel, dest, opciones, listaDada) {
+    let lista = listaDada || muestras[nombre];
     // si hay una grabación de la frase pedida, se usa esa
     const texto = opciones && opciones.texto;
     const iguales = texto ? lista.filter(b => b.texto === texto) : [];
@@ -254,7 +274,7 @@
       salida.gain.value = 0.7;
       // compresor suave para que palmas y cajón no saturen al sumarse
       const comp = ctx.createDynamicsCompressor();
-      comp.threshold.value = -10; comp.ratio.value = 4;
+      comp.threshold.value = -4; comp.ratio.value = 3;   // solo evita saturar; no aplasta los acentos
       comp.attack.value = 0.002; comp.release.value = 0.1;
       salida.connect(comp).connect(destino || ctx.destination);
       ruido = crearRuido();
@@ -264,6 +284,7 @@
         buses[n].connect(salida);
       });
       NOMBRES.forEach(convertirCrudas);
+      cargarDeSerie();
       buscarVoz();
       if ('speechSynthesis' in global) {
         global.speechSynthesis.onvoiceschanged = buscarVoz;
@@ -278,10 +299,18 @@
       if (vel <= 0) return;
       const h = o.humano === undefined ? 0.5 : o.humano;
       const t = Math.max(tiempo || 0, ctx.currentTime);
-      const velH = vel * (1 + azar(0.08 * h));
+      // Curva de dinámica: lo no acentuado baja mucho más que lineal (0.7 -> ~0.4, 0.4 -> ~0.1)
+      // para que el acento destaque. Los jaleos no la usan.
+      const curva = nombre === 'jaleo' ? 1 : API.contraste;
+      const velH = Math.pow(vel, curva) * (1 + azar(0.06 * h));
+      o.acento = vel >= 0.95;
       if (crudas[nombre]) convertirCrudas(nombre);
       if (muestras[nombre] && muestras[nombre].length && !o.voz) {
         tocarMuestra(nombre, t, velH, buses[nombre], o);
+        return;
+      }
+      if (deSerie[nombre] && deSerie[nombre].length && !API.soloSintesis) {
+        tocarMuestra(nombre, t, velH, buses[nombre], {}, deSerie[nombre]);
         return;
       }
       const f = SINTES[nombre];
@@ -310,6 +339,13 @@
 
     // Voz del sistema para jaleos cuando no hay grabaciones (suena robótica; apagada por defecto)
     vozSintetica: false,
+
+    // true = ignorar los sonidos de serie grabados y usar la síntesis
+    soloSintesis: false,
+    tieneDeSerie(nombre) { return !!(deSerie[nombre] && deSerie[nombre].length); },
+
+    // Exponente de la curva de dinámica (1 = lineal; más alto = acentos más marcados)
+    contraste: 2.4,
 
     setVolumen(nombre, v) {
       volumenes[nombre] = v;
