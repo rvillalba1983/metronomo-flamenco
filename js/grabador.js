@@ -374,7 +374,7 @@
     if (!tomas.length) {
       ul.innerHTML = actual === 'jaleo'
         ? '<li class="vacio">Aún no hay jaleos grabados, así que no sonará ninguno.</li>'
-        : '<li class="vacio">Sin grabaciones: suena el sonido sintético.</li>';
+        : '<li class="vacio">Sin grabaciones: suena el sonido de serie.</li>';
     }
     // contador en cada pestaña
     caja.querySelectorAll('.instr button').forEach(b => {
