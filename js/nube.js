@@ -77,7 +77,10 @@
       });
     },
     salir() { return sb.auth.signOut(); },
-    alCambiarSesion(fn) { if (sb) sb.auth.onAuthStateChange(() => fn()); },
+    // Ojo: supabase-js espera a los avisos de onAuthStateChange mientras tiene el candado de la sesión.
+    // Si el aviso llama otra vez a Supabase (getSession, rpc…) se queda bloqueado para siempre
+    // (Entrar/Salir no hacían nada). Por eso se lanza fuera, en el siguiente turno, y sin devolver la promesa.
+    alCambiarSesion(fn) { if (sb) sb.auth.onAuthStateChange(() => { setTimeout(() => { Promise.resolve(fn()).catch(() => {}); }, 0); }); },
     async subir({ pcm, sr, texto, instrumento }) {
       const carpeta = instrumento && instrumento !== 'jaleo' ? instrumento + '/' : '';
       const ruta = `${carpeta}${Date.now()}-${Math.random().toString(36).slice(2, 8)}.wav`;

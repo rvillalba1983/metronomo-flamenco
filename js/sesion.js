@@ -35,7 +35,7 @@
     btn.textContent = 'Salir';
     btn.title = 'Cerrar sesión';
     btn.disabled = false;
-    btn.onclick = async () => { btn.disabled = true; await N.salir(); pintar(); };
+    btn.onclick = async () => { btn.disabled = true; try { await N.salir(); } finally { pintar(); } };
   }
 
   N.alCambiarSesion(pintar);
