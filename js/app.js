@@ -203,14 +203,6 @@
     h.oninput = () => { pref.humano = +h.value; guardar(); aplicarSonidos(); };
   }
 
-  /* ---------- Pestañas ---------- */
-  document.querySelectorAll('[role=tab]').forEach(t => t.onclick = () => {
-    document.querySelectorAll('[role=tab]').forEach(x => {
-      x.setAttribute('aria-selected', x === t);
-      document.getElementById(x.dataset.tab).hidden = x !== t;
-    });
-  });
-
   /* ---------- Inicio ---------- */
   Motor.configurar({ palo, marcaje: marcajeDe(palo, pref.marcaje[palo]).id, bpm: bpmDe(palo) });
   aplicarSonidos();

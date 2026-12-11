@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/estilo.css?v=10">
-<link rel="stylesheet" href="css/secuencia.css?v=10">
+<link rel="stylesheet" href="css/estilo.css?v=11">
+<link rel="stylesheet" href="css/secuencia.css?v=11">
 </head>
 <body>
 <header class="hero">
@@ -48,21 +48,18 @@
     </div>
   </section>
 
-  <div class="pestanas" role="tablist">
-    <button role="tab" aria-selected="true" data-tab="panelMarcajes">Marcajes</button>
-    <button role="tab" aria-selected="false" data-tab="panelSecuencia">Secuencia por minutos</button>
-    <button role="tab" aria-selected="false" data-tab="panelSonidos">Sonidos</button>
-  </div>
-
-  <section class="panel" id="panelMarcajes" role="tabpanel">
+  <section class="bloque" id="panelMarcajes" aria-labelledby="tMarcajes">
+    <h2 id="tMarcajes">Marcajes</h2>
+    <p class="bloque-sub">Elige cómo se marca el compás: para estudiar, para acompañar al cante o al baile.</p>
     <div class="marcajes" id="marcajes"></div>
   </section>
 
-  <section class="panel" id="panelSecuencia" role="tabpanel" hidden>
+  <section class="bloque" id="panelSecuencia" aria-label="Secuencia por minutos">
     <section id="secuencia"></section>
   </section>
 
-  <section class="panel" id="panelSonidos" role="tabpanel" hidden>
+  <section class="bloque" id="panelSonidos" aria-labelledby="tSonidos">
+    <h2 id="tSonidos">Sonidos</h2>
     <div class="sonidos" id="sonidos"></div>
     <label class="fila humano">
       <span>Toque humano <small>pequeñas variaciones de tiempo y fuerza</small></span>
@@ -77,14 +74,14 @@
   <p>Espacio: empezar/parar · Flechas: ±1 golpe/min · Hecho con Web Audio, sin anuncios.</p>
 </footer>
 
-<script charset="utf-8" src="js/sonidos.js?v=10"></script>
-<script charset="utf-8" src="js/marcajes.js?v=10"></script>
-<script charset="utf-8" src="js/motor.js?v=10"></script>
-<script charset="utf-8" src="js/app.js?v=10"></script>
-<script charset="utf-8" src="js/secuencia.js?v=10"></script>
+<script charset="utf-8" src="js/sonidos.js?v=11"></script>
+<script charset="utf-8" src="js/marcajes.js?v=11"></script>
+<script charset="utf-8" src="js/motor.js?v=11"></script>
+<script charset="utf-8" src="js/app.js?v=11"></script>
+<script charset="utf-8" src="js/secuencia.js?v=11"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script charset="utf-8" src="js/nube.js?v=10"></script>
-<script charset="utf-8" src="js/grabador.js?v=10"></script>
-<script charset="utf-8" src="js/sesion.js?v=10"></script>
+<script charset="utf-8" src="js/nube.js?v=11"></script>
+<script charset="utf-8" src="js/grabador.js?v=11"></script>
+<script charset="utf-8" src="js/sesion.js?v=11"></script>
 </body>
 </html>

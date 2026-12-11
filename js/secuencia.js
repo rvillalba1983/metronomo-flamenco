@@ -248,7 +248,7 @@
 
     raiz.classList.add('sec');
     raiz.innerHTML = `
-      <h2>Secuencia por tiempos</h2>
+      <h2>Secuencia por minutos</h2>
       <p class="sec-ayuda">Encadena tramos: cada uno con su palo, marcaje y velocidad, y cuánto dura. El cambio entra al empezar el compás siguiente.</p>
       <div class="sec-barra">
         <label>Plantilla <select class="sec-plantilla"><option value="">— elegir —</option>${Object.keys(S.PLANTILLAS).map(n => `<option>${esc(n)}</option>`).join('')}</select></label>
