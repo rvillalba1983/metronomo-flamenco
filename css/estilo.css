@@ -397,3 +397,8 @@ input[type=range]{width:100%;accent-color:var(--almagra)}
   border:1px solid rgba(255,255,255,.35);background:rgba(28,37,70,.55);color:#fff;font:inherit;font-weight:700;cursor:pointer;backdrop-filter:blur(4px)}
 .instalar-app img{border-radius:6px}
 .instalar-app:hover{background:rgba(28,37,70,.8)}
+
+/* Explicación visible del botón Tap */
+.tap-ayuda{margin:0;font-size:.82rem;line-height:1.35;color:var(--polvo)}
+.tap-ayuda b{color:var(--azul)}
+.tap-ayuda kbd{font:inherit;font-weight:600;padding:0 .35em;border:1px solid currentColor;border-radius:4px}
