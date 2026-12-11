@@ -962,10 +962,156 @@
     },
   ]));
 
+  // ======================= PALOS AÑADIDOS (11-dic): tarantos y familias =======================
+  // Palos que comparten compás con otro: se copian sus marcajes con nombre e id propios.
+  // fuente: lista del palo madre; ids: cuáles copiar; de/a: nombre del palo a sustituir en textos.
+  function familia(fuente, palo, ids, de, a) {
+    return ids.map(id => {
+      const m = fuente.find(x => x.id === id);
+      if (!m) throw new Error(`marcajes.js: falta ${id} para ${palo}`);
+      const cambia = t => String(t || '').split(de).join(a);
+      const pistas = {};
+      Object.keys(m.pistas).forEach(k => { pistas[k] = m.pistas[k].slice(); });
+      const c = Object.assign({}, m, {
+        id: palo + '-' + id.split('-').slice(1).join('-'),
+        nombre: cambia(m.nombre), descripcion: cambia(m.descripcion), pistas, acentos: m.acentos.slice(),
+      });
+      if (m.etiquetas) c.etiquetas = m.etiquetas.slice();
+      if (m.jaleos) c.jaleos = { pasos: m.jaleos.pasos.slice(), probabilidad: m.jaleos.probabilidad };
+      return c;
+    });
+  }
+
+  // Tarantos: binario (4 tiempos) como los tangos, pero lento, pesado y minero. No confundir con la taranta, que es libre.
+  const tarantos = B4('tarantos', [
+    {
+      id: 'tarantos-pulso', nombre: 'Tarantos, pulso', nivel: 1, uso: 'estudio',
+      descripcion: 'Palma sorda en cada tiempo con el 1 marcado. Para asentar el aire lento y pesado del taranto.',
+      acentos: [1],
+      pistas: { palmaSorda: 'X... x... x... x...' },
+    },
+    {
+      id: 'tarantos-tradicional', nombre: 'Tarantos con el 1 en silencio', nivel: 1, uso: 'estudio',
+      descripcion: 'Como en los tangos: el 1 lo recuerda un nudillo suave y las palmas dan el 2, el 3 y el 4, con el 4 más fuerte.',
+      acentos: [1, 4],
+      pistas: {
+        nudillo:    'o... .... .... ....',
+        palmaSorda: '.... x... x... X...',
+      },
+    },
+    {
+      id: 'tarantos-cante', nombre: 'Tarantos para el cante', nivel: 2, uso: 'cante',
+      descripcion: 'Muy sobrio: nudillo en el 1 y sordas suaves en el 2, el 3 y el 4, para dejar sitio al cante minero.',
+      acentos: [1],
+      pistas: {
+        nudillo:    'x... .... .... ....',
+        palmaSorda: '.... o... o... o...',
+      },
+      jaleos: { pasos: [0], probabilidad: 0.05 },
+    },
+    {
+      id: 'tarantos-baile', nombre: 'Tarantos para el baile', nivel: 3, uso: 'baile',
+      descripcion: 'Cajón grave en el 1 y el 3, agudo en los contratiempos, claras en el 2 y el 4 y sordas en el «y». El baile por tarantos suele acabar por tangos.',
+      acentos: [1, 3],
+      pistas: {
+        cajonBajo:  'X... .... x... ....',
+        cajonAgudo: '.... ..x. .... x.x.',
+        palmaClara: '.... x... .... X...',
+        palmaSorda: '..o. ..o. ..o. ..o.',
+      },
+      jaleos: { pasos: [0], probabilidad: 0.07 },
+    },
+  ]);
+
+  // Cantiñas: mismo compás que las alegrías (12 con acentos en 3, 6, 8, 10 y 12).
+  const CANT = ['alegrias-cuenta', 'alegrias-cante', 'alegrias-baile', 'alegrias-contratiempo'];
+  const cantinas = familia(alegrias, 'cantinas', CANT, 'Alegrías', 'Cantiñas');
+  const romeras  = familia(alegrias, 'romeras',  CANT, 'Alegrías', 'Romeras');
+  const mirabras = familia(alegrias, 'mirabras', CANT, 'Alegrías', 'Mirabrás');
+  const caracoles = familia(alegrias, 'caracoles', CANT, 'Alegrías', 'Caracoles');
+  // Bamberas: hoy se cantan con compás de soleá
+  const bamberas = familia(soleares, 'bamberas', ['solea-cuenta', 'solea-acentos', 'solea-baile', 'solea-contratiempo'], 'Soleá', 'Bamberas');
+  // Alboreá: canto de boda gitano, en compás de soleá por bulerías
+  const alborea = familia(soleaPorBulerias, 'alborea', ['spb-cuenta', 'spb-cante', 'spb-baile'], 'Soleá por bulerías', 'Alboreá');
+  // Liviana y cabales: de la familia de la seguiriya, con su mismo compás
+  const SEGS = ['seguiriya-cinco', 'seguiriya-cante', 'seguiriya-baile', 'seguiriya-contratiempo'];
+  const liviana = familia(seguiriyas, 'liviana', SEGS, 'Seguiriya', 'Liviana');
+  const cabales = familia(seguiriyas, 'cabales', SEGS, 'Seguiriya', 'Cabales');
+
+  // Vidalita: cante de ida y vuelta, binario y lento
+  const vidalita = B4('vidalita', [
+    {
+      id: 'vidalita-pulso', nombre: 'Vidalita, pulso', nivel: 1, uso: 'estudio',
+      descripcion: 'Sordas en los cuatro tiempos, más fuertes en el 1 y el 3. Aire lento y melancólico.',
+      acentos: [1, 3],
+      pistas: { palmaSorda: 'X... o... x... o...' },
+    },
+    {
+      id: 'vidalita-cante', nombre: 'Vidalita para el cante', nivel: 2, uso: 'cante',
+      descripcion: 'Nudillo en el 1 y el 3 y sorda muy suave en el 2 y el 4. Deja respirar al cante.',
+      acentos: [1, 3],
+      pistas: {
+        nudillo:    'x... .... o... ....',
+        palmaSorda: '.... o... .... o...',
+      },
+      jaleos: { pasos: [0], probabilidad: 0.04 },
+    },
+    {
+      id: 'vidalita-cajon', nombre: 'Vidalita con cajón', nivel: 2, uso: 'estudio',
+      descripcion: 'Cajón grave en el 1 y el 3 y sordas en el 2 y el 4.',
+      acentos: [1, 3],
+      pistas: {
+        cajonBajo:  'X... .... x... ....',
+        palmaSorda: '.... x... .... x...',
+      },
+    },
+  ]);
+
+  // Zambra: la del Sacromonte, binaria y de aire oriental
+  const zambra = B4('zambra', [
+    {
+      id: 'zambra-pulso', nombre: 'Zambra, pulso', nivel: 1, uso: 'estudio',
+      descripcion: 'Palma en cada tiempo, con el 1 y el 3 marcados.',
+      acentos: [1, 3],
+      pistas: { palmaClara: 'X... o... x... o...' },
+    },
+    {
+      id: 'zambra-ritmo', nombre: 'Zambra, ritmo oriental', nivel: 2, uso: 'estudio',
+      descripcion: 'El ritmo de la zambra en el cajón: grave en el 1 y el 3 y agudos antes del 2, en el «y» del 2 y en el 4.',
+      acentos: [1, 3],
+      pistas: {
+        cajonBajo:  'X... .... X... ....',
+        cajonAgudo: '...x ..x. .... x...',
+      },
+    },
+    {
+      id: 'zambra-cante', nombre: 'Zambra para el cante', nivel: 2, uso: 'cante',
+      descripcion: 'Nudillo en el 1 y el 3 y sordas suaves en el 2 y el 4.',
+      acentos: [1, 3],
+      pistas: {
+        nudillo:    'x... .... o... ....',
+        palmaSorda: '.... o... .... o...',
+      },
+      jaleos: { pasos: [0], probabilidad: 0.05 },
+    },
+    {
+      id: 'zambra-baile', nombre: 'Zambra para el baile', nivel: 3, uso: 'baile',
+      descripcion: 'Cajón con el ritmo oriental y claras en el 2 y el 4.',
+      acentos: [1, 3],
+      pistas: {
+        cajonBajo:  'X... .... X... ....',
+        cajonAgudo: '...x ..x. ...x x...',
+        palmaClara: '.... x... .... x...',
+      },
+      jaleos: { pasos: [0], probabilidad: 0.07 },
+    },
+  ]);
+
   const FlamencoMarcajes = {
     tangos, tientos, soleares, alegrias, bulerias, seguiriyas, fandangos,
     rumba, sevillanas, tanguillos, soleaPorBulerias, guajiras, farruca, garrotin,
     canaYPolo, martinete, peteneras, colombianas, zapateado, milonga, mariana, verdiales, jaleosExtremenos, serranas,
+    tarantos, cantinas, romeras, mirabras, caracoles, bamberas, alborea, liviana, cabales, vidalita, zambra,
   };
 
   Object.defineProperty(FlamencoMarcajes, 'info', {
@@ -997,6 +1143,27 @@
       verdiales:        { nombre: 'Verdiales',           estado: 'listo', grupo: 'raros', cuenta: 3,  bpm: { min: 170, max: 260, defecto: 210 } },
       jaleosExtremenos: { nombre: 'Jaleos extremeños',   estado: 'listo', grupo: 'raros', cuenta: 12, bpm: { min: 170, max: 260, defecto: 200 } },
       serranas:         { nombre: 'Serranas',            estado: 'listo', grupo: 'raros', cuenta: 12, bpm: { min: 80,  max: 160, defecto: 110 } },
+      tarantos:         { nombre: 'Tarantos',            estado: 'listo', grupo: 'mas',   cuenta: 4,  bpm: { min: 50,  max: 110, defecto: 75 },
+                          nota: 'El taranto lleva compás (binario, como un tango lento); la taranta es libre y no tiene compás.' },
+      cantinas:         { nombre: 'Cantiñas',            estado: 'listo', grupo: 'raros', cuenta: 12, bpm: { min: 140, max: 220, defecto: 170 },
+                          nota: 'Mismo compás que las alegrías.' },
+      romeras:          { nombre: 'Romeras',             estado: 'listo', grupo: 'raros', cuenta: 12, bpm: { min: 150, max: 240, defecto: 190 },
+                          nota: 'Cantiña de Cádiz, con el compás de las alegrías y más viva.' },
+      mirabras:         { nombre: 'Mirabrás',            estado: 'listo', grupo: 'raros', cuenta: 12, bpm: { min: 140, max: 230, defecto: 180 },
+                          nota: 'Cantiña con el compás de las alegrías.' },
+      caracoles:        { nombre: 'Caracoles',           estado: 'listo', grupo: 'raros', cuenta: 12, bpm: { min: 120, max: 200, defecto: 150 },
+                          nota: 'Cantiña de Madrid, con el compás de las alegrías y aire más señorial.' },
+      bamberas:         { nombre: 'Bamberas',            estado: 'listo', grupo: 'raros', cuenta: 12, bpm: { min: 80,  max: 150, defecto: 110 },
+                          nota: 'Cante de columpio que hoy se hace con el compás de la soleá.' },
+      alborea:          { nombre: 'Alboreá',             estado: 'listo', grupo: 'raros', cuenta: 12, bpm: { min: 120, max: 200, defecto: 150 },
+                          nota: 'Canto de boda gitano, en compás de soleá por bulerías.' },
+      liviana:          { nombre: 'Liviana',             estado: 'listo', grupo: 'raros', cuenta: 12, bpm: { min: 80,  max: 160, defecto: 110 },
+                          nota: 'De la familia de la seguiriya, con su mismo compás. Suele ir delante de la serrana.' },
+      cabales:          { nombre: 'Cabales',             estado: 'listo', grupo: 'raros', cuenta: 12, bpm: { min: 90,  max: 180, defecto: 120 },
+                          nota: 'Seguiriya que acaba en modo mayor: mismo compás.' },
+      vidalita:         { nombre: 'Vidalita',            estado: 'listo', grupo: 'raros', cuenta: 4,  bpm: { min: 50,  max: 100, defecto: 70 } },
+      zambra:           { nombre: 'Zambra',              estado: 'listo', grupo: 'raros', cuenta: 4,  bpm: { min: 80,  max: 140, defecto: 105 },
+                          nota: 'La zambra del Sacromonte, de aire oriental.' },
     },
   });
 
@@ -1028,6 +1195,17 @@
     verdiales:        { minCompases: 4, textos: ['¡Olé!', '¡Vamos!', '¡Viva Málaga!'] },
     jaleosExtremenos: { minCompases: 3, textos: ['¡Arsa!', '¡Olé!', '¡Vamos!', '¡Eso es!'] },
     serranas:         { minCompases: 8, textos: ['¡Olé!', '¡Así se canta!'] },
+    tarantos:         { minCompases: 8, textos: ['¡Olé!', '¡Así se canta!', '¡Eso es!'] },
+    cantinas:         { minCompases: 3, textos: ['¡Arsa!', '¡Olé!', '¡Agua!', '¡Eso es!'] },
+    romeras:          { minCompases: 3, textos: ['¡Arsa!', '¡Olé!', '¡Viva Cádiz!', '¡Eso es!'] },
+    mirabras:         { minCompases: 3, textos: ['¡Arsa!', '¡Olé!', '¡Eso es!'] },
+    caracoles:        { minCompases: 4, textos: ['¡Olé!', '¡Eso es!', '¡Viva Madrid!'] },
+    bamberas:         { minCompases: 4, textos: ['¡Olé!', '¡Eso es!', '¡Así se canta!'] },
+    alborea:          { minCompases: 4, textos: ['¡Olé!', '¡Viva los novios!', '¡Eso es!'] },
+    liviana:          { minCompases: 6, textos: ['¡Olé!', '¡Así se canta!'] },
+    cabales:          { minCompases: 6, textos: ['¡Olé!', '¡Así se canta!'] },
+    vidalita:         { minCompases: 8, textos: ['¡Olé!', '¡Eso es!'] },
+    zambra:           { minCompases: 4, textos: ['¡Olé!', '¡Arsa!', '¡Eso es!'] },
   };
   Object.keys(JALEOS_PALO).forEach(p => { FlamencoMarcajes.info[p].jaleos = JALEOS_PALO[p]; });
 
