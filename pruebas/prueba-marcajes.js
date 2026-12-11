@@ -8,7 +8,7 @@ const ARGS = ['--autoplay-policy=no-user-gesture-required', '--disable-backgroun
   const b0 = await chromium.launch({ args: ARGS }); const p0 = await b0.newPage(); await p0.goto(URL);
   const trabajos = await p0.evaluate(() => Object.keys(FlamencoMarcajes).flatMap(p => {
     const b = FlamencoMarcajes.info[p].bpm, m = FlamencoMarcajes[p][0];
-    return FlamencoMarcajes[p].filter(x => !x.propio).flatMap(x =>
+    return FlamencoMarcajes[p].filter(x => !x.propio && !x.soloSecuencia).flatMap(x =>
       [b.min, b.defecto, b.max, 400].map(bpm => {
         const compas = 60 / bpm * x.pulsosPorCompas;
         return [p, x.id, bpm, Math.min(9, Math.max(2.5, compas * 3.2))];

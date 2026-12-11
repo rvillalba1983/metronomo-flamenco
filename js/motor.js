@@ -7,17 +7,22 @@
      on('stop', fn)
      ctx  AudioContext (se crea en el primer start)
      jaleos  true/false, humano  0..1 (variación de tiempo y fuerza)
-     avisar(texto)  voz de aviso inmediata (si avisos es true) */
+     avisar(texto)  voz de aviso inmediata (si avisos es true)
+     cuentaEntrada  0 | 'mitad' | 1: antes del primer compás suenan nudillos en los últimos pulsos
+                    (medio compás o uno entero); esos pasos llegan a 'paso' con entrada:true y compas -1
+     retrasoLuz  segundos que la parte visual se retrasa (auriculares Bluetooth)
+     on('start', fn)  al arrancar */
 (function () {
   'use strict';
   const ADELANTO = 0.3;    // segundos que se programan por delante (margen ante parones del ordenador)
   const TICK_MS = 25;
 
-  const oyentes = { compas: [], paso: [], stop: [], programado: [] };
+  const oyentes = { compas: [], paso: [], stop: [], programado: [], start: [] };
   const emitir = (ev, ...a) => oyentes[ev].forEach(fn => { try { fn(...a); } catch (e) { console.error(e); } });
 
   let ctx = null, reloj = null;
   let sonando = false, paso = 0, compas = 0, siguiente = 0;
+  let entrada = false;   // sonando la cuenta de entrada (antes del primer compás)
   const actual = { palo: 'tangos', marcaje: null, bpm: 100 };
   let pendiente = null;
   const cola = [];
@@ -54,7 +59,7 @@
     // se sigue contando sobre la misma rejilla, así que al volver el compás sigue en su sitio.
     while (siguiente < ctx.currentTime + ADELANTO) {
       const perdido = siguiente < ctx.currentTime + 0.005;
-      if (paso === 0) {
+      if (paso === 0 && !entrada) {
         emitir('compas', compas, siguiente);
         if (pendiente) {
           if (jalear && (pendiente.marcaje || pendiente.palo)) jalear.reiniciar();
@@ -65,24 +70,28 @@
       if (!m) return;
       const sub = m.subdivision, total = m.pulsosPorCompas * sub;
       const h = Motor.humano || 0;
-      if (!perdido) for (const inst in m.pistas) {
+      if (entrada) {
+        // Cuenta de entrada: un nudillo en cada pulso, más fuerte en el último antes del 1
+        if (!perdido && paso % sub === 0) S.play('nudillo', siguiente, { vel: paso / sub === m.pulsosPorCompas - 1 ? 0.95 : 0.6 });
+      } else if (!perdido) for (const inst in m.pistas) {
         const vel = m.pistas[inst][paso] || 0;
         if (vel <= 0) continue;
         const desv = h ? (Math.random() - 0.5) * 0.012 * h : 0;
         const fuerza = h ? vel * (1 - Math.random() * 0.18 * h) : vel;
         S.play(inst, Math.max(ctx.currentTime, siguiente + desv), { vel: fuerza, humano: h });
       }
-      if (Motor.jaleos && jalear && !perdido) {
+      if (Motor.jaleos && jalear && !perdido && !entrada) {
         const tx = jalear(actual.palo, m, paso, compas);
         if (tx) { S.play('jaleo', siguiente, { vel: 0.9, texto: tx, humano: h }); jaleoTx = tx; }
       }
-      const item = { t: siguiente, paso, pulso: Math.floor(paso / sub), compas, palo: actual.palo, marcaje: m.id, jaleo: jaleoTx };
+      const item = { t: siguiente, paso, pulso: Math.floor(paso / sub), compas: entrada ? -1 : compas, palo: actual.palo, marcaje: m.id, jaleo: jaleoTx };
+      if (entrada) item.entrada = true;
       if (!perdido) cola.push(item);   // lo que ya pasó no hace falta pintarlo
       jaleoTx = null;
       if (oyentes.programado.length) emitir('programado', item);
       siguiente += 60 / actual.bpm / sub;
       paso++;
-      if (paso >= total) { paso = 0; compas++; }
+      if (paso >= total) { paso = 0; if (entrada) entrada = false; else compas++; }
     }
   }
 
@@ -101,7 +110,7 @@
   function dibujar() {
     if (!sonando) return;
     // Lo que se ve debe coincidir con lo que se oye en ese instante por los altavoces
-    const ahora = tiempoOido();
+    const ahora = tiempoOido() - (Motor.retrasoLuz || 0);
     let ultimo = null;
     while (cola.length && cola[0].t <= ahora) ultimo = cola.shift();
     if (ultimo) emitir('paso', ultimo);
@@ -112,6 +121,8 @@
     ctx: null,
     jaleos: false,
     humano: 0.4,
+    cuentaEntrada: 0,
+    retrasoLuz: 0,
     on(ev, fn) { if (oyentes[ev]) oyentes[ev].push(fn); return Motor; },
     // opciones.ya: la velocidad cambia desde el próximo golpe sin esperar al compás siguiente
     // (deslizador, ± y Tap). Palo y marcaje siempre esperan al compás siguiente.
@@ -128,7 +139,8 @@
       else Object.assign(actual, limpio);
       return Motor;
     },
-    async start() {
+    async start(opciones) {
+      opciones = opciones || {};
       if (sonando) return;
       if (!ctx) {
         ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
@@ -142,6 +154,14 @@
       sonando = true; paso = 0; compas = 0; cola.length = 0;
       if (jalear) jalear.reiniciar();
       siguiente = ctx.currentTime + 0.08;
+      // Cuenta de entrada: se empieza en el pulso que toque para que el último nudillo caiga justo antes del 1
+      const me = marcajeActual(), ce = Motor.cuentaEntrada;
+      entrada = false;
+      if (ce && me && !opciones.sinEntrada) {
+        const n = me.pulsosPorCompas, cuantos = ce === 'mitad' ? Math.ceil(n / 2) : n;
+        entrada = true; paso = (n - cuantos) * me.subdivision;
+      }
+      emitir('start');
       reloj.on();
       programar();
       requestAnimationFrame(dibujar);
@@ -151,10 +171,11 @@
       sonando = false; reloj.off(); cola.length = 0;
       if (pendiente) { Object.assign(actual, pendiente); pendiente = null; }
       if ('speechSynthesis' in window) speechSynthesis.cancel();
+      entrada = false;
       emitir('stop');
     },
     estado() {
-      const e = Object.assign({ sonando, compas }, actual, pendiente || {});
+      const e = Object.assign({ sonando, compas, entrada }, actual, pendiente || {});
       if (!e.marcaje) { const m = marcajeActual(); e.marcaje = m && m.id; }
       return e;
     },
