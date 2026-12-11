@@ -70,10 +70,10 @@
       const { data, error } = await sb.rpc('es_admin_metronomo');
       return !error && data === true;
     },
-    entrar() {
+    entrar(volverA) {
       return sb.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: location.origin + location.pathname + '?autor', queryParams: { prompt: 'select_account' } }
+        options: { redirectTo: volverA || location.origin + location.pathname + '?autor', queryParams: { prompt: 'select_account' } }
       });
     },
     salir() { return sb.auth.signOut(); },
