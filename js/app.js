@@ -126,19 +126,41 @@
   /* ---------- Marcajes ---------- */
   const USOS = [['', 'Todos'], ['estudio', 'Estudio'], ['cante', 'Cante'], ['baile', 'Baile']];
   let filtroUso = '';
+  // Por instrumento: solo palmas, solo cajón o mezcla (según qué pistas suenan)
+  const INSTRS = [['', 'Cualquier instrumento'], ['palmas', 'Solo palmas'], ['cajon', 'Solo cajón']];
+  let filtroInst = '';
+  const tipoDe = m => {
+    const k = Object.keys(m.pistas || {}).filter(x => (m.pistas[x] || []).some(v => v > 0));
+    if (k.length && k.every(x => x.startsWith('palma'))) return 'palmas';
+    if (k.length && k.every(x => x.startsWith('cajon'))) return 'cajon';
+    return 'mezcla';
+  };
+  const pasaFiltro = m => (!filtroUso || m.uso === filtroUso) && (!filtroInst || tipoDe(m) === filtroInst);
   function pintarFiltro() {
     const caja = $('#filtroUso'); if (!caja) return;
     caja.innerHTML = '';
     const lista = marcajes(palo);
     if (!lista.some(m => m.uso === filtroUso)) filtroUso = '';
-    USOS.forEach(([u, texto]) => {
-      const n = u ? lista.filter(m => m.uso === u).length : lista.length;
-      if (!n) return;
+    if (!lista.some(m => tipoDe(m) === filtroInst)) filtroInst = '';
+    const chip = (texto, n, activo, al) => {
       const b = document.createElement('button');
       b.textContent = `${texto} (${n})`;
-      b.setAttribute('aria-pressed', u === filtroUso);
-      b.onclick = () => { filtroUso = u; pintarMarcajes(); };
+      b.setAttribute('aria-pressed', activo);
+      b.onclick = al;
       caja.appendChild(b);
+    };
+    const deInst = lista.filter(m => !filtroInst || tipoDe(m) === filtroInst);
+    USOS.forEach(([u, texto]) => {
+      const n = u ? deInst.filter(m => m.uso === u).length : deInst.length;
+      if (!n && u !== filtroUso) return;
+      chip(texto, n, u === filtroUso, () => { filtroUso = u; pintarMarcajes(); });
+    });
+    const sep = document.createElement('span'); sep.className = 'filtro-sep'; sep.setAttribute('aria-hidden', 'true'); caja.appendChild(sep);
+    const deUso = lista.filter(m => !filtroUso || m.uso === filtroUso);
+    INSTRS.forEach(([t, texto]) => {
+      const n = t ? deUso.filter(m => tipoDe(m) === t).length : deUso.length;
+      if (!n && t !== filtroInst) return;
+      chip(texto, n, t === filtroInst, () => { filtroInst = t; pintarMarcajes(); });
     });
   }
   // De quién es un marcaje propio: tuyo (navegador o web), del autor de la web o de otra persona
@@ -154,7 +176,7 @@
     pintarFiltro();
     const caja = $('#marcajes'); caja.innerHTML = '';
     const actual = Motor.estado().marcaje;
-    marcajes(palo).filter(m => !filtroUso || m.uso === filtroUso).forEach(m => {
+    marcajes(palo).filter(pasaFiltro).forEach(m => {
       const b = document.createElement('button');
       b.className = 'marcaje'; b.setAttribute('aria-pressed', m.id === actual);
       b.innerHTML = `<div class="etiquetas"><span class="etq ${m.uso}">${m.uso}</span><span class="etq">nivel ${m.nivel}</span>${m.propio ? `<span class="etq propio">${etiquetaPropio(m)}</span>` : ''}</div>

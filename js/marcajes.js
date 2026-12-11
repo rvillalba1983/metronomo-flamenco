@@ -1167,6 +1167,78 @@
     },
   });
 
+  // ---------- Solo palmas y solo cajón (11-dic, pedido de Lito) ----------
+  // Se generan para cada palo a partir de sus acentos: el acento principal (el 1 si lo hay, si no el
+  // último: el 12 en soleá, el 4 en rumba) va más fuerte. El martinete no lleva: es palo seco, sin palmas ni cajón.
+  (function () {
+    const SIN = ['martinete'];
+    const contra = sub => sub === 2 ? 1 : 2;          // paso del «y» dentro del tiempo (en tresillo, el último)
+    Object.keys(FlamencoMarcajes).forEach(palo => {
+      if (SIN.includes(palo)) return;
+      const lista = FlamencoMarcajes[palo];
+      const ref = lista.find(m => m.uso === 'estudio') || lista[0];
+      const n = ref.pulsosPorCompas, sub = ref.subdivision, largo = n * sub;
+      const etq = ref.etiquetas, acentos = ref.acentos.slice();
+      const pulsoDe = lab => etq ? etq.indexOf(lab) : lab - 1;
+      const principal = acentos.includes(1) ? 1 : acentos[acentos.length - 1];
+      const esAcento = i => acentos.some(a => pulsoDe(a) === i);
+      const esPrincipal = i => pulsoDe(principal) === i;
+      const vacia = () => new Array(largo).fill(0);
+      // Rumba, garrotín…: acentos en el 2 y el 4 → en el cajón, grave en el 1 y el 3 y agudo fuerte en el 2 y el 4
+      const contraTiempoFuerte = n === 4 && !acentos.includes(1);
+      const base = { pulsosPorCompas: n, subdivision: sub, acentos, nivel: 1, uso: 'estudio' };
+      if (etq) base.etiquetas = etq.slice();
+      const nombre = (FlamencoMarcajes.info[palo] || {}).nombre || palo;
+      const nuevos = [];
+      // 1) Palmas: claras en los acentos, sordas en el resto de tiempos
+      {
+        const cl = vacia(), so = vacia();
+        for (let i = 0; i < n; i++) {
+          if (esAcento(i)) cl[i * sub] = esPrincipal(i) ? 1 : 0.7; else so[i * sub] = 0.4;
+        }
+        nuevos.push({ id: palo + '-solo-palmas', nombre: 'Solo palmas: claras y sordas',
+          descripcion: `Solo palmas: claras en los acentos de ${nombre} y sordas en los demás tiempos.`,
+          pistas: { palmaClara: cl, palmaSorda: so } });
+      }
+      // 2) Palmas a contratiempo: sordas en el tiempo y claras en el «y»
+      {
+        const cl = vacia(), so = vacia();
+        for (let i = 0; i < n; i++) {
+          so[i * sub] = esPrincipal(i) ? 0.7 : esAcento(i) ? 0.55 : 0.4;
+          cl[i * sub + contra(sub)] = esAcento(i) ? 0.7 : 0.4;
+        }
+        nuevos.push({ id: palo + '-solo-palmas-contra', nombre: 'Solo palmas a contratiempo', nivel: 2,
+          descripcion: 'Dos palmeros: sordas en el tiempo y claras en el contratiempo, más fuertes en los acentos.',
+          pistas: { palmaClara: cl, palmaSorda: so } });
+      }
+      // 3) Cajón: grave en los acentos, agudo suave en el resto
+      {
+        const ba = vacia(), ag = vacia();
+        for (let i = 0; i < n; i++) {
+          if (contraTiempoFuerte) { if (esAcento(i)) ag[i * sub] = esPrincipal(i) ? 1 : 0.7; else ba[i * sub] = i === 0 ? 1 : 0.7; }
+          else if (esAcento(i)) ba[i * sub] = esPrincipal(i) ? 1 : 0.7; else ag[i * sub] = 0.4;
+        }
+        nuevos.push({ id: palo + '-solo-cajon', nombre: 'Solo cajón: graves y agudos',
+          descripcion: contraTiempoFuerte ? `Solo cajón: grave en el 1 y el 3 y agudo fuerte en el 2 y el 4, como se lleva en ${nombre}.`
+            : `Solo cajón: grave en los acentos de ${nombre} y agudo suave en los demás tiempos.`,
+          pistas: { cajonBajo: ba, cajonAgudo: ag } });
+      }
+      // 4) Cajón con relleno: lo mismo con agudos en los contratiempos que preparan cada acento
+      {
+        const ba = vacia(), ag = vacia();
+        for (let i = 0; i < n; i++) {
+          if (contraTiempoFuerte) { if (esAcento(i)) ag[i * sub] = esPrincipal(i) ? 1 : 0.7; else ba[i * sub] = i === 0 ? 1 : 0.7; }
+          else if (esAcento(i)) ba[i * sub] = esPrincipal(i) ? 1 : 0.7; else ag[i * sub] = 0.4;
+          if (esAcento((i + 1) % n)) ag[i * sub + contra(sub)] = 0.55;
+        }
+        nuevos.push({ id: palo + '-solo-cajon-relleno', nombre: 'Solo cajón con relleno', nivel: 2,
+          descripcion: 'Como el anterior, con un agudo en el contratiempo antes de cada acento para empujar el compás.',
+          pistas: { cajonBajo: ba, cajonAgudo: ag } });
+      }
+      nuevos.forEach(d => lista.push(Object.assign({}, base, d)));
+    });
+  })();
+
   // ---------- Jaleos: esporádicos y propios de cada palo ----------
   // textos: lo que se dice en ese palo. minCompases: compases mínimos entre dos jaleos.
   // Palos festeros (bulerías, alegrías, tangos) admiten más; los jondos (soleá, seguiriya) casi nada.

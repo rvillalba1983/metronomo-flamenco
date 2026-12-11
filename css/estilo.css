@@ -226,6 +226,7 @@ input[type=range]{width:100%;accent-color:var(--almagra)}
 .filtro-uso button{border:1px solid var(--linea);background:#fff;border-radius:999px;padding:5px 13px;font-weight:600;font-size:.88rem;color:var(--tinta);cursor:pointer}
 .filtro-uso button:hover{border-color:var(--teja)}
 .filtro-uso button[aria-pressed="true"]{background:var(--azul);border-color:var(--azul);color:#fff}
+.filtro-uso .filtro-sep{width:1px;align-self:stretch;background:var(--linea);margin:2px 4px}
 
 /* Botón flotante para volver al compás */
 .ir-compas{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:50;
