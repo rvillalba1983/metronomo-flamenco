@@ -225,6 +225,8 @@
   Motor.on('paso', ({ paso, pulso, compas }) => {
     if (paso === 0) {
       const e = Motor.estado();
+      // Si arranca otra parte (la secuencia), el botón grande también pasa a «Parar»
+      if (!$('#play').classList.contains('sonando')) { $('#play').classList.add('sonando'); $('#play').setAttribute('aria-label', 'Parar'); }
       if (e.palo + '/' + e.marcaje !== pintado) { pintarCompas(); pintarMarcajes(); }
       if (Math.round(e.bpm) !== +$('#bpmVal').textContent) { $('#bpmVal').textContent = Math.round(e.bpm); $('#bpm').value = e.bpm; }
       $('#nCompas').textContent = compas + 1;
