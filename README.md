@@ -37,3 +37,8 @@ Cualquiera los oye; solo el autor (primer usuario del proyecto) puede subirlos o
 2. En Authentication → URL Configuration → Redirect URLs, añadir `https://rvillalba1983.github.io/metronomo-flamenco/**`.
 3. Abrir `https://rvillalba1983.github.io/metronomo-flamenco/?autor`, pestaña Sonidos, y entrar con Google.
    A partir de ahí lo que se grabe se sube solo, y los jaleos que hubiera en ese navegador también.
+
+## Sonidos de serie
+
+`js/sonidos-reales.js` trae grabaciones CC0 de Freesound (palmas flamencas de kbeezy88, cajón de MirandaViscous y bikesnbassboi, nudillos de NoisyRedFox y UberBosser), recortadas al ataque y guardadas en μ-law. Los créditos completos están en la cabecera del archivo. Si falta el archivo, suena la síntesis.
+Los golpes sin acento siguen una curva de dinámica (`FlamencoSonidos.contraste`, 2,4 por defecto), así que un golpe medio suena a ~40 % y uno suave a ~10 %.
