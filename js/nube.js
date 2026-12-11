@@ -9,6 +9,7 @@
  *   esAdmin()             -> true si puede subir/borrar
  *   entrar(), salir()     login con Google
  *   subir({pcm, sr, texto, instrumento}), borrar(j)           (solo admin)
+ * window.SecuenciasNube: listar(), guardar(nombre, tramos), borrar(nombre) (supabase/secuencias.sql)
  * Lo que se puede hacer lo deciden las reglas de la base de datos (supabase/jaleos.sql).
  */
 (function () {
@@ -93,4 +94,26 @@
     _aWav: aWav
   };
   window.JaleosNube = API;
+
+  // Secuencias por minutos (supabase/secuencias.sql): todos leen, solo el administrador guarda o borra.
+  window.SecuenciasNube = {
+    disponible: !!sb,
+    esAdmin: API.esAdmin,
+    async listar() {
+      if (!sb) return [];
+      const { data, error } = await sb.from('metronomo_secuencias').select('id,nombre,tramos').order('nombre');
+      if (error) throw error;
+      return data || [];
+    },
+    async guardar(nombre, tramos) {
+      const { error } = await sb.from('metronomo_secuencias')
+        .upsert({ nombre, tramos, actualizado: new Date().toISOString() }, { onConflict: 'nombre' });
+      if (error) throw error;
+    },
+    async borrar(nombre) {
+      const { error } = await sb.from('metronomo_secuencias').delete().eq('nombre', nombre);
+      if (error) throw error;
+    },
+    alCambiarSesion: API.alCambiarSesion,
+  };
 })();

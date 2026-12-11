@@ -254,8 +254,10 @@
         <label>Plantilla <select class="sec-plantilla"><option value="">— elegir —</option>${Object.keys(S.PLANTILLAS).map(n => `<option>${esc(n)}</option>`).join('')}</select></label>
         <label>Mis secuencias <select class="sec-mias"></select></label>
         <button type="button" class="sec-guardar">Guardar</button>
+        <button type="button" class="sec-borrar" disabled title="Borrar la secuencia abierta">Borrar</button>
         <button type="button" class="sec-compartir">Copiar enlace</button>
       </div>
+      <div class="sec-donde"></div>
       <ol class="sec-lista"></ol>
       <button type="button" class="sec-anadir">+ Añadir tramo</button>
       <div class="sec-total"></div>
@@ -338,18 +340,53 @@
       e.target.value = ''; pintarLista(); seq.setTramos(tramos);
     };
 
+    // Guardadas: las del autor en Supabase (las ve todo el mundo) y las de cada uno en su navegador.
+    const nube = global.SecuenciasNube && global.SecuenciasNube.disponible ? global.SecuenciasNube : null;
+    let deLaWeb = [], soyAutor = false, abierta = null;   // abierta = {origen: 'web'|'local', nombre}
+
+    async function refrescarNube() {
+      if (!nube) return;
+      try { deLaWeb = await nube.listar(); } catch (e) { deLaWeb = []; }
+      try { soyAutor = await nube.esAdmin(); } catch (e) { soyAutor = false; }
+      pintarMias();
+    }
     function pintarMias() {
-      const nombres = Object.keys(S.guardadas());
-      $('.sec-mias').innerHTML = `<option value="">${nombres.length ? '— abrir —' : '(ninguna)'}</option>` + nombres.map(n => `<option>${esc(n)}</option>`).join('');
+      const locales = Object.keys(S.guardadas());
+      const opt = (origen, n) => `<option value="${origen}:${esc(n)}">${esc(n)}</option>`;
+      let html = `<option value="">${deLaWeb.length + locales.length ? '— abrir —' : '(ninguna)'}</option>`;
+      if (deLaWeb.length) html += `<optgroup label="De la web">${deLaWeb.map(x => opt('web', x.nombre)).join('')}</optgroup>`;
+      if (locales.length) html += `<optgroup label="En este navegador">${locales.map(n => opt('local', n)).join('')}</optgroup>`;
+      $('.sec-mias').innerHTML = html;
+      $('.sec-borrar').disabled = !abierta || (abierta.origen === 'web' && !soyAutor);
+      $('.sec-donde').textContent = soyAutor ? 'Guardas en la web: las verá todo el mundo.' : 'Guardas en este navegador.';
     }
     $('.sec-mias').onchange = e => {
-      const t = S.guardadas()[e.target.value]; if (!t) return;
-      tramos = t.map(S.tramo); e.target.value = ''; pintarLista(); seq.setTramos(tramos);
+      const v = e.target.value; if (!v) return;
+      const origen = v.slice(0, v.indexOf(':')), nombre = v.slice(v.indexOf(':') + 1);
+      const t = origen === 'web' ? (deLaWeb.find(x => x.nombre === nombre) || {}).tramos : S.guardadas()[nombre];
+      if (!t) return;
+      tramos = t.map(S.tramo); abierta = { origen, nombre };
+      e.target.value = ''; pintarLista(); seq.setTramos(tramos); pintarMias();
     };
-    $('.sec-guardar').onclick = () => {
-      const n = prompt('Nombre para esta secuencia:'); if (!n) return;
-      S.guardar(n, tramos); pintarMias();
+    $('.sec-guardar').onclick = async () => {
+      const n = prompt('Nombre para esta secuencia:', abierta ? abierta.nombre : ''); if (!n) return;
+      const limpios = tramos.map(t => ({ nombre: t.nombre || '', palo: t.palo, marcaje: t.marcaje, bpm: t.bpm,
+        bpmFinal: t.bpmFinal || null, duracion: t.duracion, unidad: t.unidad }));
+      if (soyAutor) {
+        try { await nube.guardar(n, limpios); abierta = { origen: 'web', nombre: n }; await refrescarNube(); }
+        catch (e) { alert('No se pudo guardar en la web: ' + (e.message || e)); }
+      } else {
+        S.guardar(n, limpios); abierta = { origen: 'local', nombre: n }; pintarMias();
+      }
     };
+    $('.sec-borrar').onclick = async () => {
+      if (!abierta || !confirm(`¿Borrar la secuencia "${abierta.nombre}"?`)) return;
+      if (abierta.origen === 'web') {
+        try { await nube.borrar(abierta.nombre); } catch (e) { alert('No se pudo borrar: ' + (e.message || e)); return; }
+        abierta = null; await refrescarNube();
+      } else { S.borrar(abierta.nombre); abierta = null; pintarMias(); }
+    };
+    if (nube) nube.alCambiarSesion(refrescarNube);
     $('.sec-compartir').onclick = async () => {
       const url = location.href.split('#')[0] + S.aEnlace(tramos);
       history.replaceState(null, '', S.aEnlace(tramos));
@@ -389,7 +426,7 @@
       $('.sec-luego').innerHTML = e.siguiente ? `Después: ${nombreTramo(e.siguiente)} a ${e.siguiente.bpm} bpm` : 'Último tramo';
     }
 
-    pintarLista(); pintarMias(); seq.setTramos(tramos);
+    pintarLista(); pintarMias(); refrescarNube(); seq.setTramos(tramos);
     return seq;
   }
 
