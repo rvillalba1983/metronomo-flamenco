@@ -526,9 +526,16 @@ button.sello{font-family:var(--display);padding:0}
   .tablao .tempo{min-width:0;gap:6px}
   .tablao .bpm output{font-size:2.3rem}
   .tablao .ajustes button{min-width:40px;padding:4px 10px;min-height:34px}
-  .leyenda-pulsos,.nota-palo,.tap-ayuda,.visual-ayuda,.marcas-bpm{display:none!important}
+  .leyenda-pulsos,.nota-palo,.tap-ayuda,.visual-ayuda,.marcas-bpm,.opciones-extra{display:none!important}
   .sellos{display:none}
   .tablao .pulsos.celdas .pulso,.tablao .pulso{width:min(100%,54px)}
   .tablao .pulsos.muchos.celdas .pulso{width:min(100%,40px)}
   .tablao{scroll-margin-top:0}
 }
+/* Cuenta de entrada y retraso de la luz */
+.opciones-extra{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:10px;font-size:.9rem}
+.opciones-extra label{display:flex;align-items:center;gap:8px}
+.opciones-extra select{min-height:36px;padding:4px 8px;font:inherit;border-radius:8px}
+.opciones-extra input[type=range]{width:130px}
+.opciones-extra output{min-width:4.5em;font-variant-numeric:tabular-nums}
+.opciones-extra .visual-ayuda{flex-basis:100%;margin:0}

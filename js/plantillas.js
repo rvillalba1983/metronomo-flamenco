@@ -19,7 +19,8 @@
   }
   const buscar = (lista, re) => lista.find(m => re.test(m.id + ' ' + m.nombre));
 
-  function deUnPalo(palo, lista, info) {
+  function deUnPalo(palo, todos, info) {
+    const lista = todos.filter(m => !m.soloSecuencia);
     const bpm = info.bpm || { min: 60, max: 200, defecto: 120 };
     const lento = Math.max(bpm.min, bpm.defecto * 0.7);
     const medio = (lento + bpm.defecto) / 2;
@@ -82,6 +83,29 @@
       for (let i = 0; i < 6; i++) { tr.push(T('Compás', base.id, medio, 3, 'compases')); tr.push(T(cierre.nombre, cierre.id, medio, 1, 'compases')); }
       add('estudio', 'cierres', 'Trabajar cierres (24 compases)',
         `Tres compases normales y uno de ${cierre.nombre.toLowerCase()}, seis veces, para meter el cierre en su sitio.`, tr);
+    }
+
+    // 6b) N compases y remate: tocar un número fijo de compases y acabar con el cierre (la secuencia se para sola)
+    if (cierre && cierre.id !== base.id) [8, 16].forEach(n => {
+      add('estudio', 'remate' + n, `${n} compases y remate`,
+        `${n - 1} compases y el último de ${cierre.nombre.toLowerCase()}; luego se para. Para ensayar una letra, una falseta o una escobilla de largo fijo.`,
+        [T('Compás', base.id, medio, n - 1, 'compases'), T('Remate', cierre.id, medio, 1, 'compases')]);
+    });
+
+    // 6c) Compás en silencio: unos compases suenan y otros no; tú sigues y compruebas si caes en el 1
+    const mudo = todos.find(m => m.soloSecuencia && /-silencio$/.test(m.id));
+    if (mudo) {
+      const tr = [], tanda = (suena, calla, veces) => {
+        for (let k = 0; k < veces; k++) { tr.push(T('Suena', base.id, medio, suena, 'compases')); tr.push(T('En silencio', mudo.id, medio, calla, 'compases')); }
+      };
+      tanda(3, 1, 4); tanda(2, 2, 3); tanda(1, 3, 2);
+      tr.push(T('Suena', base.id, medio, 2, 'compases'));
+      add('estudio', 'silencio', 'Compás en silencio (38 compases)',
+        'El metrónomo calla a ratos y tú sigues marcando: primero 1 compás de cada 4, luego 2 y al final 3. Si al volver el sonido caes en el 1, llevas el compás.', tr);
+      const tr2 = [];
+      for (let k = 0; k < 8; k++) { tr2.push(T('Suena', base.id, medio, 2, 'compases')); tr2.push(T('En silencio', mudo.id, medio, 2, 'compases')); }
+      add('estudio', 'silencio-medio', 'Dos y dos en silencio (32 compases)',
+        'Dos compases sonando y dos en silencio, ocho veces, a tempo medio.', tr2);
     }
 
     // 7) Resistencia

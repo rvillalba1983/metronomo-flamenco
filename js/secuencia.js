@@ -67,6 +67,7 @@
     let pausa = null;       // {i, enTramo, compasesTramo} si está en pausa: se puede seguir desde ahí
     let terminada = false;  // llegó al final (se queda en el visor hasta cerrarla)
     let pendiente = null;   // tramo ya pedido al motor, que entra en el compás siguiente
+    let seguirDesde = null; // al reanudar: segundos que llevaba el tramo (la cuenta de entrada no cuenta)
 
     function actual() { return tramos[i]; }
     function ahora() { return performance.now() / 1000; }
@@ -98,8 +99,14 @@
 
     // El motor aplica configurar() al empezar el compás SIGUIENTE, así que en cada
     // compás decidimos si el próximo ya pertenece al tramo siguiente.
-    function alCompas() {
+    function alCompas(n) {
       if (!activo) return;
+      // Tras la cuenta de entrada, el tiempo del tramo cuenta desde el primer compás de verdad
+      if (n === 0 && pendiente === null) {
+        if (seguirDesde != null) inicioTramo = ahora() - seguirDesde;
+        else if (compasesTramo === 0) inicioTramo = ahora();
+      }
+      seguirDesde = null;
       if (pendiente !== null) {
         if (pendiente < 0) { terminar(); return; }
         entrarEn(pendiente, true);
@@ -172,7 +179,7 @@
       if (!tramos.length) return;
       i = Math.min(pausa.i, tramos.length - 1);
       const t = actual();
-      inicioTramo = ahora() - pausa.enTramo; compasesTramo = pausa.compasesTramo;
+      inicioTramo = ahora() - pausa.enTramo; compasesTramo = pausa.compasesTramo; seguirDesde = pausa.enTramo;
       avisado = false; pendiente = null; pausa = null; terminada = false;
       activo = true;
       pedir(t, bpmEn(t, fraccionTramo()));

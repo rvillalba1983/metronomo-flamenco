@@ -1239,6 +1239,24 @@
     });
   })();
 
+  // ---------- Compás en silencio (para secuencias) ----------
+  // No suena nada, pero el compás sigue contando y se ve. En una secuencia sirve para
+  // comprobar si llevas tú el compás: unos compases sonando, otros en silencio.
+  // soloSecuencia: no sale en la lista de marcajes del palo, solo al elegir el marcaje de un tramo.
+  (function () {
+    Object.keys(FlamencoMarcajes).forEach(palo => {
+      const lista = FlamencoMarcajes[palo];
+      const ref = lista.find(m => m.uso === 'estudio') || lista[0];
+      if (!ref) return;
+      const d = { id: palo + '-silencio', nombre: 'Compás en silencio', nivel: 2, uso: 'estudio', soloSecuencia: true,
+        descripcion: 'No suena nada: el compás lo llevas tú. Se usa en secuencias, entre compases que sí suenan.',
+        pulsosPorCompas: ref.pulsosPorCompas, subdivision: ref.subdivision, acentos: ref.acentos.slice(),
+        pistas: { palmaSorda: new Array(ref.pulsosPorCompas * ref.subdivision).fill(0) } };
+      if (ref.etiquetas) d.etiquetas = ref.etiquetas.slice();
+      lista.push(d);
+    });
+  })();
+
   // ---------- Jaleos: esporádicos y propios de cada palo ----------
   // textos: lo que se dice en ese palo. minCompases: compases mínimos entre dos jaleos.
   // Palos festeros (bulerías, alegrías, tangos) admiten más; los jondos (soleá, seguiriya) casi nada.

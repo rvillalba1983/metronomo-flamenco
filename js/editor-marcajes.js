@@ -174,7 +174,7 @@
     escuchando = true;
     Motor.borrador = Object.assign(construir(), { id: '__editor' });
     Motor.configurar({ palo: st.palo, marcaje: '__editor' });
-    if (!Motor.estado().sonando) await Motor.start();
+    if (!Motor.estado().sonando) await Motor.start({ sinEntrada: true });
     $('.ed-escuchar').textContent = '■ Dejar de escuchar';
     raiz.classList.add('escuchando');
     if (window.FlamencoApp) window.FlamencoApp.repintarCompas();
