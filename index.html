@@ -5,20 +5,26 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Metrónomo flamenco</title>
 <meta name="description" content="Metrónomo flamenco online por palos: tangos con palmas, cajón, nudillos y jaleos, velocidad ajustable y secuencias por minutos.">
-<meta name="theme-color" content="#140E0C">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23C8362B'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23F4EADC'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1C2546">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-32 -32 64 64'%3E%3Crect x='-21' y='-21' width='42' height='42' fill='%231D4C8F'/%3E%3Crect x='-21' y='-21' width='42' height='42' fill='%231D4C8F' transform='rotate(45)'/%3E%3Crect x='-11' y='-11' width='22' height='22' fill='%23F6EEDC' transform='rotate(45)'/%3E%3Ccircle r='7' fill='%23A8321F'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/estilo.css?v=11">
-<link rel="stylesheet" href="css/secuencia.css?v=11">
+<link rel="stylesheet" href="css/estilo.css?v=12">
+<link rel="stylesheet" href="css/secuencia.css?v=12">
 </head>
 <body>
 <header class="hero">
-  <div class="wrap">
+  <div class="estrellas" aria-hidden="true"></div>
+  <div class="luna" aria-hidden="true"></div>
+  <div class="wrap hero-texto">
     <p class="kicker">Compás para estudiar y acompañar</p>
     <h1>Metrónomo flamenco</h1>
-    <nav class="palos" id="palos" aria-label="Palos"></nav>
+    <p class="lema">Palmas, cajón y nudillos con el compás de cada palo, <em>desde el Albaicín</em>.</p>
+  </div>
+  <img class="paisaje" src="img/albaicin.svg?v=12" alt="" width="1200" height="240">
+  <div class="palos-zona">
+    <div class="wrap"><nav class="palos" id="palos" aria-label="Palos"></nav></div>
   </div>
 </header>
 
@@ -70,18 +76,22 @@
   </section>
 </main>
 
-<footer class="wrap pie">
-  <p>Espacio: empezar/parar · Flechas: ±1 golpe/min · Hecho con Web Audio, sin anuncios.</p>
+<footer>
+  <div class="wrap pie">
+    <p class="firma">Con compás, desde el Albaicín de Granada</p>
+    <p>Espacio: empezar/parar · Flechas: ±1 golpe/min · Hecho con Web Audio, sin anuncios.</p>
+  </div>
+  <div class="zocalo" aria-hidden="true"></div>
 </footer>
 
-<script charset="utf-8" src="js/sonidos.js?v=11"></script>
-<script charset="utf-8" src="js/marcajes.js?v=11"></script>
-<script charset="utf-8" src="js/motor.js?v=11"></script>
-<script charset="utf-8" src="js/app.js?v=11"></script>
-<script charset="utf-8" src="js/secuencia.js?v=11"></script>
+<script charset="utf-8" src="js/sonidos.js?v=12"></script>
+<script charset="utf-8" src="js/marcajes.js?v=12"></script>
+<script charset="utf-8" src="js/motor.js?v=12"></script>
+<script charset="utf-8" src="js/app.js?v=12"></script>
+<script charset="utf-8" src="js/secuencia.js?v=12"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script charset="utf-8" src="js/nube.js?v=11"></script>
-<script charset="utf-8" src="js/grabador.js?v=11"></script>
-<script charset="utf-8" src="js/sesion.js?v=11"></script>
+<script charset="utf-8" src="js/nube.js?v=12"></script>
+<script charset="utf-8" src="js/grabador.js?v=12"></script>
+<script charset="utf-8" src="js/sesion.js?v=12"></script>
 </body>
 </html>
