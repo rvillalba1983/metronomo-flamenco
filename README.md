@@ -20,8 +20,8 @@ Metrónomo web por palos para estudiar y acompañar al cante o al baile. Funcion
 | `js/motor.js` | Planificador de compás sobre el reloj de Web Audio |
 | `js/sonidos.js` | Sonidos sintetizados (se pueden cambiar por grabaciones con `cargarMuestra`) |
 | `js/marcajes.js` | Patrones por palo y jaleos |
-| `js/grabador.js` | Grabar jaleos con el micrófono: recorta, normaliza y guarda en la web (si entra el autor) o en el navegador |
-| `js/nube.js` | Jaleos en Supabase: lista pública, subida y borrado solo para el autor |
+| `js/grabador.js` | «Tus sonidos»: grabar o subir palmas, cajón, nudillos y jaleos, elegir cuál suena; se guarda en la web (si entra el autor) o en el navegador |
+| `js/nube.js` | Sonidos en Supabase (carpeta por instrumento en el bucket; sin carpeta = jaleo): lista pública, subida y borrado solo para el autor |
 | `supabase/jaleos.sql` | Tablas, bucket y permisos de los jaleos (se ejecuta una vez en el SQL Editor) |
 | `js/secuencia.js`, `css/secuencia.css` | Modo secuencia |
 | `prueba-sonidos.html` | Página para oír cada sonido por separado |
