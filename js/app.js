@@ -27,16 +27,24 @@
   let palo = M[pref.palo] && info(pref.palo).estado === 'listo' ? pref.palo : 'tangos';
 
   /* ---------- Palos ---------- */
+  const GRUPOS = [['principal', ''], ['mas', 'Más palos'], ['raros', 'Menos frecuentes']];
   function pintarPalos() {
     const nav = $('#palos'); nav.innerHTML = '';
-    Object.keys(M).forEach(p => {
-      const i = info(p), b = document.createElement('button');
-      const listo = i.estado === 'listo';
-      b.textContent = i.nombre;
-      if (!listo) { b.disabled = true; b.insertAdjacentHTML('beforeend', '<small>pronto</small>'); b.title = 'En preparación'; }
-      b.setAttribute('aria-pressed', p === palo);
-      b.onclick = () => elegirPalo(p);
-      nav.appendChild(b);
+    GRUPOS.forEach(([g, titulo]) => {
+      const lista = Object.keys(M).filter(p => (info(p).grupo || 'principal') === g);
+      if (!lista.length) return;
+      const fila = document.createElement('div'); fila.className = 'grupo-palos';
+      if (titulo) fila.insertAdjacentHTML('beforeend', `<span class="grupo-titulo">${titulo}</span>`);
+      lista.forEach(p => {
+        const i = info(p), b = document.createElement('button');
+        const listo = i.estado === 'listo';
+        b.textContent = i.nombre;
+        if (!listo) { b.disabled = true; b.insertAdjacentHTML('beforeend', '<small>pronto</small>'); b.title = 'En preparación'; }
+        b.setAttribute('aria-pressed', p === palo);
+        b.onclick = () => elegirPalo(p);
+        fila.appendChild(b);
+      });
+      nav.appendChild(fila);
     });
   }
   function elegirPalo(p) {
