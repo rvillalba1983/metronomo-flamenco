@@ -116,3 +116,7 @@ input[type=range]{width:100%;accent-color:var(--rojo)}
 .tomas small{color:var(--polvo)}
 .tomas button{background:none;border:1px solid var(--veta);border-radius:8px;padding:2px 9px}
 .tomas .quitar:hover{border-color:var(--rojo-2)}
+.jaleos-propios .cuenta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--madera-2);border-radius:10px;padding:8px 12px;font-size:.92rem}
+.jaleos-propios .cuenta[hidden]{display:none}
+.jaleos-propios .entrar{background:var(--marfil);color:var(--noche);border:0;border-radius:999px;padding:6px 14px;font-weight:700}
+.jaleos-propios h4{margin:14px 0 0;font-size:.85rem;color:var(--laton);text-transform:uppercase;letter-spacing:.06em}

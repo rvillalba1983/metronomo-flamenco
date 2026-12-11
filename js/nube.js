@@ -1,0 +1,94 @@
+/*
+ * nube.js — Jaleos guardados en Supabase (proyecto compartido con Siguiente Capítulo).
+ *
+ * window.JaleosNube:
+ *   disponible            hay cliente de Supabase
+ *   listar()              -> [{id, texto, ruta, duracion}]   (público)
+ *   descargar(j)          -> {pcm, sr}                       (público)
+ *   sesion()              -> usuario o null
+ *   esAdmin()             -> true si puede subir/borrar
+ *   entrar(), salir()     login con Google
+ *   subir({pcm, sr, texto}), borrar(j)                        (solo admin)
+ * Lo que se puede hacer lo deciden las reglas de la base de datos (supabase/jaleos.sql).
+ */
+(function () {
+  'use strict';
+  const SB_URL = 'https://dfxnudfolvtlbkoypxav.supabase.co';
+  // Clave pública (anon): segura en el navegador; las reglas de la base de datos solo dejan subir al administrador.
+  const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRmeG51ZGZvbHZ0bGJrb3lweGF2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI5NTk0NDAsImV4cCI6MjEwODUzNTQ0MH0.hdorCO3yrXRBRZ-B-P_caZwDVW1gW1-5QJ0a7C_rvig';
+  const BUCKET = 'jaleos';
+
+  const sb = window.supabase && window.supabase.createClient
+    ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { storageKey: 'metronomo-flamenco-auth' } })
+    : null;
+
+  // PCM mono -> WAV 16 bits
+  function aWav(pcm, sr) {
+    const b = new ArrayBuffer(44 + pcm.length * 2), v = new DataView(b);
+    const txt = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+    txt(0, 'RIFF'); v.setUint32(4, 36 + pcm.length * 2, true); txt(8, 'WAVE');
+    txt(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    txt(36, 'data'); v.setUint32(40, pcm.length * 2, true);
+    for (let i = 0; i < pcm.length; i++) {
+      const x = Math.max(-1, Math.min(1, pcm[i]));
+      v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true);
+    }
+    return new Blob([b], { type: 'audio/wav' });
+  }
+
+  let ctxDecod = null;
+  async function decodificar(buf) {
+    ctxDecod = ctxDecod || new (window.AudioContext || window.webkitAudioContext)();
+    const a = await ctxDecod.decodeAudioData(buf);
+    return { pcm: a.getChannelData(0).slice(), sr: a.sampleRate };
+  }
+
+  const API = {
+    disponible: !!sb,
+    async listar() {
+      if (!sb) return [];
+      const { data, error } = await sb.from('jaleos').select('id,texto,ruta,duracion').order('creado');
+      if (error) throw error;
+      return data || [];
+    },
+    async descargar(j) {
+      const url = sb.storage.from(BUCKET).getPublicUrl(j.ruta).data.publicUrl;
+      const r = await fetch(url);
+      if (!r.ok) throw new Error('No se pudo bajar ' + j.ruta);
+      return decodificar(await r.arrayBuffer());
+    },
+    async sesion() {
+      if (!sb) return null;
+      const { data } = await sb.auth.getSession();
+      return data.session ? data.session.user : null;
+    },
+    async esAdmin() {
+      if (!sb || !(await API.sesion())) return false;
+      const { data, error } = await sb.rpc('es_admin_metronomo');
+      return !error && data === true;
+    },
+    entrar() {
+      return sb.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: location.origin + location.pathname + '?autor', queryParams: { prompt: 'select_account' } }
+      });
+    },
+    salir() { return sb.auth.signOut(); },
+    alCambiarSesion(fn) { if (sb) sb.auth.onAuthStateChange(() => fn()); },
+    async subir({ pcm, sr, texto }) {
+      const ruta = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.wav`;
+      const up = await sb.storage.from(BUCKET).upload(ruta, aWav(pcm, sr), { contentType: 'audio/wav' });
+      if (up.error) throw up.error;
+      const { error } = await sb.from('jaleos').insert({ texto, ruta, duracion: +(pcm.length / sr).toFixed(2) });
+      if (error) { await sb.storage.from(BUCKET).remove([ruta]); throw error; }
+    },
+    async borrar(j) {
+      const { error } = await sb.from('jaleos').delete().eq('id', j.id);
+      if (error) throw error;
+      await sb.storage.from(BUCKET).remove([j.ruta]);
+    },
+    _aWav: aWav
+  };
+  window.JaleosNube = API;
+})();
