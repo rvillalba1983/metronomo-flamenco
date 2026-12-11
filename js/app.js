@@ -348,8 +348,7 @@
     const q = 1 - Math.pow(1 - m.jaleos.probabilidad, m.jaleos.pasos.length);
     const cada = Math.round(cfg.minCompases + 1 / q - 1);
     const seg = Math.round(cada * (m.pulsosPorCompas || 4) * 60 / (e.bpm || 120));
-    av.append('🗣 Jaleos de vez en cuando: uno cada ' + cada + ' compases más o menos (unos ' + seg + ' s).' +
-      (S.tieneMuestras && !S.tieneMuestras('jaleo') ? ' Graba tus voces en «Tus sonidos» para oírlos.' : ''));
+    av.append('🗣 Jaleos de vez en cuando: uno cada ' + cada + ' compases más o menos (unos ' + seg + ' s).');
   }
   Motor.on('compas', () => avisoJaleos());
 
