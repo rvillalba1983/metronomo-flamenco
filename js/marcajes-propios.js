@@ -34,6 +34,9 @@
       pulsosPorCompas: n, subdivision: s, acentos: Array.isArray(d.acentos) ? d.acentos.map(Number) : [], pistas,
     };
     if (Array.isArray(d.etiquetas) && d.etiquetas.length === n) r.etiquetas = d.etiquetas.map(Number);
+    if (d.autor) r.autor = String(d.autor);
+    if (d.autorNombre) r.autorNombre = String(d.autorNombre).slice(0, 80);
+    if (d.oficial) r.oficial = true;
     if (d.jaleos && Array.isArray(d.jaleos.pasos)) r.jaleos = { pasos: d.jaleos.pasos.map(Number), probabilidad: +d.jaleos.probabilidad || 0.12 };
     return r;
   }
@@ -58,6 +61,10 @@
       Object.keys(M).forEach(p => M[p].forEach(m => { if (m.propio && (!origen || m.origen === origen)) out.push(m); }));
       return out;
     },
+    yo: null,          // {id, nombre, admin} de la sesión (lo pone el editor)
+    // ¿puede borrarlo quien ha entrado? los del navegador siempre; los de la web, su dueño o el autor
+    puedoBorrar(m) { return !!m && (m.origen !== 'web' || (!!this.yo && (this.yo.admin || m.autor === this.yo.id))); },
+    esMio(m) { return !!m && (m.origen !== 'web' || (!!this.yo && m.autor === this.yo.id)); },
     buscar(id) { return this.lista().find(m => m.id === id) || null; },
     guardarLocal(d) {
       const x = limpio(d); if (!x) throw new Error('Marcaje no válido');

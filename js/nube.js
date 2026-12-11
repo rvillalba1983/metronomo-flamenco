@@ -6,9 +6,12 @@
  *   listar()              -> [{id, instrumento, texto, ruta, duracion}]   (público)
  *   descargar(j)          -> {pcm, sr}                       (público)
  *   sesion()              -> usuario o null
- *   esAdmin()             -> true si puede subir/borrar
+ *   esAdmin()             -> true si es el autor de la web (puede borrar lo de todos)
+ *   yo()                  -> {id, nombre, admin} o null
+ *   esOficial(fila)       -> true si lo subió el autor de la web
  *   entrar(), salir()     login con Google
- *   subir({pcm, sr, texto, instrumento}), borrar(j)           (solo admin)
+ *   subir({pcm, sr, texto, instrumento}), borrar(j)           (con sesión; borrar: lo tuyo, o todo si eres el autor)
+ * Cada fila trae autor (id) y autor_nombre. Ver supabase/comunidad.sql.
  * window.SecuenciasNube: listar(), guardar(nombre, tramos), borrar(nombre) (supabase/secuencias.sql)
  * window.MarcajesNube: listar(), guardar(marcaje), borrar(clave) (supabase/marcajes.sql)
  * Lo que se puede hacer lo deciden las reglas de la base de datos (supabase/jaleos.sql).
@@ -16,7 +19,7 @@
 (function () {
   'use strict';
   const SB_URL = 'https://dfxnudfolvtlbkoypxav.supabase.co';
-  // Clave pública (anon): segura en el navegador; las reglas de la base de datos solo dejan subir al administrador.
+  // Clave pública (anon): segura en el navegador; las reglas de la base de datos deciden quién sube y borra.
   const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRmeG51ZGZvbHZ0bGJrb3lweGF2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI5NTk0NDAsImV4cCI6MjEwODUzNTQ0MH0.hdorCO3yrXRBRZ-B-P_caZwDVW1gW1-5QJ0a7C_rvig';
   const BUCKET = 'jaleos';
 
@@ -46,14 +49,19 @@
     return { pcm: a.getChannelData(0).slice(), sr: a.sampleRate };
   }
 
+  let idsAdmin = null, listaAdmin = [];
   const API = {
     disponible: !!sb,
     async listar() {
       if (!sb) return [];
-      const { data, error } = await sb.from('jaleos').select('id,texto,ruta,duracion').order('creado');
+      const { data, error } = await sb.from('jaleos').select('*').order('creado');
       if (error) throw error;
-      // el instrumento va en la carpeta del archivo (palmaClara/123.wav); sin carpeta, es un jaleo
-      return (data || []).map(j => Object.assign({ instrumento: j.ruta.includes('/') ? j.ruta.split('/')[0] : 'jaleo' }, j));
+      await API.admins();
+      // el instrumento va en la carpeta del archivo: 123.wav (jaleo), palmaClara/123.wav, <usuario>/palmaClara/123.wav
+      return (data || []).map(j => {
+        const c = j.ruta.split('/');
+        return Object.assign({ instrumento: c.length === 1 ? 'jaleo' : c[c.length - 2] }, j);
+      });
     },
     async descargar(j) {
       const url = sb.storage.from(BUCKET).getPublicUrl(j.ruta).data.publicUrl;
@@ -65,6 +73,18 @@
       if (!sb) return null;
       const { data } = await sb.auth.getSession();
       return data.session ? data.session.user : null;
+    },
+    // ids del autor de la web (lo «oficial»); se piden una vez
+    admins() {
+      if (!sb) return Promise.resolve([]);
+      return idsAdmin = idsAdmin || sb.rpc('metronomo_admin_ids').then(r => (r.data || []).map(x => typeof x === 'string' ? x : Object.values(x)[0]), () => []).then(ids => (listaAdmin = ids));
+    },
+    esOficial(f) { return !!f && (!f.autor || listaAdmin.includes(f.autor)); },
+    async yo() {
+      const u = await API.sesion().catch(() => null);
+      if (!u) return null;
+      const nombre = (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || (u.email || '').split('@')[0] || 'Anónimo';
+      return { id: u.id, nombre, admin: await API.esAdmin() };
     },
     async esAdmin() {
       if (!sb || !(await API.sesion())) return false;
@@ -83,16 +103,18 @@
     // (Entrar/Salir no hacían nada). Por eso se lanza fuera, en el siguiente turno, y sin devolver la promesa.
     alCambiarSesion(fn) { if (sb) sb.auth.onAuthStateChange(() => { setTimeout(() => { Promise.resolve(fn()).catch(() => {}); }, 0); }); },
     async subir({ pcm, sr, texto, instrumento }) {
-      const carpeta = instrumento && instrumento !== 'jaleo' ? instrumento + '/' : '';
-      const ruta = `${carpeta}${Date.now()}-${Math.random().toString(36).slice(2, 8)}.wav`;
+      const yo = await API.yo();
+      if (!yo) throw new Error('Entra con Google para subir a la web');
+      const ruta = `${yo.id}/${instrumento || 'jaleo'}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.wav`;
       const up = await sb.storage.from(BUCKET).upload(ruta, aWav(pcm, sr), { contentType: 'audio/wav' });
       if (up.error) throw up.error;
-      const { error } = await sb.from('jaleos').insert({ texto, ruta, duracion: +(pcm.length / sr).toFixed(2) });
+      const { error } = await sb.from('jaleos').insert({ texto, ruta, duracion: +(pcm.length / sr).toFixed(2), autor: yo.id, autor_nombre: yo.nombre });
       if (error) { await sb.storage.from(BUCKET).remove([ruta]); throw error; }
     },
     async borrar(j) {
-      const { error } = await sb.from('jaleos').delete().eq('id', j.id);
+      const { data, error } = await sb.from('jaleos').delete().eq('id', j.id).select('id');
       if (error) throw error;
+      if (!data || !data.length) throw new Error('Solo puedes borrar lo que has subido tú');
       const rm = await sb.storage.from(BUCKET).remove([j.ruta]);
       if (rm.error || !(rm.data && rm.data.length)) console.warn('El archivo de audio no se borró del almacén (¿falta supabase/jaleos-borrar-archivos.sql?)', j.ruta, rm.error);
     },
@@ -122,19 +144,28 @@
     esAdmin: API.esAdmin,
     async listar() {
       if (!sb) return [];
-      const { data, error } = await sb.from('metronomo_secuencias').select('id,nombre,tramos').order('nombre');
+      const { data, error } = await sb.from('metronomo_secuencias').select('*').order('nombre');
       if (error) throw error;
+      await API.admins();
       return data || [];
     },
     async guardar(nombre, tramos) {
+      const yo = await API.yo();
+      if (!yo) throw new Error('Entra con Google para guardar en la web');
       const { error } = await sb.from('metronomo_secuencias')
-        .upsert({ nombre, tramos, actualizado: new Date().toISOString() }, { onConflict: 'nombre' });
+        .upsert({ nombre, tramos, autor: yo.id, autor_nombre: yo.nombre, actualizado: new Date().toISOString() }, { onConflict: 'autor,nombre' });
       if (error) throw error;
     },
-    async borrar(nombre) {
-      const { error } = await sb.from('metronomo_secuencias').delete().eq('nombre', nombre);
+    // s: fila de listar() (o el nombre, para las tuyas)
+    async borrar(s) {
+      let q = sb.from('metronomo_secuencias').delete();
+      if (s && s.id) q = q.eq('id', s.id);
+      else { const yo = await API.yo(); q = q.eq('nombre', s).eq('autor', yo && yo.id); }
+      const { data, error } = await q.select('id');
       if (error) throw error;
+      if (!data || !data.length) throw new Error('Solo puedes borrar lo que has guardado tú');
     },
+    yo: API.yo, esOficial: f => API.esOficial(f),
     alCambiarSesion: API.alCambiarSesion,
   };
   // Marcajes propios (supabase/marcajes.sql): todos leen, solo el administrador guarda o borra.
@@ -143,19 +174,25 @@
     esAdmin: API.esAdmin,
     async listar() {
       if (!sb) return [];
-      const { data, error } = await sb.from('metronomo_marcajes').select('clave,datos').order('nombre');
+      const { data, error } = await sb.from('metronomo_marcajes').select('clave,datos,autor,autor_nombre').order('nombre');
       if (error) throw error;
-      return (data || []).map(r => Object.assign({}, r.datos, { id: r.clave }));
+      await API.admins();
+      return (data || []).map(r => Object.assign({}, r.datos, { id: r.clave, autor: r.autor || null, autorNombre: r.autor_nombre || '', oficial: API.esOficial(r) }));
     },
     async guardar(m) {
+      const yo = await API.yo();
+      if (!yo) throw new Error('Entra con Google para guardar en la web');
+      const datos = Object.assign({}, m); delete datos.autor; delete datos.autorNombre; delete datos.oficial; delete datos.origen;
       const { error } = await sb.from('metronomo_marcajes')
-        .upsert({ clave: m.id, palo: m.palo, nombre: m.nombre, datos: m, actualizado: new Date().toISOString() }, { onConflict: 'clave' });
+        .upsert({ clave: m.id, palo: m.palo, nombre: m.nombre, datos, autor: yo.id, autor_nombre: yo.nombre, actualizado: new Date().toISOString() }, { onConflict: 'clave' });
       if (error) throw error;
     },
     async borrar(clave) {
-      const { error } = await sb.from('metronomo_marcajes').delete().eq('clave', clave);
+      const { data, error } = await sb.from('metronomo_marcajes').delete().eq('clave', clave).select('clave');
       if (error) throw error;
+      if (!data || !data.length) throw new Error('Solo puedes borrar lo que has guardado tú');
     },
+    yo: API.yo,
     alCambiarSesion: API.alCambiarSesion,
   };
 })();

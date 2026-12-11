@@ -3,8 +3,9 @@
  *
  * Cada grabación se recorta (quita silencios) y se normaliza. Los golpes (palmas, cajón,
  * nudillos) se cortan justo en el ataque para que caigan a tiempo.
- * - Si el autor ha entrado con Google (window.JaleosNube, ver nube.js), se sube a Supabase
- *   y está disponible para todos los que abran la web.
+ * - Si has entrado con Google (window.JaleosNube, ver nube.js), se sube a Supabase y lo ve
+ *   todo el mundo. Por defecto suenan las del autor de la web y las tuyas; las de otras
+ *   personas se pueden elegir una a una. Cada uno borra lo suyo; el autor, todo.
  * - Si no, se guarda solo en este navegador (IndexedDB). Al entrar el autor, las de su
  *   navegador se suben solas.
  * Por instrumento se elige qué suena: el sonido sintético, todas las grabaciones (alternando)
@@ -151,22 +152,28 @@
   }
 
   // ---------- Estado ----------
-  let admin = false;
+  let admin = false, yo = null;   // yo = {id, nombre, admin} si hay sesión
   let nube = [];        // [{id, instrumento, texto, ruta, pcm, sr}]
   let locales = [];     // [{id, instrumento, texto, pcm, sr}]
   let actual = 'palmaClara';
   const eleccion = JSON.parse(localStorage.getItem(ELECCION) || '{}');   // instrumento -> 'auto'|'sintetico'|'todas'|clave
   const clave = j => (j.ruta ? 'n:' : 'l:') + j.id;
   const tomasDe = inst => nube.concat(locales).filter(j => j.instrumento === inst);
+  const esMia = j => !j.ruta || (!!yo && j.autor === yo.id);
+  const deConfianza = j => esMia(j) || !N || N.esOficial(j);       // las que suenan sin elegirlas
+  const tomasBase = inst => tomasDe(inst).filter(deConfianza);
+  const deQuien = j => !j.ruta ? 'este navegador' : esMia(j) ? 'tuya · web' : N.esOficial(j) ? 'web'
+    : 'de ' + (j.autor_nombre || 'alguien').split(' ')[0];
+  const puedoBorrar = j => !j.ruta || (!!yo && (yo.admin || j.autor === yo.id));
 
   function aplicar() {
     INSTR.forEach(i => {
-      const tomas = tomasDe(i.id);
+      const tomas = tomasBase(i.id);
       let e = eleccion[i.id] || 'auto';
       let usar;
       if (e === 'sintetico' || e === 'serie-turnar') usar = [];
       else if (e === 'todas') usar = tomas;
-      else usar = tomas.filter(j => clave(j) === e);
+      else usar = tomasDe(i.id).filter(j => clave(j) === e);
       // 'auto' o toma elegida que ya no existe: la primera grabación (siempre la misma)
       if (e !== 'sintetico' && e !== 'serie-turnar' && e !== 'todas' && !usar.length) usar = tomas.slice(0, 1);
       S.alternar[i.id] = e === 'todas' || e === 'serie-turnar';
@@ -184,7 +191,7 @@
       if (!limpio) return null;
       if (datosDe(inst).golpe) limpio.pcm = ajustarLargo(limpio.pcm, limpio.sr, inst);
       const t = texto || `${datosDe(inst).nombre} ${tomasDe(inst).length + 1}`;
-      if (admin) {
+      if (yo) {
         aviso('Subiendo a la web…');
         await N.subir({ instrumento: inst, texto: t, sr: limpio.sr, pcm: limpio.pcm });
         await cargarNube();
@@ -237,7 +244,7 @@
         if (!r) mal.push(f.name + ' (no se oye nada)'); else bien++;
       } catch (e) { mal.push(f.name + ' (formato no compatible)'); }
     }
-    aviso((bien ? `${bien} audio(s) añadidos a ${datosDe(inst).nombre}${texto ? ' como «' + texto + '»' : ''}${admin ? ' en la web' : ' en este navegador'}.` : '') +
+    aviso((bien ? `${bien} audio(s) añadidos a ${datosDe(inst).nombre}${texto ? ' como «' + texto + '»' : ''}${yo ? ' en la web' : ' en este navegador'}.` : '') +
           (mal.length ? ' No se pudieron usar: ' + mal.join(', ') + '.' : ''));
     await refrescar();
   }
@@ -290,7 +297,8 @@
   async function revisarSesion() {
     if (!N || !N.disponible) return;
     const usuario = await N.sesion().catch(() => null);
-    admin = usuario ? await N.esAdmin() : false;
+    yo = usuario ? await N.yo().catch(() => null) : null;
+    admin = !!(yo && yo.admin);
     if (admin) { try { await subirLocales(); } catch (e) { aviso('No se pudieron subir: ' + (e.message || e)); } }
   }
 
@@ -318,7 +326,7 @@
     const li = document.createElement('li');
     const dur = (j.pcm.length / j.sr).toFixed(j.pcm.length / j.sr < 1 ? 2 : 1);
     const palos = j.instrumento === 'jaleo' ? PALOS_DE(j.texto) : '';
-    const donde = j.ruta ? 'web' : 'este navegador';
+    const donde = deQuien(j);
     li.innerHTML = `<button class="oir" title="Escuchar">▶</button>
       <span><b></b> <small>${dur} s · ${donde}${palos ? ' · ' + palos : ''}</small></span>
       ${quitar ? '<button class="quitar" title="Borrar">✕</button>' : '<span></span>'}`;
@@ -337,11 +345,12 @@
       op('sintetico', 'Sonido de serie, siempre el mismo');
       if (S.tieneDeSerie && S.tieneDeSerie(actual)) op('serie-turnar', 'Sonido de serie, turnando varias tomas');
     }
-    if (!esJaleo) tomas.forEach(j => op(clave(j), 'Mi grabación: ' + j.texto + ' (siempre la misma)'));
-    if (tomas.length > 1 || esJaleo) op('todas', esJaleo ? 'Todas las grabadas' : `Mis ${tomas.length} grabaciones, turnándose`);
+    const base = tomasBase(actual);
+    if (!esJaleo) tomas.forEach(j => op(clave(j), (esMia(j) ? 'Mi grabación: ' : N.esOficial(j) ? 'De la web: ' : deQuien(j).replace(/^de/, 'De') + ': ') + j.texto + ' (siempre la misma)'));
+    if (base.length > 1 || esJaleo) op('todas', esJaleo ? 'Todas las grabadas' : `Las ${base.length} grabaciones de la web y tuyas, turnándose`);
     let e = eleccion[actual] || 'auto';
-    if (e === 'auto') e = esJaleo ? 'todas' : tomas.length ? clave(tomas[0]) : 'sintetico';
-    if (![...usar.options].some(o => o.value === e)) e = tomas.length ? 'todas' : 'sintetico';
+    if (e === 'auto') e = esJaleo ? 'todas' : base.length ? clave(base[0]) : 'sintetico';
+    if (![...usar.options].some(o => o.value === e)) e = base.length > 1 ? 'todas' : base.length ? clave(base[0]) : 'sintetico';
     usar.value = e;
     caja.querySelector('.fila-usar').hidden = esJaleo;
     caja.querySelector('.ayuda-usar').hidden = esJaleo;
@@ -361,14 +370,14 @@
     ul.innerHTML = '';
     const tomas = tomasDe(actual);
     tomas.forEach(j => ul.appendChild(fila(j, j.ruta
-      ? (admin ? async () => {
+      ? (puedoBorrar(j) ? async () => {
           try { await N.borrar(j); nube = nube.filter(x => x.id !== j.id); refrescar(); }
           catch (e) { aviso('No se pudo borrar: ' + (e.message || e)); }
         } : null)
       : async () => { await borrar(j.id); refrescar(); })));
-    if (!admin && quiereAutor && tomas.some(j => j.ruta)) {
+    if (!yo && tomas.some(j => j.ruta)) {
       const li = document.createElement('li'); li.className = 'vacio';
-      li.innerHTML = 'Para borrar las grabaciones de la web, entra como autor con el botón de arriba a la derecha.';
+      li.innerHTML = 'Entra con Google (arriba a la derecha) para subir tus sonidos a la web. Cada uno puede borrar los suyos.';
       ul.appendChild(li);
     }
     if (!tomas.length) {

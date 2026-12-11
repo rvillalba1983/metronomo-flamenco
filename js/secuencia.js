@@ -360,37 +360,53 @@
 
     // Guardadas: las del autor en Supabase (las ve todo el mundo) y las de cada uno en su navegador.
     const nube = global.SecuenciasNube && global.SecuenciasNube.disponible ? global.SecuenciasNube : null;
-    let deLaWeb = [], soyAutor = false, abierta = null;   // abierta = {origen: 'web'|'local', nombre}
+    let deLaWeb = [], yo = null, abierta = null;   // abierta = {origen: 'web'|'local', nombre, id?, fila?}
+    const esMia = x => !!yo && x.autor === yo.id;
+    const puedoBorrar = a => !!a && (a.origen === 'local' || (!!yo && (yo.admin || (a.fila && esMia(a.fila)))));
 
     async function refrescarNube() {
       if (!nube) return;
+      try { yo = await nube.yo(); } catch (e) { yo = null; }
       try { deLaWeb = await nube.listar(); } catch (e) { deLaWeb = []; }
-      try { soyAutor = await nube.esAdmin(); } catch (e) { soyAutor = false; }
+      if (abierta && abierta.origen === 'web') {
+        abierta.fila = deLaWeb.find(x => x.id === abierta.id) || deLaWeb.find(x => esMia(x) && x.nombre === abierta.nombre) || null;
+        if (abierta.fila) abierta.id = abierta.fila.id; else abierta = null;
+      }
       pintarMias();
     }
     function pintarMias() {
       const locales = Object.keys(S.guardadas());
-      const opt = (origen, n) => `<option value="${origen}:${esc(n)}">${esc(n)}</option>`;
+      const opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
+      const grupo = (titulo, l) => l.length ? `<optgroup label="${esc(titulo)}">${l.join('')}</optgroup>` : '';
+      const mias = deLaWeb.filter(esMia), oficiales = deLaWeb.filter(x => !esMia(x) && nube.esOficial(x)),
+        otras = deLaWeb.filter(x => !esMia(x) && !nube.esOficial(x));
       let html = `<option value="">${deLaWeb.length + locales.length ? '— abrir —' : '(ninguna)'}</option>`;
-      if (deLaWeb.length) html += `<optgroup label="De la web">${deLaWeb.map(x => opt('web', x.nombre)).join('')}</optgroup>`;
-      if (locales.length) html += `<optgroup label="En este navegador">${locales.map(n => opt('local', n)).join('')}</optgroup>`;
+      html += grupo('Tuyas en la web', mias.map(x => opt('web:' + x.id, x.nombre)));
+      html += grupo('De la web', oficiales.map(x => opt('web:' + x.id, x.nombre)));
+      html += grupo('De otras personas', otras.map(x => opt('web:' + x.id, `${x.nombre} — de ${(x.autor_nombre || 'alguien').split(' ')[0]}`)));
+      html += grupo('En este navegador', locales.map(n => opt('local:' + n, n)));
       $('.sec-mias').innerHTML = html;
-      $('.sec-borrar').disabled = !abierta || (abierta.origen === 'web' && !soyAutor);
-      $('.sec-donde').textContent = soyAutor ? 'Guardas en la web: las verá todo el mundo.' : 'Guardas en este navegador.';
+      $('.sec-borrar').disabled = !puedoBorrar(abierta);
+      $('.sec-donde').textContent = yo ? 'Guardas en la web: las verá todo el mundo.' : 'Guardas en este navegador. Entra con Google (arriba a la derecha) para guardarlas en la web.';
     }
     $('.sec-mias').onchange = e => {
       const v = e.target.value; if (!v) return;
-      const origen = v.slice(0, v.indexOf(':')), nombre = v.slice(v.indexOf(':') + 1);
-      const t = origen === 'web' ? (deLaWeb.find(x => x.nombre === nombre) || {}).tramos : S.guardadas()[nombre];
+      const origen = v.slice(0, v.indexOf(':')), clave = v.slice(v.indexOf(':') + 1);
+      let t, fila = null;
+      if (origen === 'web') { fila = deLaWeb.find(x => x.id === clave); t = fila && fila.tramos; }
+      else t = S.guardadas()[clave];
       if (!t) return;
-      tramos = t.map(S.tramo); abierta = { origen, nombre };
+      tramos = t.map(S.tramo);
+      abierta = fila ? { origen, nombre: fila.nombre, id: fila.id, fila } : { origen, nombre: clave };
       e.target.value = ''; pintarLista(); seq.setTramos(tramos); pintarMias(); mostrarEditor(true);
     };
     $('.sec-guardar').onclick = async () => {
-      const n = prompt('Nombre para esta secuencia:', abierta ? abierta.nombre : ''); if (!n) return;
+      // La de otra persona no se pisa: se guarda una copia tuya
+      const ajena = abierta && abierta.origen === 'web' && abierta.fila && !esMia(abierta.fila);
+      const n = prompt('Nombre para esta secuencia:', abierta ? abierta.nombre + (ajena ? ' (copia)' : '') : ''); if (!n) return;
       const limpios = tramos.map(t => ({ nombre: t.nombre || '', palo: t.palo, marcaje: t.marcaje, bpm: t.bpm,
         bpmFinal: t.bpmFinal || null, duracion: t.duracion, unidad: t.unidad }));
-      if (soyAutor) {
+      if (yo) {
         try { await nube.guardar(n, limpios); abierta = { origen: 'web', nombre: n }; await refrescarNube(); }
         catch (e) { alert('No se pudo guardar en la web: ' + (e.message || e)); }
       } else {
@@ -398,9 +414,9 @@
       }
     };
     $('.sec-borrar').onclick = async () => {
-      if (!abierta || !confirm(`¿Borrar la secuencia "${abierta.nombre}"?`)) return;
+      if (!puedoBorrar(abierta) || !confirm(`¿Borrar la secuencia "${abierta.nombre}"?`)) return;
       if (abierta.origen === 'web') {
-        try { await nube.borrar(abierta.nombre); } catch (e) { alert('No se pudo borrar: ' + (e.message || e)); return; }
+        try { await nube.borrar(abierta.fila); } catch (e) { alert('No se pudo borrar: ' + (e.message || e)); return; }
         abierta = null; await refrescarNube();
       } else { S.borrar(abierta.nombre); abierta = null; pintarMias(); }
       if (seq.estado().activo) { seq.detener(); pintarParado(); }

@@ -116,6 +116,15 @@
       caja.appendChild(b);
     });
   }
+  // De quién es un marcaje propio: tuyo (navegador o web), del autor de la web o de otra persona
+  function etiquetaPropio(m) {
+    const P = window.MarcajesPropios;
+    if (m.origen !== 'web') return 'tuyo';
+    if (P && P.esMio(m)) return 'tuyo · web';
+    if (m.oficial) return 'de la web';
+    const n = (m.autorNombre || 'alguien').split(' ')[0];
+    return 'de ' + n.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  }
   function pintarMarcajes() {
     pintarFiltro();
     const caja = $('#marcajes'); caja.innerHTML = '';
@@ -123,7 +132,7 @@
     marcajes(palo).filter(m => !filtroUso || m.uso === filtroUso).forEach(m => {
       const b = document.createElement('button');
       b.className = 'marcaje'; b.setAttribute('aria-pressed', m.id === actual);
-      b.innerHTML = `<div class="etiquetas"><span class="etq ${m.uso}">${m.uso}</span><span class="etq">nivel ${m.nivel}</span>${m.propio ? `<span class="etq propio">${m.origen === 'web' ? 'de la web' : 'tuyo'}</span>` : ''}</div>
+      b.innerHTML = `<div class="etiquetas"><span class="etq ${m.uso}">${m.uso}</span><span class="etq">nivel ${m.nivel}</span>${m.propio ? `<span class="etq propio">${etiquetaPropio(m)}</span>` : ''}</div>
         <h3></h3><p></p>${m.propio ? '<span class="editar-marcaje" role="button" tabindex="0">Editar</span>' : ''}`;
       const ed = b.querySelector('.editar-marcaje');
       if (ed) {

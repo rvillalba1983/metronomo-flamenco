@@ -31,7 +31,7 @@
     caja.classList.add('dentro');
     caja.classList.toggle('autor', admin);
     quien.textContent = (admin ? '● Autor · ' : '● ') + nombre.split(' ')[0];
-    quien.title = (u.email || '') + (admin ? ' — lo que guardes va a la web' : ' — esta cuenta no guarda en la web');
+    quien.title = (u.email || '') + (admin ? ' — autor: puedes borrar lo de todos' : ' — lo que guardes va a la web y lo ve todo el mundo');
     btn.textContent = 'Salir';
     btn.title = 'Cerrar sesión';
     btn.disabled = false;

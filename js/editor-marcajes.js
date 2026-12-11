@@ -1,7 +1,7 @@
 /*
  * editor-marcajes.js — Crea y edita marcajes propios sobre la rejilla del compás.
  * Toca cada casilla para poner un golpe (suave → normal → fuerte → nada) y los números para marcar acentos.
- * Guarda en la web (Supabase, solo el autor) o en este navegador. Usa MarcajesPropios, MarcajesNube,
+ * Guarda en la web (Supabase, cualquiera con sesión; cada uno cambia lo suyo) o en este navegador. Usa MarcajesPropios, MarcajesNube,
  * FlamencoMotor (borrador '__editor' para escucharlo mientras se edita) y FlamencoApp.
  */
 (function () {
@@ -20,7 +20,7 @@
   const info = p => (M.info && M.info[p]) || { nombre: p };
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  let esAutor = false;
+  let yo = null;      // {id, nombre, admin} si hay sesión
   let st = null;          // estado del marcaje en edición
   let escuchando = false;
 
@@ -96,7 +96,7 @@
   function pintarCampos() {
     $('.ed-palo').value = st.palo; $('.ed-nombre').value = st.nombre; $('.ed-uso').value = st.uso;
     $('.ed-descripcion').value = st.descripcion; $('.ed-jaleos').checked = st.jaleos;
-    $('.ed-borrar').hidden = !st.id;
+    $('.ed-borrar').hidden = !(st.id || st.borrarId);
     $('.ed-guardar').textContent = st.id ? 'Guardar cambios' : 'Guardar';
   }
   function pintarRejilla() {
@@ -196,14 +196,14 @@
     const btn = $('.ed-guardar'); btn.disabled = true;
     try {
       const actual = P.buscar(d.id);
-      const aLaWeb = esAutor && N && (!actual || actual.origen === 'web');
+      const aLaWeb = !!yo && N && (!actual || actual.origen === 'web');
       if (aLaWeb) {
         const x = P.limpio(d); await N.guardar(x); await cargarWeb();
         estado(`Guardado en la web: «${x.nombre}» ya lo ve todo el mundo y lo puedes usar en las secuencias.`);
       } else {
         const x = P.guardarLocal(d);
         estado(`Guardado en este navegador: «${x.nombre}» ya está en Marcajes y en las secuencias.` +
-          (N && !esAutor ? ' (Entra como autor para guardarlo en la web).' : ''));
+          (N && !yo ? ' (Entra con Google, arriba a la derecha, para guardarlo en la web).' : ''));
       }
       st.id = d.id; pintarCampos();
       if (escuchando) pararEscucha();
@@ -216,8 +216,8 @@
   });
 
   $('.ed-borrar').addEventListener('click', async () => {
-    const m = st.id && P.buscar(st.id);
-    if (!m) return;
+    const m = P.buscar(st.id || st.borrarId);
+    if (!m || !P.puedoBorrar(m)) return;
     if (!window.confirm(`¿Borrar el marcaje «${m.nombre}»? No se puede deshacer.`)) return;
     try {
       if (m.origen === 'web') { await N.borrar(m.id); await cargarWeb(); }
@@ -235,10 +235,12 @@
     try { P.ponerWeb(await N.listar()); } catch (e) { /* tabla aún sin crear o sin red: solo marcajes del navegador */ }
   }
   async function comprobarAutor() {
-    esAutor = N ? await N.esAdmin().catch(() => false) : false;
-    raiz.classList.toggle('autor', esAutor);
+    yo = N ? await N.yo().catch(() => null) : null;
+    P.yo = yo;
+    raiz.classList.toggle('autor', !!yo);
     const t = $('.ed-guardar');
-    t.title = esAutor ? 'Se guarda en la web y lo ve todo el mundo' : 'Se guarda en este navegador';
+    t.title = yo ? 'Se guarda en la web y lo ve todo el mundo' : 'Se guarda en este navegador';
+    window.dispatchEvent(new CustomEvent('flamenco:marcajes'));
   }
   if (N) { N.alCambiarSesion(comprobarAutor); cargarWeb(); }
   comprobarAutor();
@@ -248,7 +250,14 @@
     abrir(id) {
       const m = P.buscar(id) || null;
       if (m) st = desde(m);
-      pintarTodo(); estado('');
+      let aviso = '';
+      if (m && !P.esMio(m)) {
+        // De otra persona: se puede usar de base, pero al guardar se crea una copia tuya
+        st.id = null; st.nombre = m.nombre + ' (copia)';
+        if (P.puedoBorrar(m)) st.borrarId = m.id;
+        aviso = `Es de ${m.autorNombre || 'otra persona'}: al guardar se crea una copia tuya.`;
+      }
+      pintarTodo(); estado(aviso);
       raiz.open = true;
       raiz.scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
