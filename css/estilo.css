@@ -74,7 +74,10 @@ main.wrap{padding-top:22px}
   transition:transform .08s, background .08s, color .08s, border-color .08s, box-shadow .08s}
 .pulso.fuerte{border-color:var(--azul);color:var(--azul)}
 .pulso.on{background:var(--ocre-2);color:var(--tinta);border-color:var(--ocre);transform:translateY(-3px) scale(1.06);box-shadow:0 0 22px rgba(233,188,92,.7)}
-.pulso.on.fuerte{background:var(--almagra);color:#fff;border-color:var(--almagra-2);box-shadow:0 0 22px rgba(200,69,45,.55)}
+/* La luz sigue al sonido: rojo si el golpe es fuerte, ocre si es normal, pálido si es suave, sin luz si es silencio */
+.pulso.on[data-f="fuerte"]{background:var(--almagra);color:#fff;border-color:var(--almagra-2);box-shadow:0 0 22px rgba(200,69,45,.55);transform:translateY(-4px) scale(1.1)}
+.pulso.on[data-f="suave"]{background:#f6e7c4;box-shadow:0 0 10px rgba(233,188,92,.35);transform:translateY(-2px) scale(1.03)}
+.pulso.on[data-f="silencio"]{background:transparent;box-shadow:none;transform:none;border-style:dashed;border-color:var(--ocre)}
 .contador{display:grid;text-align:center;min-width:70px}
 .contador span{font-size:.75rem;color:var(--polvo);text-transform:uppercase;letter-spacing:.08em}
 .contador b{font:400 2rem/1 var(--display);color:var(--azul);font-variant-numeric:tabular-nums}
@@ -218,3 +221,15 @@ input[type=range]{width:100%;accent-color:var(--almagra)}
 .filtro-uso button{border:1px solid var(--linea);background:#fff;border-radius:999px;padding:5px 13px;font-weight:600;font-size:.88rem;color:var(--tinta);cursor:pointer}
 .filtro-uso button:hover{border-color:var(--teja)}
 .filtro-uso button[aria-pressed="true"]{background:var(--azul);border-color:var(--azul);color:#fff}
+
+/* Botón flotante para volver al compás */
+.ir-compas{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:50;
+  display:flex;align-items:center;gap:8px;padding:12px 18px 12px 14px;border-radius:999px;background:var(--almagra);color:#fff;text-decoration:none;font-weight:700;
+  box-shadow:0 8px 24px rgba(120,40,20,.35);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .2s,transform .2s}
+.ir-compas.visible{opacity:1;transform:none;pointer-events:auto}
+.ir-compas svg{width:22px;height:22px}
+.ir-compas:hover{background:var(--almagra-2)}
+@media (max-width:560px){.ir-compas span{display:none}.ir-compas{padding:14px}}
+.leyenda-pulsos{margin:0;font-size:.8rem}
+.leyenda-pulsos b{font-weight:700}.ley-f{color:var(--almagra)}.ley-m{color:var(--ocre)}.ley-s{color:#c9b27a}
+.tablao{scroll-margin-top:12px}

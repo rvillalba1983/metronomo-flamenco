@@ -138,6 +138,11 @@
       const d = document.createElement('div');
       const n = m.etiquetas ? m.etiquetas[i - 1] : i;
       d.className = 'pulso' + (acentos.includes(n) ? ' fuerte' : '');
+      // Fuerza real del golpe en ese número: así la luz dice lo mismo que el sonido
+      let f = 0;
+      for (const k in m.pistas) f = Math.max(f, m.pistas[k][(i - 1) * m.subdivision] || 0);
+      d.dataset.f = f >= 0.95 ? 'fuerte' : f >= 0.5 ? 'medio' : f > 0 ? 'suave' : 'silencio';
+      d.title = f > 0 ? `Suena ${d.dataset.f}` : 'En silencio';
       d.textContent = n; pul.appendChild(d); pulsosEl.push(d);
     }
     const rej = $('#rejilla'); rej.innerHTML = '';
@@ -178,6 +183,19 @@
     document.querySelectorAll('.celda.ahora').forEach(c => c.classList.remove('ahora'));
     ultimoPaso = ultimoPulso = null;
   });
+
+  /* ---------- Botón flotante para volver al compás ---------- */
+  (function () {
+    const tablao = document.querySelector('.tablao'), boton = $('#irCompas');
+    if (!tablao || !boton) return;
+    boton.addEventListener('click', e => {
+      e.preventDefault();
+      tablao.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => boton.classList.toggle('visible', !e.isIntersecting), { threshold: 0.25 }).observe(tablao);
+    } else boton.classList.add('visible');
+  })();
 
   /* ---------- Reproducción ---------- */
   async function alternar() {

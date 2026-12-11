@@ -78,7 +78,9 @@
 
   function dibujar() {
     if (!sonando) return;
-    const ahora = ctx.currentTime;
+    // Lo que se ve debe coincidir con lo que se oye: se descuenta la latencia de salida del audio
+    const latencia = Math.min(0.3, (ctx.outputLatency || 0) + (ctx.baseLatency || 0));
+    const ahora = ctx.currentTime - latencia;
     let ultimo = null;
     while (cola.length && cola[0].t <= ahora) ultimo = cola.shift();
     if (ultimo) emitir('paso', ultimo);
