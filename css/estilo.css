@@ -172,8 +172,8 @@ input[type=range]{width:100%;accent-color:var(--almagra)}
 #secuencia .sec-lista li{background:#fff;border-color:var(--linea)}
 #secuencia .sec-lista li.activo{border-color:var(--almagra);background:#FBEDE8}
 #secuencia .sec-estado{background:#fff;border:1px solid var(--linea)}
-#secuencia .sec-prog{background:var(--cal-2)}
-#secuencia .sec-prog div{background:var(--almagra)}
+#secuencia .sec-prog,.sec-estado .sec-prog{background:var(--cal-2)}
+#secuencia .sec-prog div,.sec-estado .sec-prog div{background:var(--almagra)}
 .nota-palo{margin:0;padding:10px 14px;border-left:4px solid var(--ocre);background:var(--cal);border-radius:0 10px 10px 0}
 
 /* Tus jaleos (grabador) */
