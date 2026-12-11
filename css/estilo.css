@@ -391,3 +391,9 @@ input[type=range]{width:100%;accent-color:var(--almagra)}
   .grabador .fila-usar{margin:0;width:100%}
   .grabador .usar{max-width:none;flex:1}
 }
+
+/* Botón para instalar la app (PWA) */
+.instalar-app{justify-self:start;display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:8px 16px 8px 10px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.35);background:rgba(28,37,70,.55);color:#fff;font:inherit;font-weight:700;cursor:pointer;backdrop-filter:blur(4px)}
+.instalar-app img{border-radius:6px}
+.instalar-app:hover{background:rgba(28,37,70,.8)}

@@ -13,6 +13,10 @@ Metrónomo web por palos para estudiar y acompañar al cante o al baile. Funcion
 - **Secuencia por minutos:** tramos encadenados que cambian de marcaje y velocidad, con acelerando opcional.
 - **Sonidos:** nudillos en madera, cajón (bajo y agudo), palmas claras y sordas, y jaleos opcionales y esporádicos con voces reales que grabas tú desde la propia página (pestaña Sonidos → Tus jaleos). La voz robótica del sistema ya no se usa para jalear.
 
+## App instalable
+
+Es una PWA: en Chrome, Edge o Android aparece «Instalar app» (y en iPhone, Compartir → Añadir a pantalla de inicio). Funciona sin conexión gracias a `sw.js`, que guarda la página, los scripts con su `?v=N`, los sonidos de serie y las grabaciones públicas de Supabase. Al subir `?v=` la página nueva descarga los recursos nuevos y borra los viejos.
+
 ## Estructura
 
 | Archivo | Qué contiene |
