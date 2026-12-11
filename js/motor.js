@@ -74,7 +74,7 @@
         const tx = jalear(actual.palo, m, paso, compas);
         if (tx) S.play('jaleo', siguiente, { vel: 0.9, texto: tx, humano: h });
       }
-      cola.push({ t: siguiente, paso, pulso: Math.floor(paso / sub), compas });
+      cola.push({ t: siguiente, paso, pulso: Math.floor(paso / sub), compas, palo: actual.palo, marcaje: m.id });
       siguiente += 60 / actual.bpm / sub;
       paso++;
       if (paso >= total) { paso = 0; compas++; }

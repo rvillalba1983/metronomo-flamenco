@@ -160,8 +160,10 @@
 
   /* ---------- Compás visual ---------- */
   let celdasPorPaso = [], pulsosEl = [], pintado = '';
-  function pintarCompas() {
-    const e = Motor.estado(), m = marcajeDe(e.palo, e.marcaje);
+  function pintarCompas(paso) {
+    const e = Motor.estado();
+    if (paso && paso.marcaje) { e.palo = paso.palo; e.marcaje = paso.marcaje; }
+    const m = marcajeDe(e.palo, e.marcaje);
     if (!m) return;
     pintado = e.palo + '/' + m.id;
     // Los números van en la misma rejilla que los cuadrados y los golpes: cada ventanita
@@ -221,13 +223,18 @@
       rej.appendChild(fila);
     });
   }
-  let ultimoPaso = null, ultimoPulso = null;
-  Motor.on('paso', ({ paso, pulso, compas }) => {
-    if (paso === 0) {
-      const e = Motor.estado();
-      // Si arranca otra parte (la secuencia), el botón grande también pasa a «Parar»
-      if (!$('#play').classList.contains('sonando')) { $('#play').classList.add('sonando'); $('#play').setAttribute('aria-label', 'Parar'); }
-      if (e.palo + '/' + e.marcaje !== pintado) { pintarCompas(); pintarMarcajes(); }
+  let ultimoPaso = null, ultimoPulso = null, ultimoCompas = null;
+  Motor.on('paso', (x) => {
+    const { paso, pulso, compas } = x;
+    // El paso trae el marcaje con el que se programó: la luz y la rejilla cambian justo cuando suena
+    // el nuevo (aunque el navegador se haya saltado algún fotograma)
+    const e = Motor.estado();
+    // Si arranca otra parte (la secuencia), el botón grande también pasa a «Parar»
+    if (!$('#play').classList.contains('sonando')) { $('#play').classList.add('sonando'); $('#play').setAttribute('aria-label', 'Parar'); }
+    const clave = (x.palo || e.palo) + '/' + (x.marcaje || e.marcaje);
+    if (clave !== pintado) { pintarCompas(x); pintarMarcajes(); ultimoPaso = ultimoPulso = null; }
+    if (compas !== ultimoCompas) {
+      ultimoCompas = compas;
       if (Math.round(e.bpm) !== +$('#bpmVal').textContent) { $('#bpmVal').textContent = Math.round(e.bpm); $('#bpm').value = e.bpm; }
       $('#nCompas').textContent = compas + 1;
     }
@@ -243,7 +250,7 @@
     $('#play').classList.remove('sonando'); $('#play').setAttribute('aria-label', 'Empezar');
     pulsosEl.forEach(d => d.classList.remove('on'));
     document.querySelectorAll('.celda.ahora').forEach(c => c.classList.remove('ahora'));
-    ultimoPaso = ultimoPulso = null;
+    ultimoPaso = ultimoPulso = ultimoCompas = null;
   });
 
   /* ---------- Botón flotante para volver al compás ---------- */
