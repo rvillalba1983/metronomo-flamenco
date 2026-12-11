@@ -10,10 +10,10 @@
      avisar(texto)  voz de aviso inmediata (si avisos es true) */
 (function () {
   'use strict';
-  const ADELANTO = 0.2;    // segundos que se programan por delante (margen ante parones del navegador)
+  const ADELANTO = 0.3;    // segundos que se programan por delante (margen ante parones del ordenador)
   const TICK_MS = 25;
 
-  const oyentes = { compas: [], paso: [], stop: [] };
+  const oyentes = { compas: [], paso: [], stop: [], programado: [] };
   const emitir = (ev, ...a) => oyentes[ev].forEach(fn => { try { fn(...a); } catch (e) { console.error(e); } });
 
   let ctx = null, reloj = null;
@@ -49,10 +49,11 @@
   function programar() {
     if (!sonando) return;
     const S = window.FlamencoSonidos;
-    // Si el navegador se ha parado más que el margen (pestaña ocupada, en segundo plano…),
-    // no se amontonan los golpes atrasados: se recoloca el pulso y sonido y luz siguen juntos.
-    if (siguiente < ctx.currentTime + 0.005) siguiente = ctx.currentTime + 0.03;
+    // Si el ordenador se ha parado más que el margen (otro programa abriéndose, pestaña ocupada…),
+    // los golpes que ya no llegan a tiempo se saltan en silencio, pero el pulso NO se mueve:
+    // se sigue contando sobre la misma rejilla, así que al volver el compás sigue en su sitio.
     while (siguiente < ctx.currentTime + ADELANTO) {
+      const perdido = siguiente < ctx.currentTime + 0.005;
       if (paso === 0) {
         emitir('compas', compas, siguiente);
         if (pendiente) {
@@ -64,19 +65,21 @@
       if (!m) return;
       const sub = m.subdivision, total = m.pulsosPorCompas * sub;
       const h = Motor.humano || 0;
-      for (const inst in m.pistas) {
+      if (!perdido) for (const inst in m.pistas) {
         const vel = m.pistas[inst][paso] || 0;
         if (vel <= 0) continue;
         const desv = h ? (Math.random() - 0.5) * 0.012 * h : 0;
         const fuerza = h ? vel * (1 - Math.random() * 0.18 * h) : vel;
         S.play(inst, Math.max(ctx.currentTime, siguiente + desv), { vel: fuerza, humano: h });
       }
-      if (Motor.jaleos && jalear) {
+      if (Motor.jaleos && jalear && !perdido) {
         const tx = jalear(actual.palo, m, paso, compas);
         if (tx) { S.play('jaleo', siguiente, { vel: 0.9, texto: tx, humano: h }); jaleoTx = tx; }
       }
-      cola.push({ t: siguiente, paso, pulso: Math.floor(paso / sub), compas, palo: actual.palo, marcaje: m.id, jaleo: jaleoTx });
+      const item = { t: siguiente, paso, pulso: Math.floor(paso / sub), compas, palo: actual.palo, marcaje: m.id, jaleo: jaleoTx };
+      if (!perdido) cola.push(item);   // lo que ya pasó no hace falta pintarlo
       jaleoTx = null;
+      if (oyentes.programado.length) emitir('programado', item);
       siguiente += 60 / actual.bpm / sub;
       paso++;
       if (paso >= total) { paso = 0; compas++; }
@@ -110,10 +113,17 @@
     jaleos: false,
     humano: 0.4,
     on(ev, fn) { if (oyentes[ev]) oyentes[ev].push(fn); return Motor; },
-    configurar(cfg) {
+    // opciones.ya: la velocidad cambia desde el próximo golpe sin esperar al compás siguiente
+    // (deslizador, ± y Tap). Palo y marcaje siempre esperan al compás siguiente.
+    configurar(cfg, opciones) {
       const limpio = {};
       ['palo', 'marcaje', 'bpm'].forEach(k => { if (cfg && cfg[k] != null) limpio[k] = cfg[k]; });
       if (limpio.bpm != null) limpio.bpm = Math.max(20, Math.min(400, +limpio.bpm));
+      if (sonando && opciones && opciones.ya && limpio.bpm != null) {
+        actual.bpm = limpio.bpm; delete limpio.bpm;
+        if (pendiente) delete pendiente.bpm;
+      }
+      if (!Object.keys(limpio).length) return Motor;
       if (sonando) pendiente = Object.assign(pendiente || {}, limpio);
       else Object.assign(actual, limpio);
       return Motor;

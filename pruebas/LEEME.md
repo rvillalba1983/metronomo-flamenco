@@ -16,3 +16,11 @@ node pruebas/prueba-ritmo.js 60 8     # 60 s por sesión, 8 navegadores a la vez
 ```
 
 El resultado queda en `pruebas/resultado-ritmo.json`.
+
+## Cada marcaje y cambios de velocidad (playwright)
+
+```
+node pruebas/prueba-marcajes.js 3   # cada marcaje a velocidad mínima, normal, máxima y 400; mira también que no falte ningún golpe
+```
+
+`sonda-cambios.js` (`window.__sondaCambios(palo, segundos)`) cambia la velocidad sin parar con el deslizador, ± y Tap en momentos al azar y comprueba que cada golpe cae en un paso programado (evento `programado` del motor), en el patrón, y que luz y rejilla van con lo que suena.
