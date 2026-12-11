@@ -65,11 +65,13 @@
     while (siguiente < ctx.currentTime + margen) {
       const perdido = siguiente < ctx.currentTime + 0.005;
       if (paso === 0 && !entrada) {
-        emitir('compas', compas, siguiente);
+        // Entra lo que se pidió ANTES de este compás, y luego se avisa: lo que se pida dentro de
+        // on('compas') queda para el compás siguiente (así la secuencia cambia justo cuando dice).
         if (pendiente) {
           if (jalear && (pendiente.marcaje || pendiente.palo)) jalear.reiniciar();
           Object.assign(actual, pendiente); pendiente = null;
         }
+        emitir('compas', compas, siguiente);
       }
       const m = marcajeActual();
       if (!m) return;

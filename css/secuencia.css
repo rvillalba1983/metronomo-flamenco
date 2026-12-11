@@ -40,3 +40,8 @@
 .sec-estado.pausada .sec-prog div { opacity: .55; }
 .sec-mini .sec-p-cerrar { padding: .25rem .55rem; }
 .sec-mini button:disabled { opacity: .4; cursor: default; }
+
+/* Nombre de la sección (Salida, Llamada, Escobilla…) grande en el visor */
+.sec-ahora { display: flex; flex-direction: column; gap: 2px; }
+.sec-seccion { font-family: var(--display, Georgia, serif); font-size: 1.6rem; line-height: 1.1; color: var(--almagra, #A8321F); }
+.sec-detalle { font-size: .9rem; }

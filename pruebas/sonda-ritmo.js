@@ -2,7 +2,7 @@
 window.__sonda = function (palo, bpm, segundos, cambioCada) {
   return new Promise(async (fin) => {
     const M = FlamencoMarcajes, Mo = FlamencoMotor, S = FlamencoSonidos;
-    const lista = M[palo].filter(m => !m.propio && (!window.__soloMarcaje || m.id === window.__soloMarcaje));
+    const lista = M[palo].filter(m => !m.propio && !m.soloSecuencia && (!window.__soloMarcaje || m.id === window.__soloMarcaje));
     const r = { palo, bpm, sonidos: 0, fueraDeRejilla: 0, noEnPatron: 0, tarde: 0, recolocados: 0, deriva: 0,
       pasos: 0, saltos: 0, luzMal: 0, rejillaMal: 0, fuerzaMal: 0, lag: [], compases: 0, marcajes: new Set(), errores: [] };
     document.querySelectorAll('#palos button').forEach(b => { if (b.textContent.trim().startsWith(M.info[palo].nombre) && b.textContent.trim().length <= M.info[palo].nombre.length + 1) b.click(); });
