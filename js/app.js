@@ -164,7 +164,9 @@
     const e = Motor.estado(), m = marcajeDe(e.palo, e.marcaje);
     if (!m) return;
     pintado = e.palo + '/' + m.id;
-    const pul = $('#pulsos'); pul.innerHTML = '';
+    // Los números van en la misma rejilla que los cuadrados y los golpes: cada ventanita
+    // ocupa las columnas de su tiempo, así queda siempre justo encima, en cualquier pantalla.
+    const pul = $('#pulsos'), cont = $('.contador'); pul.innerHTML = '';
     const acentos = m.acentos || [1];
     pul.classList.toggle('muchos', m.pulsosPorCompas > 6);
     pulsosEl = [];
@@ -181,6 +183,12 @@
     }
     const rej = $('#rejilla'); rej.innerHTML = '';
     const total = m.pulsosPorCompas * m.subdivision;
+    const filaNum = document.createElement('div'); filaNum.className = 'pista numeros';
+    filaNum.append(cont, pul);
+    pul.classList.add('celdas');
+    pul.style.gridTemplateColumns = `repeat(${total},minmax(var(--col-min,10px),1fr))`;
+    pulsosEl.forEach(d => { d.style.gridColumn = `span ${m.subdivision}`; });
+    rej.appendChild(filaNum);
     celdasPorPaso = Array.from({ length: total }, () => []);
     // Fila de cuadrados: un cuadrado por cada parte del tiempo, con el número del tiempo
     // en la primera y «y» a mitad, para ver en qué parte de cada tiempo cae cada golpe.
@@ -190,7 +198,7 @@
       return '·';
     };
     const cuenta = document.createElement('div'); cuenta.className = 'pista cuenta';
-    cuenta.innerHTML = `<span>Tiempo</span><div class="celdas" style="grid-template-columns:repeat(${total},1fr)"></div>`;
+    cuenta.innerHTML = `<span>Tiempo</span><div class="celdas" style="grid-template-columns:repeat(${total},minmax(var(--col-min,10px),1fr))"></div>`;
     const cc = cuenta.querySelector('.celdas');
     for (let i = 0; i < total; i++) {
       const c = document.createElement('div'), k = i % sub, t = Math.floor(i / sub);
@@ -202,7 +210,7 @@
     rej.appendChild(cuenta);
     Object.keys(m.pistas).forEach(inst => {
       const fila = document.createElement('div'); fila.className = 'pista';
-      fila.innerHTML = `<span>${NOMBRE_PISTA[inst] || inst}</span><div class="celdas" style="grid-template-columns:repeat(${total},1fr)"></div>`;
+      fila.innerHTML = `<span>${NOMBRE_PISTA[inst] || inst}</span><div class="celdas" style="grid-template-columns:repeat(${total},minmax(var(--col-min,10px),1fr))"></div>`;
       const cel = fila.querySelector('.celdas');
       m.pistas[inst].forEach((v, i) => {
         const c = document.createElement('div');
