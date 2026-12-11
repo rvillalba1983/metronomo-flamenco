@@ -171,6 +171,7 @@
   let celdasPorPaso = [], pulsosEl = [], pintado = '';
   function pintarCompas(paso) {
     const e = Motor.estado();
+    if (!paso) avisoJaleos();
     if (paso && paso.marcaje) { e.palo = paso.palo; e.marcaje = paso.marcaje; }
     const m = marcajeDe(e.palo, e.marcaje);
     if (!m) return;
@@ -310,7 +311,7 @@
         <span>${i.nombre}</span>
         <input type="range" min="0" max="1" step="0.05" value="${vol}" aria-label="Volumen de ${i.nombre}">`;
       const [chk, rng] = fila.querySelectorAll('input');
-      chk.onchange = () => { pref.sonidos[i.id][0] = chk.checked; guardar(); aplicarSonidos(); };
+      chk.onchange = () => { pref.sonidos[i.id][0] = chk.checked; guardar(); aplicarSonidos(); avisoJaleos(); };
       rng.oninput = () => { pref.sonidos[i.id][1] = +rng.value; guardar(); aplicarSonidos(); };
       caja.appendChild(fila);
     });
@@ -320,7 +321,73 @@
     caja.appendChild(fh);
     const h = $('#humano'); h.value = pref.humano;
     h.oninput = () => { pref.humano = +h.value; guardar(); aplicarSonidos(); };
+    const av = document.createElement('p'); av.className = 'aviso-jaleos'; av.id = 'avisoJaleos'; av.hidden = true;
+    caja.after(av);
+    avisoJaleos();
   }
+
+  // Dice si con el marcaje elegido van a sonar jaleos (los de estudio no llevan) y cada cuánto, más o menos.
+  function avisoJaleos() {
+    const av = $('#avisoJaleos'); if (!av) return;
+    const e = Motor.estado(), m = marcajeDe(e.palo, e.marcaje);
+    selloJaleos(m);
+    if (!pref.sonidos.jaleo[0] || !m) { av.hidden = true; return; }
+    av.hidden = false; av.innerHTML = '';
+    if (!m.jaleos || !m.jaleos.pasos || !m.jaleos.pasos.length) {
+      const otro = marcajes(e.palo).find(x => x.jaleos && x.jaleos.pasos && x.jaleos.pasos.length);
+      av.append('🗣 «' + m.nombre + '» es un marcaje ' + (m.uso === 'estudio' ? 'de estudio' : 'sin jaleos') + ': no lleva jaleos. ');
+      if (otro) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'enlace';
+        b.textContent = 'Usar «' + otro.nombre + '», con jaleos';
+        b.onclick = () => window.FlamencoApp.elegirMarcaje(e.palo, otro.id);
+        av.append(b);
+      } else av.append('Este palo no tiene marcajes con jaleos.');
+      return;
+    }
+    const cfg = (info(e.palo).jaleos) || { minCompases: 4 };
+    const q = 1 - Math.pow(1 - m.jaleos.probabilidad, m.jaleos.pasos.length);
+    const cada = Math.round(cfg.minCompases + 1 / q - 1);
+    const seg = Math.round(cada * (m.pulsosPorCompas || 4) * 60 / (e.bpm || 120));
+    av.append('🗣 Jaleos de vez en cuando: uno cada ' + cada + ' compases más o menos (unos ' + seg + ' s).' +
+      (S.tieneMuestras && !S.tieneMuestras('jaleo') ? ' Graba tus voces en «Tus sonidos» para oírlos.' : ''));
+  }
+  Motor.on('compas', () => avisoJaleos());
+
+  // Sello en el visor: «Jaleos activos» si el marcaje los lleva y están encendidos;
+  // apagado si están quitados; tachado si el marcaje no lleva. Al sonar uno, el sello lo grita.
+  function selloJaleos(m) {
+    const sp = $('#selloPalo');
+    if (sp && m) {
+      const pa = Motor.estado().palo, nom = info(pa).nombre || pa;
+      if (sp.dataset.palo !== pa + '/' + m.pulsosPorCompas) {
+        sp.dataset.palo = pa + '/' + m.pulsosPorCompas;
+        $('#selloPaloNombre').textContent = nom;
+        $('#selloPaloCompas').textContent = 'compás de ' + m.pulsosPorCompas;
+        sp.title = 'Estás en ' + nom;
+        sp.classList.remove('grita'); void sp.offsetWidth; sp.classList.add('grita');
+      }
+    }
+    const se = $('#selloJaleos'); if (!se || !m) return;
+    const lleva = !!(m.jaleos && m.jaleos.pasos && m.jaleos.pasos.length), on = !!pref.sonidos.jaleo[0];
+    const estado = lleva ? (on ? 'activos' : 'apagados') : 'sin';
+    if (se.dataset.estado === estado && !se.hidden) return;
+    se.hidden = false; se.dataset.estado = estado;
+    se.querySelector('.sello-abajo').textContent = estado === 'sin' ? 'en estudio' : estado;
+    se.querySelector('.sello-arriba').textContent = estado === 'sin' ? 'Sin jaleos' : 'Jaleos';
+    if (!se.classList.contains('grita')) $('#selloTexto').textContent = estado === 'sin' ? '—' : '¡Olé!';
+    se.title = estado === 'activos' ? 'Este marcaje lleva jaleos y están encendidos: saldrán de vez en cuando'
+      : estado === 'apagados' ? 'Este marcaje lleva jaleos, pero están quitados en Sonidos'
+      : 'Este marcaje es de estudio y no lleva jaleos';
+  }
+  let gritaT = 0;
+  Motor.on('paso', (x) => {
+    if (!x.jaleo) return;
+    const se = $('#selloJaleos'); if (!se) return;
+    $('#selloTexto').textContent = x.jaleo;
+    se.classList.remove('grita'); void se.offsetWidth; se.classList.add('grita');
+    clearTimeout(gritaT);
+    gritaT = setTimeout(() => { se.classList.remove('grita'); $('#selloTexto').textContent = '¡Olé!'; }, 1600);
+  });
 
   /* ---------- Inicio ---------- */
   Motor.configurar({ palo, marcaje: marcajeDe(palo, pref.marcaje[palo]).id, bpm: bpmDe(palo) });
