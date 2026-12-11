@@ -539,3 +539,11 @@ button.sello{font-family:var(--display);padding:0}
 .opciones-extra input[type=range]{width:130px}
 .opciones-extra output{min-width:4.5em;font-variant-numeric:tabular-nums}
 .opciones-extra .visual-ayuda{flex-basis:100%;margin:0}
+/* Botón de varias posiciones (cuenta de entrada) */
+.cuenta-entrada{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.segmentado{display:inline-flex;border:1.5px solid var(--linea);border-radius:999px;background:#fff;padding:2px;box-shadow:0 1px 0 var(--cal-3)}
+.segmentado button{min-height:34px;padding:4px 14px;border:0;border-radius:999px;background:none;color:var(--tinta);
+  font:700 .88rem/1.2 var(--body);cursor:pointer;transition:background .12s,color .12s}
+.segmentado button:hover{background:var(--cal)}
+.segmentado button[aria-checked="true"]{background:var(--almagra);color:#fff;box-shadow:inset 0 2px 4px rgba(0,0,0,.2)}
+.segmentado button:focus-visible{outline:2px solid var(--azul);outline-offset:1px}
