@@ -6,18 +6,23 @@
   const GUARDADO = 'metronomo-flamenco:v1';
 
   const INSTRUMENTOS = [
-    { id: 'nudillo', nombre: 'Nudillos', nota: 'nudillos contra madera', buses: ['nudillo'] },
-    { id: 'cajon', nombre: 'Cajón', nota: 'bajo y agudo', buses: ['cajonBajo', 'cajonAgudo'] },
-    { id: 'palmaClara', nombre: 'Palmas claras', nota: 'palma abierta, sonido brillante', buses: ['palmaClara'] },
-    { id: 'palmaSorda', nombre: 'Palmas sordas', nota: 'palma hueca, sonido apagado', buses: ['palmaSorda'] },
-    { id: 'jaleo', nombre: 'Jaleos', nota: 'esporádicos y propios de cada palo; suenan con las voces que grabes abajo', buses: ['jaleo'] }
+    { id: 'palmaClara', nombre: 'Palma clara', buses: ['palmaClara'] },
+    { id: 'palmaSorda', nombre: 'Palma sorda', buses: ['palmaSorda'] },
+    { id: 'cajonBajo', nombre: 'Cajón grave', buses: ['cajonBajo'] },
+    { id: 'cajonAgudo', nombre: 'Cajón agudo', buses: ['cajonAgudo'] },
+    { id: 'nudillo', nombre: 'Nudillos', buses: ['nudillo'] },
+    { id: 'jaleo', nombre: 'Jaleos', buses: ['jaleo'] }
   ];
-  const NOMBRE_PISTA = { nudillo: 'Nudillos', cajonBajo: 'Cajón bajo', cajonAgudo: 'Cajón agudo', palmaClara: 'Palma clara', palmaSorda: 'Palma sorda' };
+  const NOMBRE_PISTA = { nudillo: 'Nudillos', cajonBajo: 'Cajón grave', cajonAgudo: 'Cajón agudo', palmaClara: 'Palma clara', palmaSorda: 'Palma sorda' };
 
   const pref = Object.assign({
     palo: 'tangos', marcaje: {}, bpm: {}, humano: 0.4,
     sonidos: { nudillo: [true, 0.9], cajon: [true, 0.85], palmaClara: [true, 0.8], palmaSorda: [true, 0.9], jaleo: [false, 0.9] }
   }, JSON.parse(localStorage.getItem(GUARDADO) || '{}'));
+  // Antes el cajón tenía un solo volumen para grave y agudo: ahora va por separado
+  if (pref.sonidos.cajon && !pref.sonidos.cajonBajo) { pref.sonidos.cajonBajo = pref.sonidos.cajon.slice(); pref.sonidos.cajonAgudo = pref.sonidos.cajon.slice(); }
+  delete pref.sonidos.cajon;
+  INSTRUMENTOS.forEach(i => { if (!pref.sonidos[i.id]) pref.sonidos[i.id] = [i.id !== 'jaleo', 0.85]; });
   const guardar = () => localStorage.setItem(GUARDADO, JSON.stringify(pref));
 
   const info = p => (M.info && M.info[p]) || { nombre: p, estado: 'listo', bpm: { min: 60, max: 200, defecto: 100 } };
@@ -269,7 +274,9 @@
     rej.appendChild(cuenta);
     Object.keys(m.pistas).forEach(inst => {
       const fila = document.createElement('div'); fila.className = 'pista';
-      fila.innerHTML = `<span>${NOMBRE_PISTA[inst] || inst}</span><div class="celdas" style="grid-template-columns:repeat(${total},minmax(var(--col-min,10px),1fr))"></div>`;
+      fila.dataset.inst = inst;
+      fila.classList.toggle('mudo', !!(pref.sonidos[inst] && !pref.sonidos[inst][0]));
+      fila.innerHTML = `<button type="button" class="inst" data-inst="${inst}" aria-haspopup="dialog" title="Volumen y qué suena">${NOMBRE_PISTA[inst] || inst}<small></small></button><div class="celdas" style="grid-template-columns:repeat(${total},minmax(var(--col-min,10px),1fr))"></div>`;
       const cel = fila.querySelector('.celdas');
       m.pistas[inst].forEach((v, i) => {
         const c = document.createElement('div');
@@ -279,6 +286,7 @@
       });
       rej.appendChild(fila);
     });
+    pintarEstadoFilas();
   }
   let ultimoPaso = null, ultimoPulso = null, ultimoCompas = null;
   Motor.on('paso', (x) => {
@@ -349,44 +357,84 @@
     });
   }
   Motor.alIniciarAudio = aplicarSonidos;
-  function pintarSonidos() {
-    const caja = $('#sonidos');
-    INSTRUMENTOS.forEach(i => {
-      const [on, vol] = pref.sonidos[i.id];
-      const fila = document.createElement('label'); fila.className = 'mezcla'; fila.title = i.nota;
-      fila.innerHTML = `<input type="checkbox" ${on ? 'checked' : ''}>
-        <span>${i.nombre}</span>
-        <input type="range" min="0" max="1" step="0.05" value="${vol}" aria-label="Volumen de ${i.nombre}">`;
-      const [chk, rng] = fila.querySelectorAll('input');
-      chk.onchange = () => { pref.sonidos[i.id][0] = chk.checked; guardar(); aplicarSonidos(); avisoJaleos(); };
-      rng.oninput = () => { pref.sonidos[i.id][1] = +rng.value; guardar(); aplicarSonidos(); };
-      caja.appendChild(fila);
+  // Bajo el nombre de cada fila del compás: qué suena (serie, grabación…) o «apagado»
+  function pintarEstadoFilas() {
+    const E = window.ElegirSonido;
+    document.querySelectorAll('.pista[data-inst]').forEach(f => {
+      const inst = f.dataset.inst, on = pref.sonidos[inst] ? pref.sonidos[inst][0] : true;
+      f.classList.toggle('mudo', !on);
+      const sm = f.querySelector('.inst small');
+      if (sm) sm.textContent = !on ? 'apagado' : E ? E.de(inst).corto : '';
     });
-    const fh = document.createElement('label'); fh.className = 'mezcla humano';
-    fh.title = 'Pequeñas variaciones de tiempo y fuerza, como al tocar de verdad';
-    fh.innerHTML = '<span>Toque humano</span><input type="range" id="humano" min="0" max="1" step="0.05" aria-label="Toque humano">';
-    caja.appendChild(fh);
-    const h = $('#humano'); h.value = pref.humano;
-    h.oninput = () => { pref.humano = +h.value; guardar(); aplicarSonidos(); };
-    const av = document.createElement('p'); av.className = 'aviso-jaleos'; av.id = 'avisoJaleos'; av.hidden = true;
-    caja.after(av);
-    avisoJaleos();
   }
+  document.addEventListener('flamenco:sonidos', () => { pintarEstadoFilas(); if (abierto) abrirAjuste(abierto.inst, abierto.ancla); });
 
-  // Dice si con el marcaje elegido van a sonar jaleos (los de estudio no llevan) y cada cuánto, más o menos.
-  function avisoJaleos() {
-    const av = $('#avisoJaleos'); if (!av) return;
-    const e = Motor.estado(), m = marcajeDe(e.palo, e.marcaje);
-    selloJaleos(m);
-    if (!pref.sonidos.jaleo[0] || !m) { av.hidden = true; return; }
-    av.hidden = false; av.innerHTML = '';
+  /* Ventanita de ajuste en el visor: al tocar el nombre de una fila (o el sello de jaleos)
+     se elige si suena, su volumen y qué sonido usa. */
+  let abierto = null;
+  function cerrarAjuste() {
+    const a = $('#ajusteSonido'); if (a) a.hidden = true;
+    if (abierto && abierto.ancla) abierto.ancla.setAttribute('aria-expanded', 'false');
+    abierto = null;
+  }
+  function abrirAjuste(inst, ancla) {
+    const a = $('#ajusteSonido'), tab = $('#compas'); if (!a || !tab) return;
+    const d = INSTRUMENTOS.find(i => i.id === inst); if (!d) return;
+    const E = window.ElegirSonido, el = E ? E.de(inst) : null, [on, vol] = pref.sonidos[inst];
+    const esJaleo = inst === 'jaleo';
+    a.innerHTML = `<div class="ajuste-cab"><b></b><button type="button" class="cerrar" aria-label="Cerrar">✕</button></div>
+      <label class="ajuste-fila"><input type="checkbox" class="on" ${on ? 'checked' : ''}> Suena</label>
+      <label class="ajuste-fila">Volumen <input type="range" class="vol" min="0" max="1" step="0.05" value="${vol}"></label>
+      ${el && !esJaleo ? '<label class="ajuste-col">Qué suena <select class="usar"></select></label><small class="ayuda"></small>' : ''}
+      ${esJaleo ? '<p class="aviso-jaleos"></p>' : ''}
+      <label class="ajuste-fila humano" title="Pequeñas variaciones de tiempo y fuerza, como al tocar de verdad">Toque humano <input type="range" class="hum" min="0" max="1" step="0.05" value="${pref.humano}"></label>
+      <button type="button" class="enlace grabar-otro">🎙 ${esJaleo ? 'Grabar o subir jaleos' : 'Grabar o subir tu propio sonido'}</button>`;
+    a.querySelector('b').textContent = d.nombre;
+    const sel = a.querySelector('.usar');
+    if (sel) {
+      el.opciones.forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); });
+      sel.value = el.valor; a.querySelector('.ayuda').textContent = el.ayuda;
+      sel.onchange = () => E.elegir(inst, sel.value);
+    }
+    if (esJaleo) textoJaleos(a.querySelector('.aviso-jaleos'), el);
+    a.querySelector('.on').onchange = e => { pref.sonidos[inst][0] = e.target.checked; guardar(); aplicarSonidos(); pintarEstadoFilas(); avisoJaleos(); if (esJaleo) abrirAjuste(inst, ancla); };
+    a.querySelector('.vol').oninput = e => { pref.sonidos[inst][1] = +e.target.value; guardar(); aplicarSonidos(); };
+    a.querySelector('.hum').oninput = e => { pref.humano = +e.target.value; guardar(); aplicarSonidos(); };
+    a.querySelector('.cerrar').onclick = cerrarAjuste;
+    a.querySelector('.grabar-otro').onclick = () => { cerrarAjuste(); if (E) E.grabar(inst); };
+    // Se coloca bajo lo que se ha tocado, sin salirse del visor
+    a.hidden = false;
+    const rt = tab.getBoundingClientRect(), rb = ancla.getBoundingClientRect();
+    const ancho = Math.min(300, rt.width - 16);
+    a.style.width = ancho + 'px';
+    a.style.left = Math.max(8, Math.min(rb.left - rt.left, rt.width - ancho - 8)) + 'px';
+    a.style.top = (rb.bottom - rt.top + 6) + 'px';
+    if (abierto && abierto.ancla && abierto.ancla !== ancla) abierto.ancla.setAttribute('aria-expanded', 'false');
+    ancla.setAttribute('aria-expanded', 'true');
+    abierto = { inst, ancla };
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.pista .inst, #selloJaleos');
+    if (b) {
+      const inst = b.id === 'selloJaleos' ? 'jaleo' : b.dataset.inst;
+      if (abierto && abierto.ancla === b) cerrarAjuste(); else abrirAjuste(inst, b);
+      return;
+    }
+    if (abierto && !e.target.closest('#ajusteSonido')) cerrarAjuste();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && abierto) cerrarAjuste(); });
+
+  // Texto de la ventanita de jaleos: si el marcaje los lleva, cada cuánto salen y si hay voces grabadas
+  function textoJaleos(av, el) {
+    const e = Motor.estado(), m = marcajeDe(e.palo, e.marcaje); if (!av || !m) return;
+    av.innerHTML = '';
     if (!m.jaleos || !m.jaleos.pasos || !m.jaleos.pasos.length) {
       const otro = marcajes(e.palo).find(x => x.jaleos && x.jaleos.pasos && x.jaleos.pasos.length);
-      av.append('🗣 «' + m.nombre + '» es un marcaje ' + (m.uso === 'estudio' ? 'de estudio' : 'sin jaleos') + ': no lleva jaleos. ');
+      av.append('«' + m.nombre + '» es un marcaje ' + (m.uso === 'estudio' ? 'de estudio' : 'sin jaleos') + ': no lleva jaleos. ');
       if (otro) {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'enlace';
         b.textContent = 'Usar «' + otro.nombre + '», con jaleos';
-        b.onclick = () => window.FlamencoApp.elegirMarcaje(e.palo, otro.id);
+        b.onclick = () => { cerrarAjuste(); window.FlamencoApp.elegirMarcaje(e.palo, otro.id); };
         av.append(b);
       } else av.append('Este palo no tiene marcajes con jaleos.');
       return;
@@ -395,7 +443,14 @@
     const q = 1 - Math.pow(1 - m.jaleos.probabilidad, m.jaleos.pasos.length);
     const cada = Math.round(cfg.minCompases + 1 / q - 1);
     const seg = Math.round(cada * (m.pulsosPorCompas || 4) * 60 / (e.bpm || 120));
-    av.append('🗣 Jaleos de vez en cuando: uno cada ' + cada + ' compases más o menos (unos ' + seg + ' s).');
+    av.append('Salen de vez en cuando: uno cada ' + cada + ' compases más o menos (unos ' + seg + ' s).' +
+      (el && !el.tomas ? ' Aún no hay jaleos grabados, así que no sonará ninguno.' : ''));
+  }
+
+  // Al cambiar de marcaje o de compás se actualizan los sellos
+  function avisoJaleos() {
+    const e = Motor.estado();
+    selloJaleos(marcajeDe(e.palo, e.marcaje));
   }
   Motor.on('compas', () => avisoJaleos());
 
@@ -421,8 +476,8 @@
     se.querySelector('.sello-abajo').textContent = estado === 'sin' ? 'en estudio' : estado;
     se.querySelector('.sello-arriba').textContent = estado === 'sin' ? 'Sin jaleos' : 'Jaleos';
     if (!se.classList.contains('grita')) $('#selloTexto').textContent = estado === 'sin' ? '—' : '¡Olé!';
-    se.title = estado === 'activos' ? 'Este marcaje lleva jaleos y están encendidos: saldrán de vez en cuando'
-      : estado === 'apagados' ? 'Este marcaje lleva jaleos, pero están quitados en Sonidos'
+    se.title = estado === 'activos' ? 'Este marcaje lleva jaleos y están encendidos: saldrán de vez en cuando. Toca para ajustarlos'
+      : estado === 'apagados' ? 'Este marcaje lleva jaleos, pero están quitados. Toca para encenderlos'
       : 'Este marcaje es de estudio y no lleva jaleos';
   }
   let gritaT = 0;
@@ -438,5 +493,5 @@
   /* ---------- Inicio ---------- */
   Motor.configurar({ palo, marcaje: marcajeDe(palo, pref.marcaje[palo]).id, bpm: bpmDe(palo) });
   aplicarSonidos();
-  pintarPalos(); pintarMarcajes(); pintarTempo(); pintarCompas(); pintarSonidos(); pintarNota();
+  pintarPalos(); pintarMarcajes(); pintarTempo(); pintarCompas(); avisoJaleos(); pintarNota();
 })();

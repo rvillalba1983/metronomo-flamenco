@@ -16,8 +16,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/estilo.css?v=42">
-<link rel="stylesheet" href="css/secuencia.css?v=42">
+<link rel="stylesheet" href="css/estilo.css?v=43">
+<link rel="stylesheet" href="css/secuencia.css?v=43">
 </head>
 <body>
 <header class="hero">
@@ -28,7 +28,7 @@
     <h1>Metrónomo flamenco</h1>
     <p class="lema">Palmas, cajón y nudillos con el compás de cada palo, <em>desde el Albaicín</em>.</p>
   </div>
-  <img class="paisaje" src="img/albaicin.svg?v=42" alt="" width="1200" height="240">
+  <img class="paisaje" src="img/albaicin.svg?v=43" alt="" width="1200" height="240">
   <div class="palos-zona">
     <div class="wrap"><nav class="palos" id="palos" aria-label="Palos"></nav></div>
   </div>
@@ -38,13 +38,14 @@
   <section class="tablao" id="compas" aria-label="Compás">
     <div class="sellos">
       <div class="sello sello-palo" id="selloPalo"><span>Palo</span><b id="selloPaloNombre"></b><span id="selloPaloCompas"></span></div>
-      <div class="sello sello-jaleos" id="selloJaleos" hidden><span class="sello-arriba">Jaleos</span><b id="selloTexto">¡Olé!</b><span class="sello-abajo">activos</span></div>
+      <button type="button" class="sello sello-jaleos" id="selloJaleos" aria-haspopup="dialog" hidden><span class="sello-arriba">Jaleos</span><b id="selloTexto">¡Olé!</b><span class="sello-abajo">activos</span></button>
     </div>
     <div class="compas">
       <div class="pulsos" id="pulsos"></div>
       <div class="contador"><span>Compás</span> <b id="nCompas">0</b></div>
     </div>
-    <div class="rejilla" id="rejilla" aria-hidden="true"></div>
+    <div class="rejilla" id="rejilla"></div>
+    <div class="ajuste-sonido" id="ajusteSonido" role="dialog" aria-label="Ajuste del sonido" hidden></div>
     <p class="nota nota-palo" id="notaPalo" hidden></p>
     <p class="nota leyenda-pulsos">Cada número se enciende como suena: <b class="ley-f">rojo</b> golpe fuerte, <b class="ley-m">ocre</b> normal, <b class="ley-s">pálido</b> suave y sin luz si ese tiempo va en silencio. El borde azul marca los acentos del compás.</p>
 
@@ -80,11 +81,8 @@
 
   <section class="bloque" id="panelSonidos" aria-labelledby="tSonidos">
     <h2 id="tSonidos">Sonidos</h2>
-    <div class="sonidos" id="sonidos"></div>
-    <details class="editor-marcajes tus-sonidos">
-      <summary>🎙 Tus sonidos: grabar y elegir qué suena</summary>
-      <section class="jaleos-propios" id="jaleosPropios"></section>
-    </details>
+    <p class="bloque-sub">Graba o sube tus propios golpes y jaleos. Qué suena y a qué volumen se elige en el compás, tocando el nombre de cada fila.</p>
+    <section class="jaleos-propios" id="jaleosPropios"></section>
   </section>
 </main>
 
@@ -101,19 +99,19 @@
   <div class="zocalo" aria-hidden="true"></div>
 </footer>
 
-<script charset="utf-8" src="js/sonidos.js?v=42"></script>
-<script charset="utf-8" src="js/sonidos-reales.js?v=42"></script>
-<script charset="utf-8" src="js/marcajes.js?v=42"></script>
-<script charset="utf-8" src="js/marcajes-propios.js?v=42"></script>
-<script charset="utf-8" src="js/motor.js?v=42"></script>
-<script charset="utf-8" src="js/app.js?v=42"></script>
-<script charset="utf-8" src="js/plantillas.js?v=42"></script>
-<script charset="utf-8" src="js/secuencia.js?v=42"></script>
+<script charset="utf-8" src="js/sonidos.js?v=43"></script>
+<script charset="utf-8" src="js/sonidos-reales.js?v=43"></script>
+<script charset="utf-8" src="js/marcajes.js?v=43"></script>
+<script charset="utf-8" src="js/marcajes-propios.js?v=43"></script>
+<script charset="utf-8" src="js/motor.js?v=43"></script>
+<script charset="utf-8" src="js/app.js?v=43"></script>
+<script charset="utf-8" src="js/plantillas.js?v=43"></script>
+<script charset="utf-8" src="js/secuencia.js?v=43"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script charset="utf-8" src="js/nube.js?v=42"></script>
-<script charset="utf-8" src="js/grabador.js?v=42"></script>
-<script charset="utf-8" src="js/sesion.js?v=42"></script>
-<script charset="utf-8" src="js/editor-marcajes.js?v=42"></script>
-<script charset="utf-8" src="js/pwa.js?v=42"></script>
+<script charset="utf-8" src="js/nube.js?v=43"></script>
+<script charset="utf-8" src="js/grabador.js?v=43"></script>
+<script charset="utf-8" src="js/sesion.js?v=43"></script>
+<script charset="utf-8" src="js/editor-marcajes.js?v=43"></script>
+<script charset="utf-8" src="js/pwa.js?v=43"></script>
 </body>
 </html>
