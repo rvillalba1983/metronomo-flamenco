@@ -16,6 +16,7 @@
   if (!caja || !S) return;
 
   const MAX_SEG = 3;          // duración máxima de una toma
+  const MAX_ARCHIVO = 5;      // de un audio subido se usan como mucho 5 s (tras quitar silencios)
   const DB = 'metronomo-flamenco', ALMACEN = 'jaleos';
 
   // ---------- IndexedDB ----------
@@ -95,23 +96,50 @@
     await fin;
     flujo.getTracks().forEach(t => t.stop());
     const blob = new Blob(trozos, { type: rec.mimeType });
+    const r = await procesar(await blob.arrayBuffer(), caja.querySelector('select').value);
+    if (r === 'vacio') aviso('No se ha oído nada. Acércate al micrófono y prueba otra vez.');
+    await refrescar();
+  }
+
+  // Recorta, normaliza y guarda (en la web si eres el autor, si no en el navegador).
+  // Devuelve 'vacio', 'web' o 'local'. Lanza error si no se puede leer el audio.
+  async function procesar(datos, texto) {
     const ac = new (window.AudioContext || window.webkitAudioContext)();
     try {
-      const buf = await ac.decodeAudioData(await blob.arrayBuffer());
+      const buf = await ac.decodeAudioData(datos);
       const limpio = limpiar(buf);
-      if (!limpio) { aviso('No se ha oído nada. Acércate al micrófono y prueba otra vez.'); return; }
-      const texto = caja.querySelector('select').value;
+      if (!limpio) return 'vacio';
+      if (limpio.pcm.length > limpio.sr * MAX_ARCHIVO) {      // un jaleo, no una grabación larga
+        limpio.pcm = limpio.pcm.slice(0, limpio.sr * MAX_ARCHIVO);
+        const f = Math.floor(limpio.sr * 0.1);
+        for (let i = 0; i < f; i++) limpio.pcm[limpio.pcm.length - 1 - i] *= i / f;
+      }
       if (admin) {
         aviso('Subiendo a la web…');
         await N.subir({ texto, sr: limpio.sr, pcm: limpio.pcm });
-        aviso('Guardado en la web: ya suena para todos.');
         await cargarNube();
-      } else {
-        await guardar({ texto, sr: limpio.sr, pcm: limpio.pcm, fecha: Date.now() });
-        aviso('');
+        aviso('Guardado en la web: ya suena para todos.');
+        return 'web';
       }
-      await refrescar();
+      await guardar({ texto, sr: limpio.sr, pcm: limpio.pcm, fecha: Date.now() });
+      return 'local';
     } finally { ac.close(); }
+  }
+
+  // Subir audios que ya tienes (notas de voz del móvil, etc.)
+  async function subirArchivos(archivos) {
+    const texto = caja.querySelector('select').value;
+    let bien = 0; const mal = [];
+    for (const f of archivos) {
+      aviso(`Procesando ${f.name}…`);
+      try {
+        const r = await procesar(await f.arrayBuffer(), texto);
+        if (r === 'vacio') mal.push(f.name + ' (no se oye nada)'); else bien++;
+      } catch (e) { mal.push(f.name + ' (formato no compatible)'); }
+    }
+    aviso((bien ? `${bien} audio(s) añadidos como «${texto}»${admin ? ' en la web' : ' en este navegador'}.` : '') +
+          (mal.length ? ' No se pudieron usar: ' + mal.join(', ') + '.' : ''));
+    await refrescar();
   }
   function parar() {
     if (!grabando) return;
@@ -243,13 +271,15 @@
 
   caja.innerHTML = `
     <h3>Tus jaleos</h3>
-    <p class="nota">Graba tu voz o la de un amigo: un jaleo por toma, de hasta ${MAX_SEG} segundos.
+    <p class="nota">Graba tu voz o la de un amigo (un jaleo por toma, hasta ${MAX_SEG} s), o sube audios que ya tengas, por ejemplo notas de voz del móvil.
+      Elige antes la frase: se aplica a lo que grabes o subas.
       Se recorta y se iguala el volumen solo.
       Cada palo usa sus frases (en bulerías "¡Arsa!", en soleá "¡Olé!"…); si no tienes grabada la frase que toca, suena otra de las tuyas. Recuerda activar «Jaleos» arriba.</p>
     <p class="cuenta" hidden><span></span> <button class="entrar"></button></p>
     <div class="grabador">
       <select aria-label="Frase que vas a grabar"></select>
       <button class="grabar">● Grabar</button>
+      <label class="subir">⬆ Subir audios<input type="file" accept="audio/*,.m4a,.mp3,.wav,.ogg,.opus,.aac,.amr,.3gp" multiple hidden></label>
     </div>
     <p class="aviso" role="status"></p>
     <h4 class="titulo-nube" hidden>En la web (suenan para todos)</h4>
@@ -258,6 +288,12 @@
     <ul class="tomas tomas-local"></ul>`;
   const sel = caja.querySelector('select');
   frases().forEach(t => { const o = document.createElement('option'); o.textContent = t; sel.appendChild(o); });
+  const entrada = caja.querySelector('.subir input');
+  entrada.onchange = () => {
+    const lista = [...entrada.files];
+    entrada.value = '';
+    if (lista.length) subirArchivos(lista).catch(e => aviso('Error al subir: ' + (e.message || e)));
+  };
   caja.querySelector('.grabar').onclick = () => {
     if (grabando) return parar();
     if (!navigator.mediaDevices || !window.MediaRecorder) {
