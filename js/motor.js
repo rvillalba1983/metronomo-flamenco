@@ -10,7 +10,7 @@
      avisar(texto)  voz de aviso inmediata (si avisos es true) */
 (function () {
   'use strict';
-  const ADELANTO = 0.12;   // segundos que se programan por delante
+  const ADELANTO = 0.2;    // segundos que se programan por delante (margen ante parones del navegador)
   const TICK_MS = 25;
 
   const oyentes = { compas: [], paso: [], stop: [] };
@@ -48,6 +48,9 @@
   function programar() {
     if (!sonando) return;
     const S = window.FlamencoSonidos;
+    // Si el navegador se ha parado más que el margen (pestaña ocupada, en segundo plano…),
+    // no se amontonan los golpes atrasados: se recoloca el pulso y sonido y luz siguen juntos.
+    if (siguiente < ctx.currentTime + 0.005) siguiente = ctx.currentTime + 0.03;
     while (siguiente < ctx.currentTime + ADELANTO) {
       if (paso === 0) {
         emitir('compas', compas, siguiente);
@@ -78,11 +81,22 @@
     }
   }
 
+  // Momento del reloj de audio que está sonando ahora mismo. getOutputTimestamp lo da exacto
+  // (incluye la latencia real de la salida y no se desfasa con el tiempo); si no existe, se estima.
+  function tiempoOido() {
+    if (ctx.getOutputTimestamp) {
+      const ts = ctx.getOutputTimestamp();
+      if (ts && ts.contextTime > 0 && ts.performanceTime > 0) {
+        return ts.contextTime + Math.max(0, performance.now() - ts.performanceTime) / 1000;
+      }
+    }
+    return ctx.currentTime - Math.min(0.3, (ctx.outputLatency || 0) + (ctx.baseLatency || 0));
+  }
+
   function dibujar() {
     if (!sonando) return;
-    // Lo que se ve debe coincidir con lo que se oye: se descuenta la latencia de salida del audio
-    const latencia = Math.min(0.3, (ctx.outputLatency || 0) + (ctx.baseLatency || 0));
-    const ahora = ctx.currentTime - latencia;
+    // Lo que se ve debe coincidir con lo que se oye en ese instante por los altavoces
+    const ahora = tiempoOido();
     let ultimo = null;
     while (cola.length && cola[0].t <= ahora) ultimo = cola.shift();
     if (ultimo) emitir('paso', ultimo);
