@@ -21,6 +21,7 @@
   const actual = { palo: 'tangos', marcaje: null, bpm: 100 };
   let pendiente = null;
   const cola = [];
+  let jaleoTx = null;   // texto del jaleo programado en este paso (la parte visual lo muestra al sonar)
   // Jaleos esporádicos y propios de cada palo (lo decide marcajes.js)
   const jalear = window.FlamencoMarcajes && window.FlamencoMarcajes.crearJaleador
     ? window.FlamencoMarcajes.crearJaleador() : null;
@@ -72,9 +73,10 @@
       }
       if (Motor.jaleos && jalear) {
         const tx = jalear(actual.palo, m, paso, compas);
-        if (tx) S.play('jaleo', siguiente, { vel: 0.9, texto: tx, humano: h });
+        if (tx) { S.play('jaleo', siguiente, { vel: 0.9, texto: tx, humano: h }); jaleoTx = tx; }
       }
-      cola.push({ t: siguiente, paso, pulso: Math.floor(paso / sub), compas, palo: actual.palo, marcaje: m.id });
+      cola.push({ t: siguiente, paso, pulso: Math.floor(paso / sub), compas, palo: actual.palo, marcaje: m.id, jaleo: jaleoTx });
+      jaleoTx = null;
       siguiente += 60 / actual.bpm / sub;
       paso++;
       if (paso >= total) { paso = 0; compas++; }

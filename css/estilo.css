@@ -402,3 +402,30 @@ input[type=range]{width:100%;accent-color:var(--almagra)}
 .tap-ayuda{margin:0;font-size:.82rem;line-height:1.35;color:var(--polvo)}
 .tap-ayuda b{color:var(--azul)}
 .tap-ayuda kbd{font:inherit;font-weight:600;padding:0 .35em;border:1px solid currentColor;border-radius:4px}
+
+/* ---------- Sellos del visor: palo y jaleos ---------- */
+.sellos{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:-10px -6px -12px;min-height:70px}
+.sello{width:84px;height:84px;border-radius:50%;flex:none;
+  display:grid;place-content:center;justify-items:center;gap:1px;text-align:center;transform:rotate(-12deg);
+  color:var(--almagra);border:3px double var(--almagra);background:rgba(255,253,247,.88);
+  box-shadow:inset 0 0 0 4px rgba(255,253,247,.9),inset 0 0 0 5px rgba(160,50,30,.35);cursor:help;
+  font-family:var(--display);transition:opacity .3s, filter .3s}
+.sello[hidden]{display:none}
+.sello span{font:700 .6rem/1.05 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.12em}
+.sello b{font-weight:400;font-size:1.05rem;line-height:1.1;max-width:74px;overflow-wrap:anywhere}
+.sello-palo{width:auto;min-width:112px;max-width:190px;height:72px;padding:0 18px;border-radius:50%/50%;transform:rotate(-5deg);
+  color:var(--azul);border-color:var(--azul);box-shadow:inset 0 0 0 4px rgba(255,253,247,.9),inset 0 0 0 5px rgba(30,60,140,.35)}
+.sello-palo b{max-width:none;font-size:1.25rem;white-space:nowrap}
+.sello-jaleos{margin-left:auto}
+.sello-jaleos[data-estado=apagados]{opacity:.45;filter:grayscale(1)}
+.sello-jaleos[data-estado=sin]{opacity:.4;filter:grayscale(1);border-style:dashed}
+.sello-jaleos.grita{animation:sello-golpe 1.6s ease-out}
+.sello-palo.grita{animation:sello-palo .7s ease-out}
+@keyframes sello-golpe{0%{transform:rotate(-12deg) scale(1.35);opacity:.2}12%{transform:rotate(-8deg) scale(.95);opacity:1}
+  22%{transform:rotate(-12deg) scale(1.05)}100%{transform:rotate(-12deg) scale(1)}}
+@keyframes sello-palo{0%{transform:rotate(-5deg) scale(1.3);opacity:0}45%{transform:rotate(-3deg) scale(.96);opacity:1}100%{transform:rotate(-5deg) scale(1)}}
+.aviso-jaleos{margin:8px 0 0;font-size:.88rem;color:var(--polvo)}
+.aviso-jaleos .enlace{background:none;border:0;padding:0;color:var(--almagra);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+@media (max-width:560px){.sellos{margin:-6px -2px -8px;min-height:56px}
+  .sello-jaleos{width:62px;height:62px}.sello-jaleos b{font-size:.8rem;max-width:54px}.sello span{font-size:.5rem}
+  .sello-palo{height:56px;min-width:90px;padding:0 12px}.sello-palo b{font-size:1rem}}
