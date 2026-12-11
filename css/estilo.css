@@ -303,3 +303,16 @@ input[type=range]{width:100%;accent-color:var(--almagra)}
   .celda.cuadro.t{font-size:.7rem}
   .pulsos.celdas .pulso,.pulsos.muchos.celdas .pulso{border-width:1.5px;font-size:clamp(.8rem,3.6vw,1.3rem)}
 }
+/* Móvil: que los palos de 12 quepan sin desplazar la rejilla */
+@media (max-width:560px){
+  .rejilla{--col-min:8px}
+  .pista{grid-template-columns:54px 1fr;gap:5px}
+  .celdas,.pulsos.celdas{gap:2px}
+  .celdas > .celda.t:not(:first-child),.pulsos.celdas .pulso:not(:first-child){margin-left:3px}
+  .pulsos.celdas .pulso:not(:first-child){width:min(calc(100% - 3px),84px)}
+  .pista.numeros .contador span{font-size:.6rem;letter-spacing:.02em}
+  .pulsos.muchos.celdas .pulso{font-size:clamp(.7rem,3.2vw,1.1rem)}
+  .celda.cuadro{padding:0;letter-spacing:-.03em}
+  .celda.cuadro{font-size:.55rem;border-radius:3px}
+  .celda.cuadro.t{font-size:.6rem}
+}
