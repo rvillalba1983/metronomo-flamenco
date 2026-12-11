@@ -1,13 +1,17 @@
 /*
  * grabador.js — "Tus jaleos": grabar jaleos con el micrófono y usarlos en el metrónomo.
  *
- * Cada grabación se recorta (quita silencios), se normaliza y se guarda solo en este
- * navegador (IndexedDB). Al cargar la página se pasan a FlamencoSonidos.ponerGrabaciones('jaleo', ...).
+ * Cada grabación se recorta (quita silencios) y se normaliza.
+ * - Si el autor ha entrado con Google (window.JaleosNube, ver nube.js), se sube a Supabase
+ *   y suena para todos los que abran la web.
+ * - Si no, se guarda solo en este navegador (IndexedDB). Al entrar el autor, las de su
+ *   navegador se suben solas.
+ * Todas (web + navegador) se pasan a FlamencoSonidos.ponerGrabaciones('jaleo', ...).
  * Pinta su interfaz dentro de #jaleosPropios.
  */
 (function () {
   'use strict';
-  const S = window.FlamencoSonidos, M = window.FlamencoMarcajes;
+  const S = window.FlamencoSonidos, M = window.FlamencoMarcajes, N = window.JaleosNube;
   const caja = document.getElementById('jaleosPropios');
   if (!caja || !S) return;
 
@@ -97,8 +101,15 @@
       const limpio = limpiar(buf);
       if (!limpio) { aviso('No se ha oído nada. Acércate al micrófono y prueba otra vez.'); return; }
       const texto = caja.querySelector('select').value;
-      await guardar({ texto, sr: limpio.sr, pcm: limpio.pcm, fecha: Date.now() });
-      aviso('');
+      if (admin) {
+        aviso('Subiendo a la web…');
+        await N.subir({ texto, sr: limpio.sr, pcm: limpio.pcm });
+        aviso('Guardado en la web: ya suena para todos.');
+        await cargarNube();
+      } else {
+        await guardar({ texto, sr: limpio.sr, pcm: limpio.pcm, fecha: Date.now() });
+        aviso('');
+      }
       await refrescar();
     } finally { ac.close(); }
   }
@@ -141,41 +152,110 @@
       .map(p => info[p].nombre).join(', ');
   };
 
+  // ---------- Jaleos de la web ----------
+  let admin = false;
+  let nube = [];                 // [{id, texto, ruta, duracion, pcm, sr}]
+  async function cargarNube() {
+    if (!N || !N.disponible) return;
+    try {
+      const lista = await N.listar();
+      const yaBajados = new Map(nube.map(j => [j.id, j]));
+      nube = (await Promise.all(lista.map(async j => {
+        if (yaBajados.has(j.id)) return yaBajados.get(j.id);
+        try { return Object.assign({}, j, await N.descargar(j)); } catch (e) { console.warn(e); return null; }
+      }))).filter(Boolean);
+    } catch (e) { console.warn('Jaleos de la web no disponibles:', e.message || e); }
+  }
+
+  let subiendo = null;
+  function subirLocales() {          // una sola subida a la vez (la sesión avisa varias veces)
+    subiendo = subiendo || subirLocalesYa().finally(() => { subiendo = null; });
+    return subiendo;
+  }
+  async function subirLocalesYa() {
+    const locales = await todas().catch(() => []);
+    if (!locales.length) return;
+    aviso(`Subiendo ${locales.length} jaleo(s) de este navegador a la web…`);
+    for (const j of locales) {
+      await N.subir({ pcm: j.pcm, sr: j.sr, texto: j.texto });
+      await borrar(j.id);
+    }
+    aviso('Tus jaleos de este navegador ya están en la web.');
+    await cargarNube();
+  }
+
+  async function revisarSesion() {
+    const cuenta = caja.querySelector('.cuenta');
+    if (!N || !N.disponible) { cuenta.hidden = true; return; }
+    const quiere = /[?&]autor\b/.test(location.search);
+    const usuario = await N.sesion().catch(() => null);
+    admin = usuario ? await N.esAdmin() : false;
+    cuenta.hidden = !(quiere || usuario);
+    const txt = cuenta.querySelector('span'), btn = cuenta.querySelector('button');
+    if (!usuario) {
+      txt.textContent = 'Entra con Google para que lo que grabes se guarde en la web.';
+      btn.textContent = 'Entrar con Google';
+      btn.onclick = () => N.entrar();
+    } else {
+      txt.textContent = admin
+        ? 'Has entrado como autor: lo que grabes se guarda en la web y suena para todos.'
+        : 'Esta cuenta no puede subir jaleos; lo que grabes se queda en este navegador.';
+      btn.textContent = 'Salir';
+      btn.onclick = async () => { await N.salir(); admin = false; revisarSesion(); refrescar(); };
+    }
+    if (admin) { try { await subirLocales(); } catch (e) { aviso('No se pudieron subir: ' + (e.message || e)); } }
+  }
+
+  function fila(j, { quitar }) {
+    const li = document.createElement('li');
+    const dur = (j.pcm.length / j.sr).toFixed(1);
+    const palos = PALOS_DE(j.texto);
+    li.innerHTML = `<button class="oir" title="Escuchar">▶</button>
+      <span><b></b> <small>${dur} s${palos ? ' · ' + palos : ''}</small></span>
+      ${quitar ? '<button class="quitar" title="Borrar">✕</button>' : '<span></span>'}`;
+    li.querySelector('b').textContent = j.texto;
+    li.querySelector('.oir').onclick = () => escuchar(j);
+    if (quitar) li.querySelector('.quitar').onclick = quitar;
+    return li;
+  }
+
   async function refrescar() {
-    let lista = [];
-    try { lista = await todas(); } catch (e) { aviso('Este navegador no deja guardar grabaciones.'); }
-    S.ponerGrabaciones('jaleo', lista.map(j => ({ pcm: j.pcm, sr: j.sr, texto: j.texto })));
-    const ul = caja.querySelector('ul');
-    ul.innerHTML = '';
-    if (!lista.length) {
+    let locales = [];
+    try { locales = await todas(); } catch (e) { aviso('Este navegador no deja guardar grabaciones.'); }
+    S.ponerGrabaciones('jaleo', nube.concat(locales).map(j => ({ pcm: j.pcm, sr: j.sr, texto: j.texto })));
+
+    const ulNube = caja.querySelector('.tomas-nube'), ul = caja.querySelector('.tomas-local');
+    ulNube.innerHTML = ''; ul.innerHTML = '';
+    caja.querySelector('.titulo-nube').hidden = !nube.length;
+    caja.querySelector('.titulo-local').hidden = !locales.length || !nube.length;
+    nube.forEach(j => ulNube.appendChild(fila(j, {
+      quitar: admin ? async () => {
+        try { await N.borrar(j); nube = nube.filter(x => x.id !== j.id); refrescar(); }
+        catch (e) { aviso('No se pudo borrar: ' + (e.message || e)); }
+      } : null
+    })));
+    locales.forEach(j => ul.appendChild(fila(j, { quitar: async () => { await borrar(j.id); refrescar(); } })));
+    if (!nube.length && !locales.length) {
       ul.innerHTML = '<li class="vacio">Aún no hay jaleos grabados, así que no sonará ninguno.</li>';
     }
-    lista.forEach(j => {
-      const li = document.createElement('li');
-      const dur = (j.pcm.length / j.sr).toFixed(1);
-      const palos = PALOS_DE(j.texto);
-      li.innerHTML = `<button class="oir" title="Escuchar">▶</button>
-        <span><b></b> <small>${dur} s${palos ? ' · ' + palos : ''}</small></span>
-        <button class="quitar" title="Borrar">✕</button>`;
-      li.querySelector('b').textContent = j.texto;
-      li.querySelector('.oir').onclick = () => escuchar(j);
-      li.querySelector('.quitar').onclick = async () => { await borrar(j.id); refrescar(); };
-      ul.appendChild(li);
-    });
-    document.dispatchEvent(new CustomEvent('jaleos-cambiados', { detail: { total: lista.length } }));
+    document.dispatchEvent(new CustomEvent('jaleos-cambiados', { detail: { total: nube.length + locales.length } }));
   }
 
   caja.innerHTML = `
     <h3>Tus jaleos</h3>
     <p class="nota">Graba tu voz o la de un amigo: un jaleo por toma, de hasta ${MAX_SEG} segundos.
-      Se recorta y se iguala el volumen solo. Las grabaciones se quedan en este navegador, no se suben a ningún sitio.
+      Se recorta y se iguala el volumen solo.
       Cada palo usa sus frases (en bulerías "¡Arsa!", en soleá "¡Olé!"…); si no tienes grabada la frase que toca, suena otra de las tuyas. Recuerda activar «Jaleos» arriba.</p>
+    <p class="cuenta" hidden><span></span> <button class="entrar"></button></p>
     <div class="grabador">
       <select aria-label="Frase que vas a grabar"></select>
       <button class="grabar">● Grabar</button>
     </div>
     <p class="aviso" role="status"></p>
-    <ul class="tomas"></ul>`;
+    <h4 class="titulo-nube" hidden>En la web (suenan para todos)</h4>
+    <ul class="tomas tomas-nube"></ul>
+    <h4 class="titulo-local" hidden>Solo en este navegador</h4>
+    <ul class="tomas tomas-local"></ul>`;
   const sel = caja.querySelector('select');
   frases().forEach(t => { const o = document.createElement('option'); o.textContent = t; sel.appendChild(o); });
   caja.querySelector('.grabar').onclick = () => {
@@ -192,5 +272,8 @@
     });
   };
 
-  refrescar();
+  refrescar()
+    .then(cargarNube).then(refrescar)
+    .then(revisarSesion).then(refrescar);
+  if (N) N.alCambiarSesion(() => revisarSesion().then(refrescar));
 })();

@@ -20,8 +20,20 @@ Metrónomo web por palos para estudiar y acompañar al cante o al baile. Funcion
 | `js/motor.js` | Planificador de compás sobre el reloj de Web Audio |
 | `js/sonidos.js` | Sonidos sintetizados (se pueden cambiar por grabaciones con `cargarMuestra`) |
 | `js/marcajes.js` | Patrones por palo y jaleos |
-| `js/grabador.js` | Grabar jaleos con el micrófono: recorta, normaliza y guarda en el navegador (IndexedDB) |
+| `js/grabador.js` | Grabar jaleos con el micrófono: recorta, normaliza y guarda en la web (si entra el autor) o en el navegador |
+| `js/nube.js` | Jaleos en Supabase: lista pública, subida y borrado solo para el autor |
+| `supabase/jaleos.sql` | Tablas, bucket y permisos de los jaleos (se ejecuta una vez en el SQL Editor) |
 | `js/secuencia.js`, `css/secuencia.css` | Modo secuencia |
 | `prueba-sonidos.html` | Página para oír cada sonido por separado |
 
 Para añadir un palo: escribe sus marcajes en `js/marcajes.js` y pon su `estado` en `'listo'` en `FlamencoMarcajes.info`.
+
+## Jaleos en la web (Supabase)
+
+Los jaleos se guardan en el proyecto de Supabase de Siguiente Capítulo (`dfxnudfolvtlbkoypxav`).
+Cualquiera los oye; solo el autor (primer usuario del proyecto) puede subirlos o borrarlos.
+
+1. Ejecutar `supabase/jaleos.sql` en el SQL Editor (una vez).
+2. En Authentication → URL Configuration → Redirect URLs, añadir `https://rvillalba1983.github.io/metronomo-flamenco/**`.
+3. Abrir `https://rvillalba1983.github.io/metronomo-flamenco/?autor`, pestaña Sonidos, y entrar con Google.
+   A partir de ahí lo que se grabe se sube solo, y los jaleos que hubiera en ese navegador también.
