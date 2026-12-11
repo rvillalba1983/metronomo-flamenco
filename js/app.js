@@ -172,13 +172,14 @@
   /* ---------- Marcajes ---------- */
   const USOS = [['', 'Todos'], ['estudio', 'Estudio'], ['cante', 'Cante'], ['baile', 'Baile']];
   let filtroUso = '';
-  // Por instrumento: solo palmas, solo cajón o mezcla (según qué pistas suenan)
-  const INSTRS = [['', 'Cualquier instrumento'], ['palmas', 'Solo palmas'], ['cajon', 'Solo cajón']];
+  // Por instrumento: solo palmas, solo cajón, solo nudillos o mezcla (según qué pistas suenan)
+  const INSTRS = [['', 'Cualquier instrumento'], ['palmas', 'Solo palmas'], ['cajon', 'Solo cajón'], ['nudillos', 'Solo nudillos']];
   let filtroInst = '';
   const tipoDe = m => {
     const k = Object.keys(m.pistas || {}).filter(x => (m.pistas[x] || []).some(v => v > 0));
     if (k.length && k.every(x => x.startsWith('palma'))) return 'palmas';
     if (k.length && k.every(x => x.startsWith('cajon'))) return 'cajon';
+    if (k.length && k.every(x => x === 'nudillo')) return 'nudillos';
     return 'mezcla';
   };
   const pasaFiltro = m => (!filtroUso || m.uso === filtroUso) && (!filtroInst || tipoDe(m) === filtroInst);
