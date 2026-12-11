@@ -264,6 +264,9 @@
       onFin: () => { pintarParado(); },
     });
 
+    // Marcajes propios nuevos o borrados: recargar listas y repintar
+    window.addEventListener('flamenco:marcajes', () => { if (cfg.recargar) { cfg.recargar(); pintarLista(); } });
+
     function pintarLista() {
       lista.innerHTML = tramos.map((t, k) => {
         const marc = (cfg.marcajes[t.palo] || {});
@@ -481,9 +484,11 @@
     const { palos, marcajes } = leerMarcajes();
     const plantillas = window.SecuenciaPlantillas ? SecuenciaPlantillas.generar(window.FlamencoMarcajes) : [];
     const M = window.FlamencoMotor;
-    window.FlamencoSecuencia = SecuenciaUI.montar(raiz, adaptar(M), {
+    const cfg = {
       palos, marcajes, tiemposPorCompas: pulsos, plantillas,
       paloActual: () => (M.estado && M.estado().palo) || Object.keys(palos)[0],
-    });
+      recargar() { const r = leerMarcajes(); Object.keys(r.marcajes).forEach(p => { cfg.marcajes[p] = r.marcajes[p]; }); },
+    };
+    window.FlamencoSecuencia = SecuenciaUI.montar(raiz, adaptar(M), cfg);
   });
 })();

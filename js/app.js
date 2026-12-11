@@ -22,7 +22,8 @@
 
   const info = p => (M.info && M.info[p]) || { nombre: p, estado: 'listo', bpm: { min: 60, max: 200, defecto: 100 } };
   const marcajes = p => M[p] || [];
-  const marcajeDe = (p, id) => marcajes(p).find(m => m.id === id) || marcajes(p)[0];
+  const marcajeDe = (p, id) => (id === '__editor' && Motor.borrador) ? Motor.borrador
+    : marcajes(p).find(m => m.id === id) || marcajes(p)[0];
 
   let palo = M[pref.palo] && info(pref.palo).estado === 'listo' ? pref.palo : 'tangos';
 
@@ -110,8 +111,14 @@
     marcajes(palo).filter(m => !filtroUso || m.uso === filtroUso).forEach(m => {
       const b = document.createElement('button');
       b.className = 'marcaje'; b.setAttribute('aria-pressed', m.id === actual);
-      b.innerHTML = `<div class="etiquetas"><span class="etq ${m.uso}">${m.uso}</span><span class="etq">nivel ${m.nivel}</span></div>
-        <h3></h3><p></p>`;
+      b.innerHTML = `<div class="etiquetas"><span class="etq ${m.uso}">${m.uso}</span><span class="etq">nivel ${m.nivel}</span>${m.propio ? `<span class="etq propio">${m.origen === 'web' ? 'de la web' : 'tuyo'}</span>` : ''}</div>
+        <h3></h3><p></p>${m.propio ? '<span class="editar-marcaje" role="button" tabindex="0">Editar</span>' : ''}`;
+      const ed = b.querySelector('.editar-marcaje');
+      if (ed) {
+        const abrir = e => { e.stopPropagation(); e.preventDefault(); if (window.EditorMarcajes) window.EditorMarcajes.abrir(m.id); };
+        ed.addEventListener('click', abrir);
+        ed.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') abrir(e); });
+      }
       b.querySelector('h3').textContent = m.nombre;
       b.querySelector('p').textContent = m.descripcion || '';
       b.onclick = () => {
@@ -123,6 +130,21 @@
       caja.appendChild(b);
     });
   }
+
+  // Para el editor de marcajes y los marcajes propios
+  window.FlamencoApp = {
+    palo: () => palo,
+    refrescar() { pintarMarcajes(); if (!Motor.estado().sonando) pintarCompas(); },
+    repintarCompas: () => pintarCompas(),
+    elegirMarcaje(p, id) {
+      if (p !== palo) elegirPalo(p);
+      pref.marcaje[p] = id; guardar();
+      Motor.configurar({ palo: p, marcaje: id });
+      pintarMarcajes(); if (!Motor.estado().sonando) pintarCompas();
+    },
+    volverAlMarcaje() { Motor.configurar({ palo, marcaje: marcajeDe(palo, pref.marcaje[palo]).id }); if (!Motor.estado().sonando) pintarCompas(); },
+  };
+  window.addEventListener('flamenco:marcajes', () => window.FlamencoApp.refrescar());
 
   /* ---------- Compás visual ---------- */
   let celdasPorPaso = [], pulsosEl = [], pintado = '';

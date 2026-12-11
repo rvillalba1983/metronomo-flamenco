@@ -9,6 +9,7 @@ Metrónomo web por palos para estudiar y acompañar al cante o al baile. Funcion
 - **Palos:** tangos, tientos, soleá, alegrías, bulerías, seguiriya y fandangos de Huelva; además rumba, sevillanas, tanguillos, soleá por bulerías, guajiras, farruca y garrotín; y, menos frecuentes, caña y polo, martinete, peteneras, colombianas, zapateado, milonga, mariana, verdiales, jaleos extremeños y serranas. Los cantes libres (malagueñas, granaínas, tarantas, mineras…) no tienen compás fijo y no se incluyen.
 - **Marcajes:** desde un pulso simple para estudiar hasta palmas, nudillos y cajón para acompañar cante o baile.
 - **Velocidad** ajustable (deslizador, ±1/±5, tap y flechas del teclado).
+- **Tus marcajes:** editor sobre la rejilla del compás para crear marcajes propios (golpes, fuerza y acentos). El autor los guarda en la web (`supabase/marcajes.sql`); los demás, en su navegador. Se pueden usar en las secuencias.
 - **Secuencia por minutos:** tramos encadenados que cambian de marcaje y velocidad, con acelerando opcional.
 - **Sonidos:** nudillos en madera, cajón (bajo y agudo), palmas claras y sordas, y jaleos opcionales y esporádicos con voces reales que grabas tú desde la propia página (pestaña Sonidos → Tus jaleos). La voz robótica del sistema ya no se usa para jalear.
 

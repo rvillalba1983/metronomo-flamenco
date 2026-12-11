@@ -10,6 +10,7 @@
  *   entrar(), salir()     login con Google
  *   subir({pcm, sr, texto, instrumento}), borrar(j)           (solo admin)
  * window.SecuenciasNube: listar(), guardar(nombre, tramos), borrar(nombre) (supabase/secuencias.sql)
+ * window.MarcajesNube: listar(), guardar(marcaje), borrar(clave) (supabase/marcajes.sql)
  * Lo que se puede hacer lo deciden las reglas de la base de datos (supabase/jaleos.sql).
  */
 (function () {
@@ -115,6 +116,27 @@
     },
     async borrar(nombre) {
       const { error } = await sb.from('metronomo_secuencias').delete().eq('nombre', nombre);
+      if (error) throw error;
+    },
+    alCambiarSesion: API.alCambiarSesion,
+  };
+  // Marcajes propios (supabase/marcajes.sql): todos leen, solo el administrador guarda o borra.
+  window.MarcajesNube = {
+    disponible: !!sb,
+    esAdmin: API.esAdmin,
+    async listar() {
+      if (!sb) return [];
+      const { data, error } = await sb.from('metronomo_marcajes').select('clave,datos').order('nombre');
+      if (error) throw error;
+      return (data || []).map(r => Object.assign({}, r.datos, { id: r.clave }));
+    },
+    async guardar(m) {
+      const { error } = await sb.from('metronomo_marcajes')
+        .upsert({ clave: m.id, palo: m.palo, nombre: m.nombre, datos: m, actualizado: new Date().toISOString() }, { onConflict: 'clave' });
+      if (error) throw error;
+    },
+    async borrar(clave) {
+      const { error } = await sb.from('metronomo_marcajes').delete().eq('clave', clave);
       if (error) throw error;
     },
     alCambiarSesion: API.alCambiarSesion,

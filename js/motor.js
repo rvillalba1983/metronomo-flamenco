@@ -26,6 +26,8 @@
     ? window.FlamencoMarcajes.crearJaleador() : null;
 
   function marcajeActual() {
+    // El editor de marcajes suena con un borrador que se puede cambiar en caliente
+    if (actual.marcaje === '__editor' && Motor.borrador) return Motor.borrador;
     const lista = (window.FlamencoMarcajes || {})[actual.palo] || [];
     return lista.find(m => m.id === actual.marcaje) || lista[0];
   }
