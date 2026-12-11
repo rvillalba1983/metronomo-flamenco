@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/estilo.css?v=27">
-<link rel="stylesheet" href="css/secuencia.css?v=27">
+<link rel="stylesheet" href="css/estilo.css?v=28">
+<link rel="stylesheet" href="css/secuencia.css?v=28">
 </head>
 <body>
 <header class="hero">
@@ -22,7 +22,7 @@
     <h1>Metrónomo flamenco</h1>
     <p class="lema">Palmas, cajón y nudillos con el compás de cada palo, <em>desde el Albaicín</em>.</p>
   </div>
-  <img class="paisaje" src="img/albaicin.svg?v=27" alt="" width="1200" height="240">
+  <img class="paisaje" src="img/albaicin.svg?v=28" alt="" width="1200" height="240">
   <div class="palos-zona">
     <div class="wrap"><nav class="palos" id="palos" aria-label="Palos"></nav></div>
   </div>
@@ -70,12 +70,10 @@
   <section class="bloque" id="panelSonidos" aria-labelledby="tSonidos">
     <h2 id="tSonidos">Sonidos</h2>
     <div class="sonidos" id="sonidos"></div>
-    <label class="fila humano">
-      <span>Toque humano <small>pequeñas variaciones de tiempo y fuerza</small></span>
-      <input type="range" id="humano" min="0" max="1" step="0.05" value="0.4">
-    </label>
-    <p class="nota">Palmas, cajón y nudillos se generan en el navegador, o puedes usar tus propias grabaciones. Los jaleos suenan con voces grabadas. Todo se configura aquí abajo.</p>
-    <section class="jaleos-propios" id="jaleosPropios"></section>
+    <details class="editor-marcajes tus-sonidos">
+      <summary>🎙 Tus sonidos: grabar y elegir qué suena</summary>
+      <section class="jaleos-propios" id="jaleosPropios"></section>
+    </details>
   </section>
 </main>
 
@@ -92,18 +90,18 @@
   <div class="zocalo" aria-hidden="true"></div>
 </footer>
 
-<script charset="utf-8" src="js/sonidos.js?v=27"></script>
-<script charset="utf-8" src="js/sonidos-reales.js?v=27"></script>
-<script charset="utf-8" src="js/marcajes.js?v=27"></script>
-<script charset="utf-8" src="js/marcajes-propios.js?v=27"></script>
-<script charset="utf-8" src="js/motor.js?v=27"></script>
-<script charset="utf-8" src="js/app.js?v=27"></script>
-<script charset="utf-8" src="js/plantillas.js?v=27"></script>
-<script charset="utf-8" src="js/secuencia.js?v=27"></script>
+<script charset="utf-8" src="js/sonidos.js?v=28"></script>
+<script charset="utf-8" src="js/sonidos-reales.js?v=28"></script>
+<script charset="utf-8" src="js/marcajes.js?v=28"></script>
+<script charset="utf-8" src="js/marcajes-propios.js?v=28"></script>
+<script charset="utf-8" src="js/motor.js?v=28"></script>
+<script charset="utf-8" src="js/app.js?v=28"></script>
+<script charset="utf-8" src="js/plantillas.js?v=28"></script>
+<script charset="utf-8" src="js/secuencia.js?v=28"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script charset="utf-8" src="js/nube.js?v=27"></script>
-<script charset="utf-8" src="js/grabador.js?v=27"></script>
-<script charset="utf-8" src="js/sesion.js?v=27"></script>
-<script charset="utf-8" src="js/editor-marcajes.js?v=27"></script>
+<script charset="utf-8" src="js/nube.js?v=28"></script>
+<script charset="utf-8" src="js/grabador.js?v=28"></script>
+<script charset="utf-8" src="js/sesion.js?v=28"></script>
+<script charset="utf-8" src="js/editor-marcajes.js?v=28"></script>
 </body>
 </html>

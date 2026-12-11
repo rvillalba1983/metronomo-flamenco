@@ -344,6 +344,7 @@
     if (![...usar.options].some(o => o.value === e)) e = tomas.length ? 'todas' : 'sintetico';
     usar.value = e;
     caja.querySelector('.fila-usar').hidden = esJaleo;
+    caja.querySelector('.ayuda-usar').hidden = esJaleo;
     caja.querySelector('.ayuda-usar').textContent = e === 'sintetico'
       ? 'Suena siempre el mismo golpe de serie (grabación real), sin cambios de timbre.'
       : e === 'serie-turnar'
@@ -387,20 +388,17 @@
   }
 
   caja.innerHTML = `
-    <h3>Tus sonidos</h3>
-    <p class="nota">Graba o sube tus propias palmas, cajón, nudillos y jaleos, y elige cuál suena.
-      Para palmas, cajón y nudillos graba <b>un solo golpe</b> por toma: se corta justo en el ataque para que caiga a tiempo.
-      Los jaleos, uno por toma, con su frase. Sirven también notas de voz del móvil.</p>
+    <p class="nota">Un solo golpe por toma (o un jaleo con su frase). También valen notas de voz del móvil.</p>
     <div class="instr" role="group" aria-label="Instrumento">
       ${INSTR.map(i => `<button data-id="${i.id}">${i.nombre} <small></small></button>`).join('')}
     </div>
     <div class="grabador">
       <select class="frase" aria-label="Frase del jaleo" hidden></select>
       <button class="grabar">● Grabar</button>
-      <label class="subir">⬆ Subir audios<input type="file" accept="audio/*,.m4a,.mp3,.wav,.ogg,.opus,.aac,.amr,.3gp" multiple hidden></label>
+      <label class="subir">⬆ Subir<input type="file" accept="audio/*,.m4a,.mp3,.wav,.ogg,.opus,.aac,.amr,.3gp" multiple hidden></label>
+      <label class="fila-usar">Suena: <select class="usar" aria-label="Qué suena en el metrónomo"></select></label>
     </div>
-    <div class="fila-usar"><label>¿Qué suena en el metrónomo? <select class="usar"></select></label>
-      <small class="ayuda-usar"></small></div>
+    <small class="ayuda-usar"></small>
     <p class="aviso" role="status"></p>
     <ul class="tomas"></ul>`;
 
