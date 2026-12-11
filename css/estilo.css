@@ -49,15 +49,20 @@ h1{font:400 clamp(2.6rem,8vw,5.2rem)/.9 var(--display);margin:0;letter-spacing:-
 
 /* ---------- Palos (sobre la cal, bajo el paisaje) ---------- */
 .palos-zona{background:var(--cal);padding-block:6px 4px}
-.palos{display:grid;gap:10px}
-.grupo-palos{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.grupo-titulo{flex-basis:100%;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--teja);margin-top:4px}
-.grupo-palos:not(:first-child) button{padding:6px 13px;font-size:.92rem}
-.palos button{border:1px solid var(--linea);background:#fff;border-radius:999px;padding:8px 16px;font-weight:600;color:var(--tinta);
+.palos{display:grid;gap:8px}
+.grupo-palos{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.grupo-titulo{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--teja);margin-right:4px}
+.palos button{border:1px solid var(--linea);background:#fff;border-radius:999px;padding:5px 12px;font-weight:600;font-size:.9rem;line-height:1.3;color:var(--tinta);
   box-shadow:0 1px 0 var(--cal-3)}
 .palos button:hover{border-color:var(--teja)}
 .palos button[aria-pressed="true"]{background:var(--almagra);border-color:var(--almagra);color:#fff;box-shadow:0 3px 10px rgba(168,50,31,.3)}
 .palos button:disabled{opacity:.45;cursor:default}
+.palos .palos-mas{background:var(--cal-2);border-style:dashed;border-color:var(--teja);color:var(--teja)}
+.palos .palos-mas[aria-expanded="true"]{background:var(--teja);border-style:solid;color:#fff}
+.palos-resto{display:grid;gap:8px;padding:10px 12px;border:1px solid var(--linea);border-radius:14px;background:#fff;
+  box-shadow:inset 0 3px 0 var(--cal-3)}
+.palos-resto button{font-size:.85rem;padding:4px 11px}
+@media (max-width:560px){.palos button{font-size:.85rem;padding:4px 10px}.grupo-titulo{flex-basis:100%}}
 .palos button small{font-weight:500;color:var(--polvo);margin-left:6px}
 
 /* ---------- El tablao: un panel enmarcado por un zócalo de azulejos ---------- */
