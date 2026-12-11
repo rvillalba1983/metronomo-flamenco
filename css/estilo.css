@@ -106,7 +106,7 @@ input[type=range]{width:100%;accent-color:var(--almagra)}
 .ajustes{display:flex;gap:6px;flex-wrap:wrap}
 .ajustes button{background:var(--cal);border:1px solid var(--linea);border-radius:10px;padding:8px 14px;font-weight:600;min-width:52px}
 .ajustes button:hover{border-color:var(--teja)}
-.ajustes .tap{margin-left:auto;border-color:var(--azul);color:var(--azul)}
+.ajustes .tap{margin-left:auto;min-width:5.5em;touch-action:manipulation;user-select:none;-webkit-user-select:none;border-color:var(--azul);color:var(--azul)}
 .ajustes .tap.golpe{background:var(--azul);color:#fff}
 
 /* ---------- Secciones en una sola página, separadas por cenefas ---------- */

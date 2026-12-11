@@ -75,16 +75,28 @@
   }
   $('#bpm').addEventListener('input', e => fijarBpm(+e.target.value));
   document.querySelectorAll('.ajustes [data-d]').forEach(b => b.onclick = () => fijarBpm(Motor.estado().bpm + +b.dataset.d));
-  let golpes = [];
-  $('#tap').addEventListener('pointerdown', e => {
-    const ahora = performance.now();
-    golpes = golpes.filter(t => ahora - t < 2500); golpes.push(ahora);
-    e.currentTarget.classList.add('golpe'); setTimeout(() => $('#tap').classList.remove('golpe'), 90);
-    if (golpes.length >= 3) {
-      const d = (golpes[golpes.length - 1] - golpes[0]) / (golpes.length - 1);
-      fijarBpm(60000 / d);
-    }
-  });
+  // Tap: la velocidad sale de la media de los últimos golpes. Si paras más de 2 s o cambias
+  // mucho de ritmo, empieza una serie nueva para no mezclar el tempo viejo con el nuevo.
+  let ultimoTap = 0, intervalos = [];
+  function tap() {
+    const ahora = performance.now(), d = ahora - ultimoTap;
+    ultimoTap = ahora;
+    const media = intervalos.length ? intervalos.reduce((a, b) => a + b, 0) / intervalos.length : 0;
+    if (d > 2000 || d < 150 || (media && Math.abs(d - media) / media > 0.35)) intervalos = d > 2000 || d < 150 ? [] : [d];
+    else intervalos.push(d);
+    if (intervalos.length > 6) intervalos.shift();
+    const b = $('#tap');
+    b.classList.add('golpe'); setTimeout(() => b.classList.remove('golpe'), 90);
+    if (intervalos.length >= 2) {
+      const m = intervalos.reduce((a, x) => a + x, 0) / intervalos.length;
+      fijarBpm(60000 / m);
+      b.textContent = 'Tap ' + Math.round(60000 / m);
+    } else b.textContent = 'Tap…';
+    clearTimeout(tap.fin); tap.fin = setTimeout(() => { b.textContent = 'Tap'; }, 2200);
+  }
+  $('#tap').addEventListener('pointerdown', e => { e.preventDefault(); tap(); });
+  // Con teclado (Tab hasta el botón y Enter) también vale; la tecla T marca el tap desde cualquier sitio.
+  $('#tap').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); tap(); } });
 
   /* ---------- Marcajes ---------- */
   const USOS = [['', 'Todos'], ['estudio', 'Estudio'], ['cante', 'Cante'], ['baile', 'Baile']];
@@ -229,6 +241,7 @@
   document.addEventListener('keydown', e => {
     if (e.target.closest('input, select, textarea')) return;
     if (e.code === 'Space') { e.preventDefault(); alternar(); }
+    if (e.code === 'KeyT' && !e.repeat) { e.preventDefault(); tap(); }
     if (e.code === 'ArrowUp' || e.code === 'ArrowRight') { e.preventDefault(); fijarBpm(Motor.estado().bpm + 1); }
     if (e.code === 'ArrowDown' || e.code === 'ArrowLeft') { e.preventDefault(); fijarBpm(Motor.estado().bpm - 1); }
   });
