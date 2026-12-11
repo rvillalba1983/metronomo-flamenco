@@ -96,12 +96,52 @@
     const rango = $('#bpm');
     rango.min = Math.min(40, r.min); rango.max = Math.max(r.max, 400); rango.value = v;
     $('#bpmVal').textContent = Math.round(v);
+    pintarMarcasBpm();
   }
+
+  // Velocidades recomendadas del palo, como marquitas encima de la barra (se tocan para ir a ellas)
+  const r5 = x => Math.round(x / 5) * 5;
+  function recomendadas(p) {
+    const b = info(p).bpm;
+    const l = [
+      { n: 'Despacio', v: b.min, t: 'Lo más lento que tiene sentido en este palo' },
+      { n: 'Estudio', v: r5((b.min + b.defecto) / 2), t: 'Para estudiar con calma' },
+      { n: 'Normal', v: b.defecto, t: 'La velocidad habitual del palo' },
+      { n: 'Rápido', v: b.max, t: 'Rápido, como en fiesta o al final del baile' },
+    ];
+    return l.filter((x, i) => l.findIndex(y => y.v === x.v) === i);
+  }
+  function pintarMarcasBpm() {
+    const caja = $('#marcasBpm'), rango = $('#bpm'); if (!caja) return;
+    const min = +rango.min, max = +rango.max, actual = Math.round(Motor.estado().bpm);
+    const pulgar = 16, ancho = rango.clientWidth || caja.clientWidth;
+    caja.innerHTML = '';
+    const filas = [];   // donde acaba la última etiqueta de cada fila, para que no se pisen
+    recomendadas(palo).forEach(x => {
+      const pct = (x.v - min) / (max - min);
+      const px = pulgar / 2 + pct * (ancho - pulgar);
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'marca-bpm' + (x.v === actual ? ' activa' : '');
+      b.title = `${x.t}: ${x.v} golpes/min`;
+      b.innerHTML = `<span>${x.n} <b>${x.v}</b></span>`;
+      b.style.left = px + 'px';
+      b.onclick = () => { fijarBpm(x.v); pintarMarcasBpm(); };
+      caja.appendChild(b);
+      const w = b.firstChild.offsetWidth + 8;
+      let izq = Math.max(0, Math.min(ancho - w, px - w / 2));
+      let f = filas.findIndex(fin => fin <= izq); if (f < 0) { f = filas.length; filas.push(0); }
+      filas[f] = izq + w;
+      b.style.setProperty('--fila', f); b.firstChild.style.left = (izq - px) + 'px';
+    });
+    caja.style.setProperty('--filas', Math.max(1, filas.length));
+  }
+  window.addEventListener('resize', () => pintarMarcasBpm());
   function fijarBpm(v) {
     v = Math.round(Math.max(+$('#bpm').min, Math.min(+$('#bpm').max, v)));
     pref.bpm[palo] = v; guardar();
     Motor.configurar({ bpm: v }, { ya: true });
     $('#bpm').value = v; $('#bpmVal').textContent = v;
+    document.querySelectorAll('.marca-bpm').forEach(b => b.classList.toggle('activa', +b.querySelector('b').textContent === v));
   }
   $('#bpm').addEventListener('input', e => fijarBpm(+e.target.value));
   document.querySelectorAll('.ajustes [data-d]').forEach(b => b.onclick = () => fijarBpm(Motor.estado().bpm + +b.dataset.d));
