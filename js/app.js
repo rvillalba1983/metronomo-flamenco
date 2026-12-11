@@ -29,24 +29,49 @@
 
   /* ---------- Palos ---------- */
   const GRUPOS = [['principal', ''], ['mas', 'Más palos'], ['raros', 'Menos frecuentes']];
+  let palosAbiertos = false;
+  function botonPalo(p) {
+    const i = info(p), b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = i.nombre;
+    if (i.estado !== 'listo') { b.disabled = true; b.insertAdjacentHTML('beforeend', '<small>pronto</small>'); b.title = 'En preparación'; }
+    b.setAttribute('aria-pressed', p === palo);
+    b.onclick = () => { palosAbiertos = false; elegirPalo(p); };
+    return b;
+  }
+  /* Compacto: una fila con los palos principales (y el elegido si es de otro grupo)
+     y un botón que despliega el resto agrupado. */
   function pintarPalos() {
     const nav = $('#palos'); nav.innerHTML = '';
-    GRUPOS.forEach(([g, titulo]) => {
-      const lista = Object.keys(M).filter(p => (info(p).grupo || 'principal') === g);
+    const grupoDe = p => info(p).grupo || 'principal';
+    const principales = Object.keys(M).filter(p => grupoDe(p) === 'principal');
+    const otros = Object.keys(M).filter(p => grupoDe(p) !== 'principal');
+    const fila = document.createElement('div'); fila.className = 'grupo-palos fila-principal';
+    principales.forEach(p => fila.appendChild(botonPalo(p)));
+    if (grupoDe(palo) !== 'principal' && M[palo]) {
+      const b = botonPalo(palo); b.classList.add('palo-extra'); fila.appendChild(b);
+    }
+    if (otros.length) {
+      const t = document.createElement('button');
+      t.type = 'button'; t.className = 'palos-mas';
+      t.setAttribute('aria-expanded', palosAbiertos);
+      t.setAttribute('aria-controls', 'palosResto');
+      t.innerHTML = palosAbiertos ? 'Menos palos <span aria-hidden="true">▴</span>' : `+${otros.length} palos <span aria-hidden="true">▾</span>`;
+      t.onclick = () => { palosAbiertos = !palosAbiertos; pintarPalos(); };
+      fila.appendChild(t);
+    }
+    nav.appendChild(fila);
+    if (!palosAbiertos || !otros.length) return;
+    const resto = document.createElement('div'); resto.className = 'palos-resto'; resto.id = 'palosResto';
+    GRUPOS.slice(1).forEach(([g, titulo]) => {
+      const lista = otros.filter(p => grupoDe(p) === g);
       if (!lista.length) return;
-      const fila = document.createElement('div'); fila.className = 'grupo-palos';
-      if (titulo) fila.insertAdjacentHTML('beforeend', `<span class="grupo-titulo">${titulo}</span>`);
-      lista.forEach(p => {
-        const i = info(p), b = document.createElement('button');
-        const listo = i.estado === 'listo';
-        b.textContent = i.nombre;
-        if (!listo) { b.disabled = true; b.insertAdjacentHTML('beforeend', '<small>pronto</small>'); b.title = 'En preparación'; }
-        b.setAttribute('aria-pressed', p === palo);
-        b.onclick = () => elegirPalo(p);
-        fila.appendChild(b);
-      });
-      nav.appendChild(fila);
+      const f = document.createElement('div'); f.className = 'grupo-palos';
+      f.insertAdjacentHTML('beforeend', `<span class="grupo-titulo">${titulo}</span>`);
+      lista.forEach(p => f.appendChild(botonPalo(p)));
+      resto.appendChild(f);
     });
+    nav.appendChild(resto);
   }
   function elegirPalo(p) {
     palo = p; pref.palo = p; guardar();
