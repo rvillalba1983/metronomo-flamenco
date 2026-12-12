@@ -16,7 +16,7 @@ window.__sonda = function (palo, bpm, segundos, cambioCada) {
         r.sonidos++;
         if (t - ctx.currentTime < 0.001) r.tarde++;
         const total = m.pulsosPorCompas * m.subdivision;
-        d = 60 / Mo.estado().bpm / m.subdivision;
+        d = 60 / (Mo.estado().bpm * (FlamencoMarcajes.pulsosPorTiempo ? FlamencoMarcajes.pulsosPorTiempo(Mo.estado().palo) : 1)) / m.subdivision;
         const k = Math.round((t - T0) / d), err = Math.abs(t - (T0 + k * d));
         if (err > 1e-6) r.fueraDeRejilla++;
         r.deriva = Math.max(r.deriva, err);

@@ -22,6 +22,16 @@
   // Antes el cajón tenía un solo volumen para grave y agudo: ahora va por separado
   if (pref.sonidos.cajon && !pref.sonidos.cajonBajo) { pref.sonidos.cajonBajo = pref.sonidos.cajon.slice(); pref.sonidos.cajonAgudo = pref.sonidos.cajon.slice(); }
   delete pref.sonidos.cajon;
+  // 12-dic: la velocidad pasó a bpm estándar (rumba en blancas, tanguillos y zapateado en negra con
+  // puntillo). Lo guardado antes contaba pulsos de la rejilla: se divide para que suene igual.
+  if (!pref.tempoEstandar) {
+    Object.keys(pref.bpm || {}).forEach(p => {
+      const u = M.pulsosPorTiempo ? M.pulsosPorTiempo(p) : 1;
+      if (u > 1 && pref.bpm[p]) pref.bpm[p] = Math.round(pref.bpm[p] / u);
+    });
+    pref.tempoEstandar = 1;
+    try { localStorage.setItem(GUARDADO, JSON.stringify(pref)); } catch (e) {}
+  }
   INSTRUMENTOS.forEach(i => { if (!pref.sonidos[i.id]) pref.sonidos[i.id] = [i.id !== 'jaleo', 0.85]; });
   // Última configuración de cada palo (en este navegador): sonidos y volúmenes, toque humano,
   // cuenta de entrada, modo visual y filtros. El marcaje y la velocidad ya se guardan por palo.
@@ -119,11 +129,14 @@
 
   /* ---------- Velocidad ---------- */
   const bpmDe = p => pref.bpm[p] || info(p).bpm.defecto;
+  const porTiempo = p => (M.pulsosPorTiempo ? M.pulsosPorTiempo(p) : 1);
   function pintarTempo() {
     const r = info(palo).bpm, v = Motor.estado().bpm;
     const rango = $('#bpm');
-    rango.min = Math.min(40, r.min); rango.max = Math.max(r.max, 400); rango.value = v;
+    rango.min = Math.min(40, r.min); rango.max = Math.max(r.max, Math.round(400 / porTiempo(palo))); rango.value = v;
     $('#bpmVal').textContent = Math.round(v);
+    const fig = $('#bpmFigura');
+    if (fig) { fig.textContent = M.figuraTiempo ? M.figuraTiempo(palo) : 'negra'; fig.title = 'Cada bpm es una ' + fig.textContent + ', como en cualquier metrónomo'; }
     pintarMarcasBpm();
   }
 
@@ -380,7 +393,8 @@
     if (!destelloEl || !destelloEl.animate) return;
     const suave = pocoMovimiento && pocoMovimiento.matches;
     const pico = (d.dataset.f === 'fuerte' ? 1 : 0.65) * (suave ? 0.5 : 1);
-    const dur = Math.min(600, Math.max(180, 60000 / Motor.estado().bpm * 0.9));
+    const est = Motor.estado();
+    const dur = Math.min(600, Math.max(180, 60000 / (est.bpm * porTiempo(est.palo)) * 0.9));
     numEl.textContent = d.textContent;
     destelloEl.animate([{ opacity: pico }, { opacity: 0 }], { duration: dur, easing: 'ease-out' });
     numEl.animate(suave ? [{ opacity: 1 }, { opacity: 0 }]
@@ -587,7 +601,7 @@
     const cfg = (info(e.palo).jaleos) || { minCompases: 4 };
     const q = 1 - Math.pow(1 - m.jaleos.probabilidad, m.jaleos.pasos.length);
     const cada = Math.round(cfg.minCompases + 1 / q - 1);
-    const seg = Math.round(cada * (m.pulsosPorCompas || 4) * 60 / (e.bpm || 120));
+    const seg = Math.round(cada * (m.pulsosPorCompas || 4) * 60 / ((e.bpm || 120) * porTiempo(e.palo)));
     av.append('Salen de vez en cuando: uno cada ' + cada + ' compases más o menos (unos ' + seg + ' s).' +
       (el && !el.tomas ? ' Aún no hay jaleos grabados, así que no sonará ninguno.' : ''));
   }

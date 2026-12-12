@@ -240,22 +240,37 @@
   function borrar(nombre) {
     const todas = guardadas(); delete todas[nombre]; localStorage.setItem(CLAVE, JSON.stringify(todas));
   }
+  // 12-dic: bpm estándar (rumba en blancas, tanguillos y zapateado en negra con puntillo). Las secuencias
+  // guardadas antes (navegador, web o enlace) contaban pulsos de la rejilla y no llevan tempo: 2;
+  // se pasan al abrirlas para que suenen igual que antes.
+  const TEMPO = 2;
+  function aTempoEstandar(t) {
+    if (!t || t.tempo === TEMPO) return t;
+    const M = global.FlamencoMarcajes;
+    const u = (M && M.pulsosPorTiempo) ? M.pulsosPorTiempo(t.palo) : 1;
+    const c = Object.assign({}, t, { tempo: TEMPO });
+    if (u > 1) {
+      if (c.bpm) c.bpm = Math.round(c.bpm / u);
+      if (c.bpmFinal) c.bpmFinal = Math.round(c.bpmFinal / u);
+    }
+    return c;
+  }
   // Para compartir por enlace: #sec=<base64 de JSON>
   function aEnlace(tramos) {
-    const json = JSON.stringify(tramos.map(t => [t.palo, t.marcaje, t.bpm, t.bpmFinal || 0, t.duracion, t.unidad, t.nombre || '']));
+    const json = JSON.stringify(tramos.map(t => [t.palo, t.marcaje, t.bpm, t.bpmFinal || 0, t.duracion, t.unidad, t.nombre || '', TEMPO]));
     return '#sec=' + btoa(unescape(encodeURIComponent(json)));
   }
   function deEnlace(hash) {
     const m = /#sec=([^&]+)/.exec(hash || '');
     if (!m) return null;
     try {
-      return JSON.parse(decodeURIComponent(escape(atob(m[1])))).map(a => tramo({
-        palo: a[0], marcaje: a[1], bpm: a[2], bpmFinal: a[3] || null, duracion: a[4], unidad: a[5], nombre: a[6],
-      }));
+      return JSON.parse(decodeURIComponent(escape(atob(m[1])))).map(a => tramo(aTempoEstandar({
+        palo: a[0], marcaje: a[1], bpm: a[2], bpmFinal: a[3] || null, duracion: a[4], unidad: a[5], nombre: a[6], tempo: a[7],
+      })));
     } catch (e) { return null; }
   }
 
-  global.Secuencia = { tramo, segundosDe, formatoTiempo, crearSecuenciador, guardadas, guardar, borrar, aEnlace, deEnlace };
+  global.Secuencia = { tramo, segundosDe, formatoTiempo, crearSecuenciador, guardadas, guardar, borrar, aEnlace, deEnlace, aTempoEstandar, TEMPO };
 })(typeof window !== 'undefined' ? window : globalThis);
 /*
  * Interfaz del modo secuencia. Uso:
@@ -449,7 +464,7 @@
       if (origen === 'web') { fila = deLaWeb.find(x => x.id === clave); t = fila && fila.tramos; }
       else t = S.guardadas()[clave];
       if (!t) return;
-      tramos = t.map(S.tramo);
+      tramos = t.map(x => S.tramo(S.aTempoEstandar(x)));
       abierta = fila ? { origen, nombre: fila.nombre, id: fila.id, fila } : { origen, nombre: clave };
       e.target.value = ''; cerrarSecuencia(); pintarLista(); seq.setTramos(tramos); pintarMias(); mostrarEditor(true);
     };
@@ -458,7 +473,7 @@
       const ajena = abierta && abierta.origen === 'web' && abierta.fila && !esMia(abierta.fila);
       const n = prompt('Nombre para esta secuencia:', abierta ? abierta.nombre + (ajena ? ' (copia)' : '') : ''); if (!n) return;
       const limpios = tramos.map(t => ({ nombre: t.nombre || '', palo: t.palo, marcaje: t.marcaje, bpm: t.bpm,
-        bpmFinal: t.bpmFinal || null, duracion: t.duracion, unidad: t.unidad }));
+        bpmFinal: t.bpmFinal || null, duracion: t.duracion, unidad: t.unidad, tempo: S.TEMPO }));
       if (yo) {
         try { await nube.guardar(n, limpios); abierta = { origen: 'web', nombre: n }; await refrescarNube(); }
         catch (e) { const m = e.message || String(e); alert(/^Límite/.test(m) ? m : 'No se pudo guardar en la web: ' + m); }
@@ -602,11 +617,14 @@
     return { palos, marcajes };
   }
 
-  // Pulsos por compás: del marcaje (pulsosPorCompas) si existe, si no por palo.
+  // Tiempos de metrónomo por compás (los bpm cuentan tiempos): pulsos del marcaje (pulsosPorCompas)
+  // o del palo, entre los pulsos que caben en un tiempo (2 en rumba, 3 en tanguillos y zapateado).
   function pulsos(palo) {
-    const l = (window.FlamencoMarcajes || {})[palo];
+    const F = window.FlamencoMarcajes || {};
+    const l = F[palo];
     const m = Array.isArray(l) && l.find(x => x.pulsosPorCompas);
-    return (m && m.pulsosPorCompas) || TIEMPOS[palo] || 4;
+    const u = F.pulsosPorTiempo ? F.pulsosPorTiempo(palo) : 1;
+    return ((m && m.pulsosPorCompas) || TIEMPOS[palo] || 4) / u;
   }
 
   function adaptar(M) {
