@@ -22,9 +22,24 @@
   // Clave pública (anon): segura en el navegador; las reglas de la base de datos deciden quién sube y borra.
   const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRmeG51ZGZvbHZ0bGJrb3lweGF2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI5NTk0NDAsImV4cCI6MjEwODUzNTQ0MH0.hdorCO3yrXRBRZ-B-P_caZwDVW1gW1-5QJ0a7C_rvig';
   const BUCKET = 'jaleos';
+  // Las tres webs del metrónomo (flamenco, latino, autor) comparten Supabase: cada fila lleva su web
+  // (supabase/webs.sql). Si ese SQL aún no se ha ejecutado, el flamenco funciona como antes y las otras
+  // webs no usan la nube (todo queda en el navegador) para no mezclar sus datos con los del flamenco.
+  const WEB = 'flamenco';
+  let sinColumnaWeb = false;
+  const faltaWeb = e => !!e && (e.code === '42703' || e.code === 'PGRST204' || e.code === '42P10' || /\bweb\b/.test(e.message || ''));
+  async function consultar(conWeb, sinWeb) {
+    if (!sinColumnaWeb) {
+      const r = await conWeb();
+      if (!faltaWeb(r.error)) return r;
+      sinColumnaWeb = true;
+    }
+    if (WEB !== 'flamenco') return { data: null, error: new Error('La nube de esta web aún no está preparada (falta supabase/webs.sql). Se guarda en tu navegador.'), preparando: true };
+    return sinWeb();
+  }
 
   const sb = window.supabase && window.supabase.createClient
-    ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { storageKey: 'metronomo-flamenco-auth' } })
+    ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { storageKey: 'metronomo-flamenco-auth' } })   // misma sesión en las tres webs (mismo dominio)
     : null;
 
   // PCM mono -> WAV 16 bits
@@ -78,7 +93,10 @@
     disponible: !!sb,
     async listar() {
       if (!sb) return [];
-      const { data, error } = await sb.from('jaleos').select('*').order('creado');
+      const { data, error, preparando } = await consultar(
+        () => sb.from('jaleos').select('*').eq('web', WEB).order('creado'),
+        () => sb.from('jaleos').select('*').order('creado'));
+      if (preparando) return [];
       if (error) throw error;
       await API.admins();
       // el instrumento va en la carpeta del archivo: 123.wav (jaleo), palmaClara/123.wav, <usuario>/palmaClara/123.wav
@@ -123,7 +141,8 @@
     },
     // Cuánto lleva guardado quien ha entrado: {admin, usuarios, marcajes, secuencias, audios: {instrumento: n}}
     async cuentas() {
-      const r = await sb.rpc('metronomo_mis_cuentas');
+      let r = await sb.rpc('metronomo_mis_cuentas', { p_web: WEB });
+      if (r.error && WEB === 'flamenco') r = await sb.rpc('metronomo_mis_cuentas');
       return r.error ? null : r.data;
     },
     LIMITES: { usuarios: 200, audios: 2, marcajes: 20, secuencias: 20 },
@@ -150,7 +169,8 @@
       const ruta = `${yo.id}/${instrumento || 'jaleo'}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.wav`;
       const up = await sb.storage.from(BUCKET).upload(ruta, aWav(pcm, sr), { contentType: 'audio/wav' });
       if (up.error) throw up.error;
-      const { error } = await sb.from('jaleos').insert({ texto, ruta, duracion: +(pcm.length / sr).toFixed(2), autor: yo.id, autor_nombre: yo.nombre });
+      const fila = { texto, ruta, duracion: +(pcm.length / sr).toFixed(2), autor: yo.id, autor_nombre: yo.nombre };
+      const { error } = await consultar(() => sb.from('jaleos').insert(Object.assign({ web: WEB }, fila)), () => sb.from('jaleos').insert(fila));
       if (error) { await sb.storage.from(BUCKET).remove([ruta]); throw error; }
     },
     async borrar(j) {
@@ -162,7 +182,7 @@
     },
     // Solo autor: borra del almacén los .wav que ya no están en la tabla (restos de borrados antiguos)
     async limpiarHuerfanos() {
-      const { data: filas, error } = await sb.from('jaleos').select('ruta');
+      const { data: filas, error } = await sb.from('jaleos').select('ruta');   // todas las webs: el almacén es común
       if (error) throw error;
       const usadas = new Set(filas.map(f => f.ruta)), sobran = [];
       const raiz = await sb.storage.from(BUCKET).list('', { limit: 1000 });
@@ -176,7 +196,7 @@
       if (sobran.length) { const rm = await sb.storage.from(BUCKET).remove(sobran); if (rm.error) throw rm.error; }
       return sobran;
     },
-    _aWav: aWav, _encoger: encoger, MAX_BYTES
+    _aWav: aWav, _encoger: encoger, MAX_BYTES, WEB
   };
   window.JaleosNube = API;
 
@@ -186,7 +206,10 @@
     esAdmin: API.esAdmin,
     async listar() {
       if (!sb) return [];
-      const { data, error } = await sb.from('metronomo_secuencias').select('*').order('nombre');
+      const { data, error, preparando } = await consultar(
+        () => sb.from('metronomo_secuencias').select('*').eq('web', WEB).order('nombre'),
+        () => sb.from('metronomo_secuencias').select('*').order('nombre'));
+      if (preparando) return [];
       if (error) throw error;
       await API.admins();
       return data || [];
@@ -194,15 +217,17 @@
     async guardar(nombre, tramos) {
       const yo = await API.yo();
       if (!yo) throw new Error('Entra con Google para guardar en la web');
-      const { error } = await sb.from('metronomo_secuencias')
-        .upsert({ nombre, tramos, autor: yo.id, autor_nombre: yo.nombre, actualizado: new Date().toISOString() }, { onConflict: 'autor,nombre' });
+      const fila = { nombre, tramos, autor: yo.id, autor_nombre: yo.nombre, actualizado: new Date().toISOString() };
+      const { error } = await consultar(
+        () => sb.from('metronomo_secuencias').upsert(Object.assign({ web: WEB }, fila), { onConflict: 'autor,web,nombre' }),
+        () => sb.from('metronomo_secuencias').upsert(fila, { onConflict: 'autor,nombre' }));
       if (error) throw error;
     },
     // s: fila de listar() (o el nombre, para las tuyas)
     async borrar(s) {
       let q = sb.from('metronomo_secuencias').delete();
       if (s && s.id) q = q.eq('id', s.id);
-      else { const yo = await API.yo(); q = q.eq('nombre', s).eq('autor', yo && yo.id); }
+      else { const yo = await API.yo(); q = q.eq('nombre', s).eq('autor', yo && yo.id); if (!sinColumnaWeb) q = q.eq('web', WEB); }
       const { data, error } = await q.select('id');
       if (error) throw error;
       if (!data || !data.length) throw new Error('Solo puedes borrar lo que has guardado tú');
@@ -216,7 +241,10 @@
     esAdmin: API.esAdmin,
     async listar() {
       if (!sb) return [];
-      const { data, error } = await sb.from('metronomo_marcajes').select('clave,datos,autor,autor_nombre').order('nombre');
+      const { data, error, preparando } = await consultar(
+        () => sb.from('metronomo_marcajes').select('clave,datos,autor,autor_nombre').eq('web', WEB).order('nombre'),
+        () => sb.from('metronomo_marcajes').select('clave,datos,autor,autor_nombre').order('nombre'));
+      if (preparando) return [];
       if (error) throw error;
       await API.admins();
       return (data || []).map(r => Object.assign({}, r.datos, { id: r.clave, autor: r.autor || null, autorNombre: r.autor_nombre || '', oficial: API.esOficial(r) }));
@@ -225,8 +253,10 @@
       const yo = await API.yo();
       if (!yo) throw new Error('Entra con Google para guardar en la web');
       const datos = Object.assign({}, m); delete datos.autor; delete datos.autorNombre; delete datos.oficial; delete datos.origen;
-      const { error } = await sb.from('metronomo_marcajes')
-        .upsert({ clave: m.id, palo: m.palo, nombre: m.nombre, datos, autor: yo.id, autor_nombre: yo.nombre, actualizado: new Date().toISOString() }, { onConflict: 'clave' });
+      const fila = { clave: m.id, palo: m.palo, nombre: m.nombre, datos, autor: yo.id, autor_nombre: yo.nombre, actualizado: new Date().toISOString() };
+      const { error } = await consultar(
+        () => sb.from('metronomo_marcajes').upsert(Object.assign({ web: WEB }, fila), { onConflict: 'clave' }),
+        () => sb.from('metronomo_marcajes').upsert(fila, { onConflict: 'clave' }));
       if (error) throw error;
     },
     async borrar(clave) {
