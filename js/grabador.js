@@ -170,6 +170,8 @@
     INSTR.forEach(i => {
       const tomas = tomasBase(i.id);
       let e = eleccion[i.id] || 'auto';
+      // Jaleos: siempre todas las grabadas, una distinta cada vez (antes 'auto' dejaba solo la primera)
+      if (i.id === 'jaleo') e = 'todas';
       let usar;
       if (e === 'sintetico' || e === 'serie-turnar') usar = [];
       else if (e === 'todas') usar = tomas;
