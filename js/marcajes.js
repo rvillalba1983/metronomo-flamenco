@@ -14,7 +14,13 @@
  *
  * Metadatos de cada palo (no enumerables, no salen en Object.keys):
  *   FlamencoMarcajes.info[palo] = { nombre, estado: 'listo'|'borrador', bpm: {min, max, defecto}, cuenta, nota }
- *   bpm = pulsos por minuto (en tangos, negras; en palos de 12, cada tiempo de los 12).
+ *   bpm = tiempos por minuto como en cualquier metrónomo (12-dic, Lito: «ajustes de tempo genéricos»):
+ *   el tiempo es la figura que marca un metrónomo normal con la escritura habitual del palo.
+ *   Compases de 4 (tangos, tientos…): negra. Palos de 12 y de 3: cada tiempo de la cuenta (negra).
+ *   Rumba: blanca (2 por compás de 4; rumba a 88 en otro metrónomo = 88 aquí).
+ *   Tanguillos y zapateado (6/8): negra con puntillo (2 por compás de 6).
+ *   info[palo].pulsosPorTiempo (por defecto 1) = pulsos de la rejilla que caben en un tiempo;
+ *   el motor suena a bpm × pulsosPorTiempo pulsos por minuto. FlamencoMarcajes.pulsosPorTiempo(palo).
  *
  * Notación de los patrones (solo en este archivo, se convierte a números al cargar):
  *   X = 1 (acento)   x = 0.7   o = 0.4 (suave)   . = silencio   espacios y | se ignoran
@@ -1159,9 +1165,9 @@
       seguiriyas: { nombre: 'Seguiriya',  estado: 'listo',    cuenta: 12, bpm: { min: 90,  max: 200, defecto: 130 },
                     nota: 'Escrita en 12 corcheas iguales; en la práctica los golpes largos se estiran un poco.' },
       fandangos:  { nombre: 'Fandangos',  estado: 'listo',    cuenta: 12, bpm: { min: 120, max: 220, defecto: 160 } },
-      rumba:            { nombre: 'Rumba',               estado: 'listo', grupo: 'mas',   cuenta: 4,  bpm: { min: 80,  max: 150, defecto: 110 } },
+      rumba:            { nombre: 'Rumba',               estado: 'listo', grupo: 'mas',   cuenta: 4,  bpm: { min: 40,  max: 120, defecto: 60 },  pulsosPorTiempo: 2, tiempo: 'blanca' },
       sevillanas:       { nombre: 'Sevillanas',          estado: 'listo', grupo: 'mas',   cuenta: 3,  bpm: { min: 150, max: 230, defecto: 190 } },
-      tanguillos:       { nombre: 'Tanguillos',          estado: 'listo', grupo: 'mas',   cuenta: 6,  bpm: { min: 150, max: 270, defecto: 210 } },
+      tanguillos:       { nombre: 'Tanguillos',          estado: 'listo', grupo: 'mas',   cuenta: 6,  bpm: { min: 50,  max: 90,  defecto: 70 },  pulsosPorTiempo: 3, tiempo: 'negra con puntillo' },
       soleaPorBulerias: { nombre: 'Soleá por bulerías',  estado: 'listo', grupo: 'mas',   cuenta: 12, bpm: { min: 120, max: 200, defecto: 150 } },
       guajiras:         { nombre: 'Guajiras',            estado: 'listo', grupo: 'mas',   cuenta: 12, bpm: { min: 110, max: 200, defecto: 150 } },
       farruca:          { nombre: 'Farruca',             estado: 'listo', grupo: 'mas',   cuenta: 4,  bpm: { min: 60,  max: 130, defecto: 90 } },
@@ -1171,7 +1177,7 @@
                           nota: 'Palo seco, sin guitarra: los nudillos hacen de martillo sobre el yunque.' },
       peteneras:        { nombre: 'Peteneras',           estado: 'listo', grupo: 'raros', cuenta: 12, bpm: { min: 80,  max: 160, defecto: 110 } },
       colombianas:      { nombre: 'Colombianas',         estado: 'listo', grupo: 'raros', cuenta: 4,  bpm: { min: 80,  max: 140, defecto: 110 } },
-      zapateado:        { nombre: 'Zapateado',           estado: 'listo', grupo: 'raros', cuenta: 6,  bpm: { min: 140, max: 260, defecto: 190 } },
+      zapateado:        { nombre: 'Zapateado',           estado: 'listo', grupo: 'raros', cuenta: 6,  bpm: { min: 45,  max: 90,  defecto: 65 },  pulsosPorTiempo: 3, tiempo: 'negra con puntillo' },
       milonga:          { nombre: 'Milonga',             estado: 'listo', grupo: 'raros', cuenta: 4,  bpm: { min: 60,  max: 120, defecto: 85 } },
       mariana:          { nombre: 'Mariana',             estado: 'listo', grupo: 'raros', cuenta: 4,  bpm: { min: 60,  max: 120, defecto: 85 } },
       verdiales:        { nombre: 'Verdiales',           estado: 'listo', grupo: 'raros', cuenta: 3,  bpm: { min: 170, max: 260, defecto: 210 } },
@@ -1200,6 +1206,12 @@
                           nota: 'La zambra del Sacromonte, de aire oriental.' },
     },
   });
+
+  // Pulsos de la rejilla por cada tiempo del metrónomo (ver arriba) y nombre de esa figura
+  Object.defineProperty(FlamencoMarcajes, 'pulsosPorTiempo', { enumerable: false,
+    value: palo => { const i = FlamencoMarcajes.info[palo]; return (i && i.pulsosPorTiempo) || 1; } });
+  Object.defineProperty(FlamencoMarcajes, 'figuraTiempo', { enumerable: false,
+    value: palo => { const i = FlamencoMarcajes.info[palo]; return (i && i.tiempo) || 'negra'; } });
 
   // ---------- Solo palmas y solo cajón (11-dic, pedido de Lito) ----------
   // Se generan para cada palo a partir de sus acentos: el acento principal (el 1 si lo hay, si no el

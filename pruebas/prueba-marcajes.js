@@ -1,5 +1,5 @@
 // Prueba cada marcaje por separado a velocidad mínima, normal y máxima de su palo (y a 400).
-// Uso: python3 -m http.server 8765 &  →  node pruebas/prueba-marcajes.js [navegadores=3]
+// Uso: python3 -m http.server 8765 &  →  node pruebas/prueba-marcajes.js [navegadores=3]   (PALOS=rumba,tangos para solo esos)
 // Requiere playwright. Cada navegador en su propia instancia (las pestañas ocultas no pintan).
 const { chromium } = require('playwright'); const fs = require('fs');
 const PAR = +process.argv[2] || 3, URL = 'http://localhost:8765/';
@@ -9,12 +9,13 @@ const ARGS = ['--autoplay-policy=no-user-gesture-required', '--disable-backgroun
   const trabajos = await p0.evaluate(() => Object.keys(FlamencoMarcajes).flatMap(p => {
     const b = FlamencoMarcajes.info[p].bpm, m = FlamencoMarcajes[p][0];
     return FlamencoMarcajes[p].filter(x => !x.propio && !x.soloSecuencia).flatMap(x =>
-      [b.min, b.defecto, b.max, 400].map(bpm => {
-        const compas = 60 / bpm * x.pulsosPorCompas;
+      [b.min, b.defecto, b.max, Math.round(400 / FlamencoMarcajes.pulsosPorTiempo(p))].map(bpm => {
+        const compas = 60 / (bpm * FlamencoMarcajes.pulsosPorTiempo(p)) * x.pulsosPorCompas;
         return [p, x.id, bpm, Math.min(9, Math.max(2.5, compas * 3.2))];
       }));
   }));
   await b0.close();
+  if (process.env.PALOS) { const solo = process.env.PALOS.split(','); trabajos.splice(0, trabajos.length, ...trabajos.filter(t => solo.includes(t[0]))); }
   const sonda = fs.readFileSync(__dirname + '/sonda-ritmo.js', 'utf8'); const res = []; let i = 0;
   async function trabajador() {
     const b = await chromium.launch({ args: ARGS });

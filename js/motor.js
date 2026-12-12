@@ -42,6 +42,14 @@
     return lista.find(m => m.id === actual.marcaje) || lista[0];
   }
 
+  // bpm = tiempos de metrónomo; en rumba (blancas) o tanguillos (negra con puntillo) un tiempo abarca
+  // varios pulsos de la rejilla. Un marcaje propio puede traer el suyo.
+  function porTiempo(m) {
+    if (m && m.pulsosPorTiempo) return m.pulsosPorTiempo;
+    const M = window.FlamencoMarcajes;
+    return (M && M.pulsosPorTiempo) ? M.pulsosPorTiempo(actual.palo) : 1;
+  }
+
   function crearReloj() {
     // Un Worker mantiene el ritmo aunque la pestaña pase a segundo plano.
     try {
@@ -96,7 +104,7 @@
       if (!perdido) cola.push(item);   // lo que ya pasó no hace falta pintarlo
       jaleoTx = null;
       if (oyentes.programado.length) emitir('programado', item);
-      siguiente += 60 / actual.bpm / sub;
+      siguiente += 60 / (actual.bpm * porTiempo(m)) / sub;
       paso++;
       if (paso >= total) { paso = 0; if (entrada) entrada = false; else compas++; }
     }
