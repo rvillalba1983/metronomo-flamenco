@@ -302,14 +302,16 @@
         <label>Palo <select class="sec-filtro">${opcionesDe(cfg.palos, paloActual())}</select></label>
         <label>Plantilla <select class="sec-plantilla"></select></label>
         <label>Mis secuencias <select class="sec-mias"></select></label>
-        <button type="button" class="sec-nueva">+ Nueva</button>
+        <div class="sec-botones">
+        <button type="button" class="sec-nueva">+ Nueva secuencia</button>
         <button type="button" class="sec-guardar">Guardar</button>
         <button type="button" class="sec-borrar" disabled title="Borrar la secuencia abierta">Borrar</button>
         <button type="button" class="sec-compartir">Copiar enlace</button>
+        </div>
       </div>
       <p class="sec-desc" hidden></p>
       <div class="sec-donde"></div>
-      <p class="sec-vacia">Elige una plantilla, abre una de tus secuencias o pulsa «+ Nueva» para crear una.</p>
+      <p class="sec-vacia">Elige una plantilla, abre una de tus secuencias o pulsa «+ Nueva secuencia» para crear una.</p>
       <div class="sec-editor" hidden>
       <ol class="sec-lista"></ol>
       <button type="button" class="sec-anadir">+ Añadir tramo</button>
@@ -355,14 +357,13 @@
       lista.innerHTML = tramos.map((t, k) => {
         const marc = (cfg.marcajes[t.palo] || {});
         return `<li data-k="${k}">
-          <input class="f-nombre" placeholder="Nombre (opcional)" value="${esc(t.nombre || '')}">
-          <select class="f-palo">${opcionesDe(cfg.palos, t.palo)}</select>
-          <select class="f-marcaje">${opcionesDe(marc, t.marcaje)}</select>
-          <span class="f-grupo"><input class="f-bpm" type="number" min="30" max="400" value="${t.bpm}"> bpm</span>
-          <span class="f-grupo">→ <input class="f-bpmfin" type="number" min="30" max="400" placeholder="igual" value="${t.bpmFinal || ''}" title="Velocidad al final del tramo (vacío = sin cambio)"></span>
-          <span class="f-grupo"><input class="f-dur" type="number" min="0.25" step="0.25" value="${t.duracion}">
-          <select class="f-unidad">${opcionesDe({ min: 'min', seg: 'seg', compases: 'compases' }, t.unidad)}</select></span>
-          <span class="f-botones"><button type="button" data-a="arriba" title="Subir">↑</button><button type="button" data-a="abajo" title="Bajar">↓</button><button type="button" data-a="dup" title="Duplicar">⧉</button><button type="button" data-a="quitar" title="Quitar">✕</button></span>
+          <div class="f-cab"><span class="f-num" aria-hidden="true">${k + 1}</span>
+          <input class="f-nombre" placeholder="Nombre (opcional)" aria-label="Nombre del tramo ${k + 1}" value="${esc(t.nombre || '')}">
+          <span class="f-botones"><button type="button" data-a="arriba" title="Subir" aria-label="Subir">↑</button><button type="button" data-a="abajo" title="Bajar" aria-label="Bajar">↓</button><button type="button" data-a="dup" title="Duplicar" aria-label="Duplicar">⧉</button><button type="button" data-a="quitar" title="Quitar" aria-label="Quitar">✕</button></span></div>
+          <label class="f-campo f-c-palo"><span>Palo</span><select class="f-palo">${opcionesDe(cfg.palos, t.palo)}</select></label>
+          <label class="f-campo f-c-marcaje"><span>Marcaje</span><select class="f-marcaje">${opcionesDe(marc, t.marcaje)}</select></label>
+          <div class="f-campo f-c-tempo"><span>Bpm (inicio → final)</span><div class="f-fila"><input class="f-bpm" type="number" inputmode="numeric" min="30" max="400" value="${t.bpm}" aria-label="Bpm al empezar"><span class="f-flecha" aria-hidden="true">→</span><input class="f-bpmfin" type="number" inputmode="numeric" min="30" max="400" placeholder="igual" value="${t.bpmFinal || ''}" aria-label="Bpm al final (vacío = igual)" title="Velocidad al final del tramo (vacío = sin cambio)"></div></div>
+          <div class="f-campo f-c-dur"><span>Duración</span><div class="f-fila"><input class="f-dur" type="number" inputmode="decimal" min="0.25" step="0.25" value="${t.duracion}" aria-label="Duración"><select class="f-unidad" aria-label="Unidad">${opcionesDe({ min: 'min', seg: 'seg', compases: 'compases' }, t.unidad)}</select></div></div>
         </li>`;
       }).join('');
       pintarTotal();
@@ -370,7 +371,7 @@
 
     function pintarTotal() {
       const total = tramos.reduce((s, t) => s + S.segundosDe(t, cfg.tiemposPorCompas(t.palo)), 0);
-      $('.sec-total').textContent = `${tramos.length} tramos · duración total ≈ ${S.formatoTiempo(total)}`;
+      $('.sec-total').textContent = `${tramos.length} ${tramos.length === 1 ? 'tramo' : 'tramos'} · duración total ≈ ${S.formatoTiempo(total)}`;
     }
 
     function leerFila(li) {
