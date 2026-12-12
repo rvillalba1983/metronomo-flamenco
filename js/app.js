@@ -202,9 +202,9 @@
     if (intervalos.length >= 2) {
       const m = intervalos.reduce((a, x) => a + x, 0) / intervalos.length;
       fijarBpm(60000 / m);
-      b.textContent = 'Tap ' + Math.round(60000 / m);
-    } else b.textContent = 'Tap…';
-    clearTimeout(tap.fin); tap.fin = setTimeout(() => { b.textContent = 'Tap'; }, 2200);
+      b.innerHTML = '<b>' + Math.round(60000 / m) + '</b><small>bpm · sigue</small>';
+    } else b.innerHTML = '<b>Tap…</b><small>otra vez</small>';
+    clearTimeout(tap.fin); tap.fin = setTimeout(() => { b.innerHTML = '<b>Tap</b><small>toca al ritmo</small>'; }, 2200);
   }
   $('#tap').addEventListener('pointerdown', e => { e.preventDefault(); tap(); });
   // Con teclado (Tab hasta el botón y Enter) también vale; la tecla T marca el tap desde cualquier sitio.

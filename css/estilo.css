@@ -549,3 +549,145 @@ button.sello{font-family:var(--display);padding:0}
 .segmentado button:hover{background:var(--cal)}
 .segmentado button[aria-checked="true"]{background:var(--almagra);color:#fff;box-shadow:inset 0 2px 4px rgba(0,0,0,.2)}
 .segmentado button:focus-visible{outline:2px solid var(--azul);outline-offset:1px}
+
+/* ==========================================================================
+   Revisión móvil (12-dic): tempo con el número junto al botón, Tap grande,
+   velocidades recomendadas en fila, opciones compactas, marcajes y filtros
+   más cortos y formulario de secuencias por tarjetas con etiquetas.
+   ========================================================================== */
+
+/* --- Tap: botón con número y texto de ayuda dentro --- */
+.ajustes .tap{display:inline-flex;flex-direction:column;gap:0;line-height:1.05}
+.ajustes .tap b{font-weight:800}
+.ajustes .tap small{font-size:.68rem;font-weight:600;opacity:.8;white-space:nowrap}
+.ajustes .tap.golpe small{opacity:1}
+
+/* La pista «↕ desliza» con su color (la regla .bpm span la apagaba) */
+.bpm span.pista-deslizar{color:var(--teja);font-size:.75rem}
+
+/* --- Secuencia: barra de elegir --- */
+#secuencia .sec-barra{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 12px;align-items:end;margin:0 0 8px}
+#secuencia .sec-barra > label{display:grid;gap:4px;font-size:.72rem;font-weight:700;color:var(--polvo);text-transform:uppercase;letter-spacing:.06em}
+#secuencia .sec-barra select{width:100%;min-height:42px;font-size:1rem;font-weight:500;text-transform:none;letter-spacing:0;border-radius:10px;padding:6px 10px}
+#secuencia .sec-botones{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+#secuencia .sec-donde{margin:2px 0 6px}
+#secuencia .sec-vacia{border:1.5px dashed var(--linea);border-radius:14px;padding:14px 16px;background:rgba(255,255,255,.5);font-style:normal;opacity:1;color:var(--polvo)}
+
+/* --- Secuencia: cada tramo es una tarjeta con sus campos etiquetados --- */
+#secuencia .sec-lista{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
+#secuencia .sec-lista li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.1fr) minmax(0,1.1fr);gap:8px 12px;
+  align-items:end;padding:10px 14px 14px;margin:0;border:1.5px solid var(--linea);border-radius:16px;background:#fff;box-shadow:0 2px 0 var(--cal-3)}
+#secuencia .sec-lista li.activo{border-color:var(--almagra);background:#fff;box-shadow:inset 0 0 0 1px var(--almagra),0 6px 16px rgba(0,0,0,.08)}
+#secuencia .f-cab{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-width:0}
+#secuencia .f-num{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--azul);color:#fff;
+  font:400 1rem/1 var(--display);font-variant-numeric:tabular-nums}
+#secuencia li.activo .f-num{background:var(--almagra)}
+#secuencia .f-cab .f-nombre{flex:1;min-width:0;width:auto;border:0;border-bottom:1.5px dashed var(--linea);border-radius:0;background:transparent;
+  padding:4px 2px;font:400 1.12rem/1.2 var(--display);color:var(--tinta)}
+#secuencia .f-cab .f-nombre:focus{outline:none;border-bottom-color:var(--almagra)}
+#secuencia .f-cab .f-botones{display:flex;gap:4px;flex:none}
+#secuencia .f-botones button{min-width:32px;min-height:32px;padding:0 8px}
+#secuencia .f-campo{display:grid;gap:3px;min-width:0;margin:0}
+#secuencia .f-campo > span{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--polvo)}
+#secuencia .f-campo select,#secuencia .f-campo input{width:100%;min-width:0;min-height:40px;border-radius:10px}
+#secuencia .f-fila{display:flex;align-items:center;gap:6px;min-width:0}
+#secuencia .f-fila > *{flex:1 1 0;min-width:0}
+#secuencia .f-fila .f-flecha{flex:none;color:var(--polvo);font-weight:700}
+#secuencia .f-fila .f-unidad{flex:1.4 1 0}
+#secuencia .f-bpm,#secuencia .f-bpmfin,#secuencia .f-dur{text-align:center;font-variant-numeric:tabular-nums}
+#secuencia .sec-anadir{border-style:dashed}
+#secuencia .sec-total{font-size:.9rem;color:var(--polvo);opacity:1}
+#secuencia .sec-controles label{display:inline-flex;align-items:center;gap:8px;min-height:40px;font-weight:600}
+#secuencia .sec-controles input[type=checkbox]{width:20px;height:20px;accent-color:var(--almagra)}
+
+/* --- Móvil en vertical --- */
+@media (max-width:560px){
+  /* El botón grande y la velocidad en la misma fila */
+  .mando{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 14px;align-items:center}
+  .mando .tempo{display:contents}
+  .mando .play{grid-column:1;grid-row:1}
+  .mando .bpm{grid-column:2;grid-row:1}
+  .mando .escala-bpm,.mando .ajustes,.mando .tap-ayuda,.mando .opciones-visual,.mando .opciones-extra{grid-column:1/-1}
+  /* La velocidad: número grande, figura al lado y la pista de deslizar debajo */
+  .bpm{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;row-gap:2px}
+  .bpm output{grid-row:1 / span 2;font-size:3.6rem}
+  .bpm > span:not(.pista-deslizar){align-self:end;font-size:.85rem;line-height:1.2}
+  .bpm .pista-deslizar{align-self:start;justify-self:start;margin:0}
+  .bpm.deslizable{margin:0;padding:6px 10px;border:1.5px dashed var(--linea);background:var(--cal)}
+  /* Velocidades recomendadas: una fila de botones en vez de banderines apilados */
+  .marcas-bpm{display:flex;flex-wrap:wrap;gap:6px;height:auto;margin:0 0 8px}
+  .marca-bpm{position:static;width:auto;height:auto;flex:none}
+  .marca-bpm::after{display:none}
+  .marca-bpm > span{position:static;display:inline-block;padding:6px 9px;font-size:.78rem}
+  /* ± en una fila de cuatro y el Tap debajo, ancho y alto para tocar con el dedo */
+  .ajustes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .ajustes button{min-width:0;min-height:44px;padding:6px 4px}
+  .ajustes .tap{grid-column:1/-1;margin:0;min-height:60px;border-width:2px;border-style:dashed;background:#fff;font-size:1.15rem}
+  .ajustes .tap.golpe{border-style:solid}
+  /* Modo visual y vibrar, lado a lado */
+  .opciones-visual{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .opciones-visual .conmutar{min-width:0;padding:6px 6px;font-size:.82rem;white-space:nowrap}
+  .opciones-visual .visual-ayuda{grid-column:1/-1;margin:0;font-size:.78rem}
+  .opciones-visual .conmutar:only-of-type{grid-column:1/-1}
+  /* Cuenta de entrada a todo lo ancho y retraso de la luz en una fila */
+  .opciones-extra{display:grid;gap:10px;margin-top:4px}
+  .cuenta-entrada{display:grid;gap:6px}
+  .cuenta-entrada .segmentado{display:grid;grid-template-columns:repeat(3,1fr)}
+  .cuenta-entrada .segmentado button{padding:4px 6px;min-height:38px}
+  .opciones-extra label{display:grid;grid-template-columns:auto 1fr auto;gap:10px}
+  .opciones-extra input[type=range]{width:100%}
+  .opciones-extra output{min-width:3.6em;text-align:right}
+  .opciones-extra .visual-ayuda{font-size:.78rem}
+  .leyenda-pulsos{font-size:.8rem;line-height:1.35}
+  /* Números de los pulsos legibles cuando hay pocos */
+  .pulsos.celdas:not(.muchos) .pulso{font-size:clamp(1.4rem,7vw,2rem)}
+  /* Filtros de marcajes: una fila que se desliza en vez de tres líneas */
+  .filtro-uso{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px 12px;padding:2px 18px 6px;scrollbar-width:none;scroll-padding:0 18px}
+  .filtro-uso::-webkit-scrollbar{display:none}
+  .filtro-uso button{flex:none;white-space:nowrap;min-height:38px}
+  /* Tarjetas de marcaje más cortas: la descripción en dos líneas salvo la elegida */
+  .marcajes{grid-template-columns:1fr;gap:8px}
+  .marcaje{padding:16px 14px 12px;gap:4px}
+  .marcaje h3{font-size:1.15rem}
+  .marcaje p{font-size:.86rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .marcaje[aria-pressed="true"] p{display:block}
+  /* Secuencia */
+  #secuencia .sec-barra{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+  #secuencia .sec-barra > label:nth-of-type(3){grid-column:1/-1}
+  #secuencia .sec-botones{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  #secuencia .sec-botones .sec-nueva{grid-column:1/-1;min-height:46px}
+  #secuencia .sec-botones button{padding:8px 6px;min-width:0;font-size:.88rem;white-space:nowrap}
+  #secuencia .sec-lista li{grid-template-columns:1fr 1fr;padding:10px 12px 12px}
+  #secuencia .f-c-palo,#secuencia .f-c-marcaje{grid-column:1/-1}
+  #secuencia .f-botones button{min-width:30px;min-height:30px;padding:0 6px}
+  #secuencia .sec-controles{display:grid;grid-template-columns:1fr auto auto;gap:8px}
+  #secuencia .sec-controles .sec-play{min-height:50px;font-size:1rem}
+  #secuencia .sec-controles .sec-ant,#secuencia .sec-controles .sec-sig{min-height:50px;min-width:50px;padding:0}
+  #secuencia .sec-controles label{grid-column:1/-1}
+  /* Mandos de la secuencia en el visor: a todo lo ancho y más fáciles de tocar */
+  .sec-estado .sec-mini{display:grid;grid-template-columns:1fr 1.8fr 1fr 1fr 1fr;width:100%;gap:6px}
+  .sec-estado .sec-mini button{min-height:40px;padding:4px}
+  .sec-estado .sec-mini .sec-p-cerrar{padding:4px}
+}
+@media (max-width:560px) and (pointer:coarse){
+  /* En el móvil el Tap ya lleva su explicación dentro */
+  .tap-ayuda{display:none}
+}
+
+/* --- Móvil en horizontal: mandos a la derecha más ordenados --- */
+@media (orientation:landscape) and (max-height:520px){
+  .tablao .ajustes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .tablao .ajustes button{min-width:0;padding:4px}
+  .tablao .ajustes .tap{grid-column:1/-1;margin:0;min-height:48px;border-width:2px;border-style:dashed}
+  .tablao .ajustes .tap.golpe{border-style:solid}
+  .tablao .mando{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 12px}
+  .tablao .mando .tempo{display:contents}
+  .tablao .mando .play{grid-column:1;grid-row:1;align-self:center}
+  .tablao .mando .bpm{grid-column:2;grid-row:1;display:grid;grid-template-columns:auto 1fr;column-gap:6px;align-items:center;margin:0;padding:2px 6px}
+  .tablao .mando .bpm output{grid-row:1 / span 2}
+  .tablao .mando .bpm > span{font-size:.75rem}
+  .tablao .mando .bpm .pista-deslizar{margin:0;justify-self:start;padding:0 6px;font-size:.68rem}
+  .tablao .mando .escala-bpm,.tablao .mando .ajustes,.tablao .mando .opciones-visual{grid-column:1/-1}
+  .tablao .opciones-visual{display:grid;grid-template-columns:1fr;gap:6px}
+  .tablao .opciones-visual .conmutar{min-width:0;padding:4px 6px;font-size:.82rem;min-height:34px;white-space:nowrap}
+}
