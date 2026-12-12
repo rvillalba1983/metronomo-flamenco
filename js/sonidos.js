@@ -234,11 +234,27 @@
 
   // Grabaciones en crudo ({pcm: Float32Array, sr, texto}) que llegan antes o después de init.
   const crudas = {};
+  // Grabaciones propias a volumen parejo: se sube la toma hasta que su pico llegue a 0.9
+  // (como mucho x8, para no levantar el ruido de fondo). Las que ya vienen fuertes no se tocan.
+  function normalizar(b) {
+    let pico = 0;
+    for (let c = 0; c < b.numberOfChannels; c++) {
+      const d = b.getChannelData(c);
+      for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > pico) pico = a; }
+    }
+    const k = pico > 0 ? Math.min(8, 0.9 / pico) : 1;
+    if (k > 1.05) for (let c = 0; c < b.numberOfChannels; c++) {
+      const d = b.getChannelData(c);
+      for (let i = 0; i < d.length; i++) d[i] *= k;
+    }
+    return b;
+  }
   function convertirCrudas(nombre) {
     if (!ctx || !crudas[nombre]) return;
     muestras[nombre] = crudas[nombre].map(c => {
       const b = ctx.createBuffer(1, c.pcm.length, c.sr);
       b.copyToChannel(c.pcm, 0);
+      normalizar(b);
       b.texto = c.texto;
       return b;
     });
@@ -271,18 +287,31 @@
 
   // ---------- API pública ----------
   const API = {
+    // ajustes de la cadena de salida (se leen en init)
+    potencia: { refuerzoDb: 10, codo: 0.5 },
     NOMBRES: NOMBRES.slice(),
     JALEOS: JALEOS.slice(),
 
     init(audioCtx, destino) {
       ctx = audioCtx;
+      // Cadena de salida pensada para altavoces de móvil: los golpes son muy cortos (mucho pico,
+      // poca energía) y sonaban bajos. Se refuerza la señal y un recorte suave (tanh) redondea
+      // solo la punta de cada golpe, que dura milisegundos: sube el volumen percibido ~10 dB,
+      // nunca pasa de 1 (no satura) y apenas toca los acentos. Un compresor/limitador clásico
+      // aplastaba la diferencia entre golpe fuerte y flojo, por eso no se usa.
       salida = ctx.createGain();
-      salida.gain.value = 0.7;
-      // compresor suave para que palmas y cajón no saturen al sumarse
-      const comp = ctx.createDynamicsCompressor();
-      comp.threshold.value = -4; comp.ratio.value = 3;   // solo evita saturar; no aplasta los acentos
-      comp.attack.value = 0.002; comp.release.value = 0.1;
-      salida.connect(comp).connect(destino || ctx.destination);
+      salida.gain.value = 1;
+      const P = API.potencia;
+      const refuerzo = ctx.createGain();
+      refuerzo.gain.value = Math.pow(10, P.refuerzoDb / 20) / 2;   // /2: la curva cubre de -2 a 2
+      const suave = ctx.createWaveShaper();
+      const curva = new Float32Array(4097);
+      for (let i = 0; i < curva.length; i++) {
+        const x = (i / 2048 - 1) * 2, ax = Math.abs(x), c = P.codo;
+        curva[i] = ax < c ? x : Math.sign(x) * (c + (1 - c) * Math.tanh((ax - c) / (1 - c)));
+      }
+      suave.curve = curva;
+      salida.connect(refuerzo).connect(suave).connect(destino || ctx.destination);
       ruido = crearRuido();
       NOMBRES.forEach(n => {
         buses[n] = ctx.createGain();
@@ -329,7 +358,7 @@
       const lista = Array.isArray(urls) ? urls : [urls];
       muestras[nombre] = await Promise.all(lista.map(async u => {
         const r = await fetch(u);
-        return ctx.decodeAudioData(await r.arrayBuffer());
+        return normalizar(await ctx.decodeAudioData(await r.arrayBuffer()));
       }));
     },
 
