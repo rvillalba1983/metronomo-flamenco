@@ -488,6 +488,7 @@ I18N.add({
 "y remate. Cada sección sale con su nombre en el visor.": "そしてremate 。各セクションの名前がディスプレイに表示されます。",
 "{0} compases y remate": "{0}バーとremate",
 "{0} compás": "{0} compás",
+"{0} golpes/min": "{0}拍/ min",
 "{0} ms": "{0} ms",
 "{0} s · viene con la web": "{0} s · サイトに付属",
 "{0} tramo · duración total ≈ {1}:{2}": "{0}セクション · 全長 ≈ {1} : {2}",
