@@ -1,8 +1,0 @@
-<!DOCTYPE html><html><body><script>
-parent.postMessage({puente:'listo'}, '*');
-addEventListener('message', async e => {
-  if (!e.data || !e.data.pedir) return;
-  const buf = await (await fetch(e.data.pedir)).arrayBuffer();
-  e.source.postMessage({__vid:1, name:e.data.nombre, buf}, e.origin, [buf]);
-});
-</script></body></html>
