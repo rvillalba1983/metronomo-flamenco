@@ -26,7 +26,7 @@ Es una PWA: en Chrome, Edge o Android aparece «Instalar app» (y en iPhone, Com
 | `js/motor.js` | Planificador de compás sobre el reloj de Web Audio |
 | `js/sonidos.js` | Sonidos sintetizados (se pueden cambiar por grabaciones con `cargarMuestra`) |
 | `js/marcajes.js` | Patrones por palo y jaleos |
-| `js/voz.js` y `voz/<idioma>.json` | Voz que cuenta: números 1-16 pregrabados por idioma (μ-law en base64, voz de Google Translate) y programados con el motor |
+| `js/voz.js` y `voz/<idioma>.json` | Voz que cuenta: números 1-16 pregrabados por idioma (μ-law en base64, voces masculinas de Microsoft Edge) y programados con el motor |
 | `js/grabador.js` | «Tus sonidos»: grabar o subir palmas, cajón, nudillos y jaleos, elegir cuál suena; se guarda en la web (si entra el autor) o en el navegador |
 | `js/nube.js` | Sonidos en Supabase (carpeta por instrumento en el bucket; sin carpeta = jaleo): lista pública, subida y borrado solo para el autor |
 | `supabase/jaleos.sql` | Tablas, bucket y permisos de los jaleos (se ejecuta una vez en el SQL Editor) |

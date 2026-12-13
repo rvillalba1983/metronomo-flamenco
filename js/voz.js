@@ -5,12 +5,12 @@
    API: window.VozCuenta { activo, idioma(), poner(bool), alCambiar(fn) } */
 (function () {
   'use strict';
-  const VERSION = 2;   // súbelo si se regeneran las voces
+  const VERSION = 3;   // súbelo si se regeneran las voces
   const CLAVE = 'metronomo-voz:' + (location.pathname.split('/').filter(Boolean)[0] || 'local');
   // Idiomas con voz pregrabada (voz/<código>.json). Los que no tienen cuentan con uno cercano.
-  const CON_VOZ = ['am', 'ar', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'eu', 'fi', 'fr', 'gl', 'gu', 'ha', 'he', 'hi', 'hu', 'id', 'it', 'ja', 'jv', 'kn', 'ko', 'ml', 'mr', 'ms', 'my', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'su', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'zh-TW', 'zh'];
-  // Google no tiene voz en estos: cuentan en el idioma más cercano que sus hablantes suelen conocer
-  const CERCANO = { fa: 'en', or: 'hi', bho: 'hi', mai: 'hi', sd: 'ur', ps: 'ur', uz: 'tr', az: 'tr', ceb: 'tl', yo: 'en', ig: 'en', zu: 'en' };
+  const CON_VOZ = ['am', 'ar', 'az', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'eu', 'fa', 'fi', 'fr', 'gl', 'gu', 'ha', 'he', 'hi', 'hu', 'id', 'ig', 'it', 'ja', 'jv', 'kn', 'ko', 'ml', 'mr', 'ms', 'my', 'ne', 'nl', 'no', 'pa', 'pl', 'ps', 'pt', 'ro', 'ru', 'su', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'uz', 'vi', 'yo', 'zh-TW', 'zh', 'zu'];
+  // Sin voz masculina en su idioma: cuentan en el más cercano que sus hablantes suelen conocer
+  const CERCANO = { or: 'hi', bho: 'hi', mai: 'hi', sd: 'ur', ceb: 'tl' };
   const pref = Object.assign({ activo: false }, (() => { try { return JSON.parse(localStorage.getItem(CLAVE) || '{}'); } catch (e) { return {}; } })());
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(pref)); } catch (e) {} };
 
