@@ -71,18 +71,16 @@
 
   // ---------- síntesis de cada instrumento ----------
 
-  // Nudillos sobre madera: golpe seco con dos resonancias de la tabla.
+  // Nudillos sobre madera: golpe seco con las resonancias de la tabla. Solo percusión, sin nota
+  // (13-dic, Lito): las resonancias son ruido filtrado, no senos afinados.
   function nudillo(t, vel, h, dest) {
-    const modos = [[620, 0.09], [1480, 0.05], [2900, 0.025]];
+    const modos = [[620, 0.05, 4], [1480, 0.035, 4], [2900, 0.02, 3]];
     const base = 1 + azar(0.06 * h);
-    modos.forEach(([f, dec], i) => {
-      const o = ctx.createOscillator();
-      o.type = 'sine';
-      o.frequency.setValueAtTime(f * base * 1.15, t);
-      o.frequency.exponentialRampToValueAtTime(f * base, t + 0.01);
-      const g = envolvente(t, vel * [0.7, 0.35, 0.15][i], 0.001, dec);
-      o.connect(g).connect(dest);
-      o.start(t); o.stop(t + dec + 0.05);
+    modos.forEach(([f, dec, q], i) => {
+      const n = fuenteRuido(t, dec + 0.02);
+      const bp = filtro('bandpass', f * base, q);
+      const g = envolvente(t, vel * [5.5, 2.8, 1.2][i], 0.001, dec);
+      n.connect(bp).connect(g).connect(dest);
     });
     // chasquido del contacto
     const n = fuenteRuido(t, 0.02);
@@ -97,7 +95,7 @@
     const o = ctx.createOscillator();
     o.type = 'sine';
     o.frequency.setValueAtTime(130 * base, t);
-    o.frequency.exponentialRampToValueAtTime(58 * base, t + 0.08);
+    o.frequency.exponentialRampToValueAtTime(45 * base, t + 0.3);
     const g = envolvente(t, vel * 1.0, 0.002, 0.32);
     o.connect(g).connect(dest);
     o.start(t); o.stop(t + 0.4);
@@ -105,6 +103,7 @@
     const o2 = ctx.createOscillator();
     o2.type = 'triangle';
     o2.frequency.setValueAtTime(210 * base, t);
+    o2.frequency.exponentialRampToValueAtTime(130 * base, t + 0.06);
     const g2 = envolvente(t, vel * 0.25, 0.001, 0.06);
     o2.connect(g2).connect(dest);
     o2.start(t); o2.stop(t + 0.1);
@@ -126,7 +125,7 @@
     const o = ctx.createOscillator();
     o.type = 'triangle';
     o.frequency.setValueAtTime(360 * base, t);
-    o.frequency.exponentialRampToValueAtTime(240 * base, t + 0.03);
+    o.frequency.exponentialRampToValueAtTime(200 * base, t + 0.05);
     const g = envolvente(t, vel * 0.45, 0.001, 0.05);
     o.connect(g).connect(dest);
     o.start(t); o.stop(t + 0.1);
