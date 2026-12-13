@@ -393,6 +393,8 @@
     getVolumen(nombre) { return volumenes[nombre]; },
     // GainNode de cada instrumento, para volumen y silencio desde la interfaz
     bus(nombre) { return buses[nombre]; },
+    // Nodo de salida general (la voz que cuenta se conecta aquí: pasa por el volumen general y el recorte)
+    destino() { return salida; },
     setVolumenGeneral(v) { if (salida) salida.gain.setTargetAtTime(v, ctx.currentTime, 0.02); },
   };
 
