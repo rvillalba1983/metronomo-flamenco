@@ -19,6 +19,9 @@
     palo: 'tangos', marcaje: {}, bpm: {}, humano: 0.4,
     sonidos: { nudillo: [true, 0.9], cajon: [true, 0.85], palmaClara: [true, 0.8], palmaSorda: [true, 0.9], jaleo: [false, 0.9] }
   }, JSON.parse(localStorage.getItem(GUARDADO) || '{}'));
+  // 13-dic (Lito): el retraso de la luz empieza en 0. Un valor guardado de antes (p. ej. 400 ms de una
+  // prueba con Bluetooth) descuadraba la luz con la voz que cuenta: se vuelve a 0 una sola vez.
+  if (!pref.retrasoLuzA0) { pref.retrasoLuz = 0; pref.retrasoLuzA0 = true; try { localStorage.setItem(GUARDADO, JSON.stringify(pref)); } catch (e) {} }
   // Antes el cajón tenía un solo volumen para grave y agudo: ahora va por separado
   if (pref.sonidos.cajon && !pref.sonidos.cajonBajo) { pref.sonidos.cajonBajo = pref.sonidos.cajon.slice(); pref.sonidos.cajonAgudo = pref.sonidos.cajon.slice(); }
   delete pref.sonidos.cajon;
