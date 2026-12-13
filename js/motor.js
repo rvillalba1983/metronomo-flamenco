@@ -112,15 +112,21 @@
 
   // Momento del reloj de audio que está sonando ahora mismo. getOutputTimestamp lo da exacto
   // (incluye la latencia real de la salida y no se desfasa con el tiempo); si no existe, se estima.
+  // Se toma la mayor de las dos estimaciones del navegador: en algunos móviles getOutputTimestamp
+  // no cuenta todo el retraso del altavoz y outputLatency sí (o al revés). Lo que falte se ajusta con
+  // «Retraso de la luz» (botón «Ajustar con toques»).
   function tiempoOido() {
+    const ahora = ctx.currentTime;
+    let lat = (ctx.outputLatency || 0) + (ctx.baseLatency || 0);
     if (ctx.getOutputTimestamp) {
       const ts = ctx.getOutputTimestamp();
       if (ts && ts.contextTime > 0 && ts.performanceTime > 0) {
-        return ts.contextTime + Math.max(0, performance.now() - ts.performanceTime) / 1000;
+        lat = Math.max(lat, ahora - (ts.contextTime + Math.max(0, performance.now() - ts.performanceTime) / 1000));
       }
     }
-    return ctx.currentTime - Math.min(0.3, (ctx.outputLatency || 0) + (ctx.baseLatency || 0));
+    return ahora - Math.min(0.5, Math.max(0, lat));
   }
+
 
   function dibujar() {
     if (!sonando) return;
@@ -138,6 +144,8 @@
     humano: 0.4,
     cuentaEntrada: 0,
     retrasoLuz: 0,
+    // Segundos de retraso de salida que el navegador declara (y que la luz ya descuenta)
+    latencia() { return ctx ? ctx.currentTime - tiempoOido() : 0; },
     on(ev, fn) { if (oyentes[ev]) oyentes[ev].push(fn); return Motor; },
     // opciones.ya: la velocidad cambia desde el próximo golpe sin esperar al compás siguiente
     // (deslizador, ± y Tap). Palo y marcaje siempre esperan al compás siguiente.

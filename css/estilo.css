@@ -332,14 +332,14 @@ input[type=range]{width:100%;accent-color:var(--almagra)}
    · Secundario: blanco con borde de cal (resto de acciones).
    · Peligro: blanco con borde y letra almagra (borrar, quitar).
    · Pequeño: misma forma, para iconos dentro de listas. */
-.ed-botones button,#secuencia button,.grabador .grabar,.grabador .subir,.tomas button,.ajustes button,.opciones-visual .conmutar,
+.ed-botones button,#secuencia button,.grabador .grabar,.grabador .subir,.tomas button,.ajustes button,.opciones-visual .conmutar,.calibrar,
 .editor-marcajes summary,.editar-marcaje,.sesion .sesion-btn{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;
   font:700 .95rem/1.2 var(--body);letter-spacing:0;padding:8px 18px;border-radius:999px;
   border:1.5px solid var(--linea);background:#fff;color:var(--tinta);cursor:pointer;
   box-shadow:0 1px 0 var(--cal-3);transition:background .12s,border-color .12s,color .12s,box-shadow .12s;text-decoration:none}
 .ed-botones button:hover:not(:disabled),#secuencia button:hover:not(:disabled),.grabador .subir:hover,.tomas button:hover,
-.ajustes button:hover,.opciones-visual .conmutar:hover,.editor-marcajes summary:hover,.editar-marcaje:hover,.sesion .sesion-btn:hover:not(:disabled){
+.ajustes button:hover,.opciones-visual .conmutar:hover,.calibrar:hover,.editor-marcajes summary:hover,.editar-marcaje:hover,.sesion .sesion-btn:hover:not(:disabled){
   border-color:var(--teja);background:var(--cal)}
 /* Principal */
 .ed-botones .ed-guardar,#secuencia .sec-guardar,#secuencia .sec-play,.grabador .grabar,.sesion:not(.dentro) .sesion-btn{
@@ -705,3 +705,13 @@ button.sello{font-family:var(--display);padding:0}
 /* Derecha a izquierda (árabe, urdu, persa): el compás y los controles de tiempo siguen de izquierda a derecha */
 [dir=rtl] .compas,[dir=rtl] .pulsos,[dir=rtl] .rejilla,[dir=rtl] .marcas-bpm,[dir=rtl] input[type=range],[dir=rtl] .ajustes,[dir=rtl] .bpm{direction:ltr}
 [dir=rtl] .marcaje{text-align:right}
+
+/* «Ajustar con toques» (calibrar.js) */
+.calibrar{margin-inline-start:8px;min-height:32px;padding:4px 12px;font-size:.85rem}
+.calibrar-capa{position:fixed;inset:0;z-index:1000;background:rgba(30,20,15,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.calibrar-caja{background:var(--cal,#fffaf2);border-radius:18px;padding:22px;max-width:420px;width:100%;text-align:center;display:grid;gap:14px}
+.calibrar-titulo{margin:0;font-size:1.1rem;font-weight:600}
+.calibrar-toque{min-height:180px;border-radius:16px;border:3px dashed var(--almagra,#a93226);background:#fff;font-size:1.4rem;font-weight:700;color:var(--almagra,#a93226);touch-action:manipulation}
+.calibrar-toque:active{background:var(--almagra,#a93226);color:#fff}
+.calibrar-estado{margin:0;min-height:1.2em;font-variant-numeric:tabular-nums}
+.calibrar-cerrar{justify-self:center}

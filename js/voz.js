@@ -118,8 +118,49 @@
     });
     return n;
   }
-  // n: números a velocidad normal; r: los mismos dichos más deprisa (sin cambiar el tono) para tempos rápidos
-  function decodificar(json) { return { n: aBuffers(json.n, json.sr), r: aBuffers(json.r, json.sr) }; }
+  // Susurro: misma voz y mismas vocales, pero sin cuerdas vocales. Por cada trozo de 25 ms se saca la
+  // forma de la boca (LPC) y se le pasa ruido en vez de la voz: así suenan los números sin acento.
+  function susurrar(v) {
+    const x = v.b.getChannelData(0), n = x.length, N = 400, H = 200, P = 18;
+    const y = new Float32Array(n), win = new Float32Array(N);
+    for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
+    const r = new Float64Array(P + 1), a = new Float64Array(P + 1), t = new Float64Array(P + 1), mem = new Float64Array(P);
+    for (let ini = 0; ini + N <= n + H; ini += H) {
+      const f = new Float64Array(N);
+      for (let i = 0; i < N; i++) f[i] = (x[ini + i] || 0) * win[i];
+      let e0 = 0; for (let i = 0; i < N; i++) e0 += f[i] * f[i];
+      if (e0 < 1e-7) continue;
+      for (let k = 0; k <= P; k++) { let s2 = 0; for (let i = k; i < N; i++) s2 += f[i] * f[i - k]; r[k] = s2; }
+      r[0] *= 1.0001;
+      a.fill(0); a[0] = 1; let err = r[0];
+      for (let i = 1; i <= P; i++) {   // Levinson-Durbin
+        let acc = r[i]; for (let j = 1; j < i; j++) acc += a[j] * r[i - j];
+        const k = -acc / err; t.set(a);
+        for (let j = 1; j < i; j++) a[j] = t[j] + k * t[i - j];
+        a[i] = k; err *= 1 - k * k; if (err <= 0) break;
+      }
+      const out = new Float64Array(N); mem.fill(0); let e1 = 0;
+      for (let i = 0; i < N; i++) {
+        let s2 = Math.random() * 2 - 1;
+        for (let j = 1; j <= P; j++) s2 -= a[j] * (i - j >= 0 ? out[i - j] : 0);
+        out[i] = s2; e1 += (s2 * win[i]) ** 2;
+      }
+      const g = Math.sqrt(e0 / (e1 || 1));
+      for (let i = 0; i < N && ini + i < n; i++) y[ini + i] += out[i] * win[i] * g;
+    }
+    let pico = 0; for (let i = 0; i < n; i++) pico = Math.max(pico, Math.abs(y[i]));
+    const b = new AudioBuffer({ numberOfChannels: 1, length: n, sampleRate: v.b.sampleRate });
+    const d = b.getChannelData(0), k = pico ? 0.9 / pico : 0;
+    for (let i = 0; i < n; i++) d[i] = y[i] * k;
+    return { b, o: v.o };
+  }
+  const todosSusurrados = l => { const o = {}; Object.keys(l).forEach(k => { o[k] = susurrar(l[k]); }); return o; };
+  // n: números a velocidad normal; r: los mismos dichos más deprisa (sin cambiar el tono) para tempos rápidos;
+  // sn / sr: sus versiones susurradas
+  function decodificar(json) {
+    const n = aBuffers(json.n, json.sr), r = aBuffers(json.r, json.sr);
+    return { n, r, sn: todosSusurrados(n), sr: todosSusurrados(r) };
+  }
   function cargar() {
     if (!pref.activo || typeof AudioBuffer === 'undefined') return;
     const l = idiomaVoz();
@@ -153,15 +194,18 @@
     const num = m.etiquetas ? m.etiquetas[item.pulso] : item.pulso + 1;
     const dt = intervalo(item, m);
     // Si el número no cabe en su pulso se usa la versión rápida (misma voz y mismo tono, sin pitufos)
-    let v = cargado.n[String(num)];
-    const rapida = cargado.r[String(num)];
+    const acento = (m.acentos || []).includes(num);
+    // Acentos con la voz normal; el resto, susurrado y bajito
+    const normal = acento ? cargado.n : cargado.sn, deprisa = acento ? cargado.r : cargado.sr;
+    let v = normal[String(num)];
+    const rapida = deprisa[String(num)];
     if (v && rapida && v.b.duration - v.o > dt * 0.9) v = rapida;
     if (!v) return;
-    const acento = (m.acentos || []).includes(num);
     const rate = 1;
     const src = ctx.createBufferSource(), g = ctx.createGain();
     src.buffer = v.b; src.playbackRate.value = rate;
-    const vol = (acento ? 1 : 0.38) * (item.entrada ? 0.8 : 1);
+    // La salida general refuerza ~10 dB y redondea los picos: con 0,6 el acento no llega a aplastarse
+    const vol = (acento ? 0.6 : 0.16) * (item.entrada ? 0.8 : 1);
     g.gain.value = vol;
     src.connect(g).connect((S.destino && S.destino()) || ctx.destination);
     // Las consonantes largas de delante («s» de seis, siete) se recortan a 60 ms como mucho:
@@ -181,6 +225,7 @@
 
   const API = {
     get activo() { return pref.activo; },
+    _voces() { return cargado; },   // para pruebas
     idioma: idiomaVoz,
     poner(on) {
       pref.activo = !!on; guardar(); cargar();
