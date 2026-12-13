@@ -5,11 +5,12 @@
    API: window.VozCuenta { activo, idioma(), poner(bool), alCambiar(fn) } */
 (function () {
   'use strict';
-  const VERSION = 1;   // súbelo si se regeneran las voces
+  const VERSION = 2;   // súbelo si se regeneran las voces
   const CLAVE = 'metronomo-voz:' + (location.pathname.split('/').filter(Boolean)[0] || 'local');
   // Idiomas con voz pregrabada (voz/<código>.json). Los que no tienen cuentan con uno cercano.
-  const CON_VOZ = ['ar', 'bn', 'de', 'en', 'es', 'fr', 'gu', 'ha', 'hi', 'id', 'it', 'ja', 'jv', 'kn', 'ko', 'mr', 'pa', 'pt', 'ru', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'ur', 'vi', 'zh-TW', 'zh'];
-  const CERCANO = { fa: 'en' };   // Google no tiene voz en persa
+  const CON_VOZ = ['am', 'ar', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'eu', 'fi', 'fr', 'gl', 'gu', 'ha', 'he', 'hi', 'hu', 'id', 'it', 'ja', 'jv', 'kn', 'ko', 'ml', 'mr', 'ms', 'my', 'ne', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'su', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'vi', 'zh-TW', 'zh'];
+  // Google no tiene voz en estos: cuentan en el idioma más cercano que sus hablantes suelen conocer
+  const CERCANO = { fa: 'en', or: 'hi', bho: 'hi', mai: 'hi', sd: 'ur', ps: 'ur', uz: 'tr', az: 'tr', ceb: 'tl', yo: 'en', ig: 'en', zu: 'en' };
   const pref = Object.assign({ activo: false }, (() => { try { return JSON.parse(localStorage.getItem(CLAVE) || '{}'); } catch (e) { return {}; } })());
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(pref)); } catch (e) {} };
 
@@ -58,6 +59,39 @@
     'gu': ['મોટેથી ગણો', 'એક અવાજ તાલમાં ધબકારાના આંકડા બોલે છે, ભાર પર વધુ જોરથી'],
     'th': ['นับออกเสียง', 'เสียงพูดนับจังหวะตามจังหวะดนตรี ดังขึ้นตรงจังหวะเน้น'],
     'kn': ['ಜೋರಾಗಿ ಎಣಿಸು', 'ಒಂದು ಧ್ವನಿ ತಾಳದಲ್ಲಿ ಬೀಟ್ ಸಂಖ್ಯೆಗಳನ್ನು ಹೇಳುತ್ತದೆ, ಒತ್ತುಗಳಲ್ಲಿ ಜೋರಾಗಿ'],
+    'pl': ['Licz na głos', 'Głos odlicza numery uderzeń w rytmie, głośniej na akcentach'],
+    'uk': ['Рахувати вголос', 'Голос називає долі такту в ритмі, гучніше на акцентах'],
+    'nl': ['Hardop tellen', 'Een stem telt de tellen mee in de maat, harder op de accenten'],
+    'ro': ['Numără cu voce tare', 'O voce spune numerele timpilor în ritm, mai tare pe accente'],
+    'el': ['Μέτρημα φωναχτά', 'Μια φωνή λέει τους αριθμούς των χτύπων στον ρυθμό, πιο δυνατά στους τονισμούς'],
+    'hu': ['Hangos számolás', 'Egy hang ütemre mondja a számokat, a hangsúlyokon erősebben'],
+    'cs': ['Počítat nahlas', 'Hlas říká čísla dob v rytmu, silněji na přízvucích'],
+    'sv': ['Räkna högt', 'En röst räknar slagen i takt, starkare på betoningarna'],
+    'he': ['ספירה בקול', 'קול אומר את מספרי הפעמות בקצב, חזק יותר בהטעמות'],
+    'ms': ['Kira dengan suara', 'Suara menyebut nombor ketukan mengikut rentak, lebih kuat pada aksen'],
+    'ml': ['ഉറക്കെ എണ്ണുക', 'ഒരു ശബ്ദം താളത്തിൽ ബീറ്റുകളുടെ എണ്ണം പറയുന്നു, ഊന്നലുകളിൽ ഉറക്കെ'],
+    'or': ['ଜୋରରେ ଗଣନା', 'ଏକ ସ୍ୱର ତାଳରେ ବିଟ୍‌ର ସଂଖ୍ୟା କହେ, ଜୋରଦାର ସ୍ଥାନରେ ଅଧିକ ଜୋରରେ'],
+    'my': ['အသံထွက်ရေတွက်ရန်', 'အသံတစ်ခုက စည်းချက်အလိုက် နံပါတ်များကို ရွတ်ပြီး အသံထားသည့်နေရာတွင် ပိုကျယ်သည်'],
+    'uz': ['Ovoz chiqarib sanash', 'Ovoz zarb raqamlarini ritmda aytadi, urg‘ularda balandroq'],
+    'am': ['ጮክ ብሎ መቁጠር', 'ድምፅ የምቱን ቁጥሮች በምት ይናገራል፣ በአጽንዖቶቹ ላይ ጮክ ብሎ'],
+    'yo': ['Ka ní ohùn rara', 'Ohùn kan ń ka nọ́mbà ìlù ní ìlànà, ó ń dún ga jù lórí àwọn ìtẹnumọ́'],
+    'ig': ['Gụọ n’olu dara ụda', 'Otu olu na-agụ nọmba iti n’usoro, na-ada ụda karịa n’ebe a na-emesi ike'],
+    'ne': ['ठूलो स्वरमा गन्ती', 'एउटा आवाजले तालमा बिटका अङ्क भन्छ, जोड दिइएको ठाउँमा अझ ठूलो'],
+    'si': ['හයියෙන් ගණන් කරන්න', 'හඬක් රිද්මයට අනුව තාල අංක කියයි, අවධාරණවලදී වඩා හයියෙන්'],
+    'ca': ['Comptar en veu alta', 'Una veu diu els números del compàs a ritme, més fort als accents'],
+    'bho': ['जोर से गिनती', 'एगो आवाज ताल पर बीट के गिनती बोलेले, जोर वाला जगह पर अउरी तेज'],
+    'ps': ['په لوړ غږ شمېرل', 'یو غږ د ټکانونو شمېرې په ریتم کې وايي، په ټینګار ځایونو کې لوړ'],
+    'mai': ['जोरसँ गनती', 'एकटा आवाज तालमे बीटक संख्या बजैत अछि, जोर देल ठाम बेसी जोरसँ'],
+    'sd': ['وڏي آواز ۾ ڳڻپ', 'هڪ آواز تال سان ڌڪن جا نمبر چوي ٿو، زور واري هنڌ وڌيڪ زور سان'],
+    'su': ['Ngitung kalawan sora', 'Sora nyebut nomer ketukan nurutkeun wirahma, leuwih tarik dina aksen'],
+    'az': ['Ucadan say', 'Səs ritmlə vuruşların nömrələrini deyir, vurğularda daha ucadan'],
+    'zu': ['Bala ngezwi eliphezulu', 'Izwi lisho izinombolo zesigqi ngesikhathi, kakhulu ezindaweni ezigcizelelwe'],
+    'ceb': ['Pag-ihap sa kusog', 'Usa ka tingog ang moihap sa mga kumpas subay sa ritmo, mas kusog sa mga diin'],
+    'eu': ['Ozen zenbatu', 'Ahots batek konpasaren zenbakiak erritmoan esaten ditu, azentuetan ozenago'],
+    'gl': ['Contar en voz alta', 'Unha voz di os números do compás ao ritmo, máis forte nos acentos'],
+    'fi': ['Laske ääneen', 'Ääni sanoo iskujen numerot tahdissa, painotuksissa voimakkaammin'],
+    'da': ['Tæl højt', 'En stemme siger slagenes numre i takt, kraftigere på accenterne'],
+    'no': ['Tell høyt', 'En stemme sier slagnumrene i takt, kraftigere på aksentene'],
   };
   (function traducir() {
     const I = window.I18N, tx = I && TEXTOS[I.lang];
@@ -69,12 +103,12 @@
   })();
 
 
-  function decodificar(json) {
+  function aBuffers(lista, sr) {
     const n = {};
-    Object.keys(json.n).forEach(k => {
-      const [o, b64] = json.n[k];
+    Object.keys(lista || {}).forEach(k => {
+      const [o, b64] = lista[k];
       const bin = atob(b64), len = bin.length;
-      const b = new AudioBuffer({ numberOfChannels: 1, length: len, sampleRate: json.sr });
+      const b = new AudioBuffer({ numberOfChannels: 1, length: len, sampleRate: sr });
       const d = b.getChannelData(0);
       for (let i = 0; i < len; i++) {
         const c = bin.charCodeAt(i), mag = (Math.pow(256, (c & 0x7f) / 127) - 1) / 255;
@@ -82,8 +116,10 @@
       }
       n[k] = { b, o: o / 1000 };
     });
-    return { n };
+    return n;
   }
+  // n: números a velocidad normal; r: los mismos dichos más deprisa (sin cambiar el tono) para tempos rápidos
+  function decodificar(json) { return { n: aBuffers(json.n, json.sr), r: aBuffers(json.r, json.sr) }; }
   function cargar() {
     if (!pref.activo || typeof AudioBuffer === 'undefined') return;
     const l = idiomaVoz();
@@ -115,26 +151,32 @@
     const m = marcajeDe(item);
     if (!m || item.paso % m.subdivision !== 0) return;
     const num = m.etiquetas ? m.etiquetas[item.pulso] : item.pulso + 1;
-    const v = cargado.n[String(num)];
+    const dt = intervalo(item, m);
+    // Si el número no cabe en su pulso se usa la versión rápida (misma voz y mismo tono, sin pitufos)
+    let v = cargado.n[String(num)];
+    const rapida = cargado.r[String(num)];
+    if (v && rapida && v.b.duration - v.o > dt * 0.9) v = rapida;
     if (!v) return;
     const acento = (m.acentos || []).includes(num);
-    const dt = intervalo(item, m);
-    // Si va muy deprisa, la voz se acelera un poco (hasta un 30 %) y se corta al llegar el siguiente número
-    const rate = Math.max(1, Math.min(1.3, (v.b.duration - v.o) / (dt * 0.9)));
+    const rate = 1;
     const src = ctx.createBufferSource(), g = ctx.createGain();
     src.buffer = v.b; src.playbackRate.value = rate;
     const vol = (acento ? 1 : 0.38) * (item.entrada ? 0.8 : 1);
     g.gain.value = vol;
     src.connect(g).connect((S.destino && S.destino()) || ctx.destination);
-    const inicio = item.t - v.o / rate;
+    // Las consonantes largas de delante («s» de seis, siete) se recortan a 60 ms como mucho:
+    // así la voz no se adelanta a la luz y la vocal sigue cayendo justo en el golpe
+    const recorte = Math.max(0, v.o - 0.06);
+    const inicio = item.t - (v.o - recorte) / rate;
     const salto = Math.max(0, ctx.currentTime - inicio);
-    src.start(inicio + salto, salto * rate);
+    src.start(inicio + salto, recorte + salto * rate);
+    if (recorte || salto) { g.gain.setValueAtTime(0, inicio + salto); g.gain.linearRampToValueAtTime(vol, inicio + salto + 0.006); }
     if (ultima && ultima.fin > item.t - 0.01) {
       // la anterior se apaga justo antes de que empiece la vocal de esta
-      ultima.g.gain.setTargetAtTime(0, Math.max(ctx.currentTime, item.t - v.o / rate - 0.02), 0.008);
+      ultima.g.gain.setTargetAtTime(0, Math.max(ctx.currentTime, inicio - 0.02), 0.008);
       ultima.src.stop(item.t + 0.05);
     }
-    ultima = { src, g, fin: inicio + v.b.duration / rate };
+    ultima = { src, g, fin: inicio + (v.b.duration - recorte) / rate };
   }
 
   const API = {
