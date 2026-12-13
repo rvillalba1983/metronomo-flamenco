@@ -16,9 +16,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600;700&display=swap">
-<script charset="utf-8" src="js/i18n.js?v=70" data-web="flamenco"></script>
-<link rel="stylesheet" href="css/estilo.css?v=70">
-<link rel="stylesheet" href="css/secuencia.css?v=70">
+<script charset="utf-8" src="js/i18n.js?v=71" data-web="flamenco"></script>
+<link rel="stylesheet" href="css/estilo.css?v=71">
+<link rel="stylesheet" href="css/secuencia.css?v=71">
 </head>
 <body>
 <header class="hero">
@@ -29,7 +29,7 @@
     <h1>Metrónomo flamenco</h1>
     <p class="lema">Palmas, cajón y nudillos con el compás de cada palo, <em>desde el Albaicín</em>.</p>
   </div>
-  <img class="paisaje" src="img/albaicin.svg?v=70" alt="" width="1200" height="240">
+  <img class="paisaje" src="img/albaicin.svg?v=71" alt="" width="1200" height="240">
   <div class="palos-zona">
     <div class="wrap"><nav class="palos" id="palos" aria-label="Palos"></nav></div>
   </div>
@@ -85,10 +85,11 @@
             </div>
           </div>
           <label title="Con auriculares Bluetooth el sonido llega tarde y la luz se adelanta: súbelo hasta que coincidan">Retraso de la luz
-            <input type="range" id="retrasoLuz" min="0" max="400" step="10" value="0" aria-describedby="retrasoAyuda">
+            <input type="range" id="retrasoLuz" min="0" max="600" step="10" value="0" aria-describedby="retrasoAyuda">
             <output id="retrasoVal">0 ms</output>
+            <button type="button" class="conmutar calibrar" id="calibrar" title="Suenan unos golpes: tócalos y se ajusta solo">Ajustar con toques</button>
           </label>
-          <p class="visual-ayuda" id="retrasoAyuda">Con auriculares o altavoz Bluetooth el sonido llega tarde: sube el retraso hasta que la luz y el golpe vayan juntos (suele ser 150–250 ms).</p>
+          <p class="visual-ayuda" id="retrasoAyuda">En el móvil o con auriculares Bluetooth el sonido puede salir tarde y la luz se adelanta. Pulsa «Ajustar con toques», toca cada golpe que oigas y se ajusta solo.</p>
         </div>
       </div>
     </div>
@@ -126,21 +127,22 @@
   <div class="zocalo" aria-hidden="true"></div>
 </footer>
 
-<script charset="utf-8" src="js/sonidos.js?v=70"></script>
-<script charset="utf-8" src="js/sonidos-reales.js?v=70"></script>
-<script charset="utf-8" src="js/marcajes.js?v=70"></script>
-<script charset="utf-8" src="js/marcajes-propios.js?v=70"></script>
-<script charset="utf-8" src="js/motor.js?v=70"></script>
-<script charset="utf-8" src="js/voz.js?v=70"></script>
-<script charset="utf-8" src="js/app.js?v=70"></script>
-<script charset="utf-8" src="js/movil.js?v=70"></script>
-<script charset="utf-8" src="js/plantillas.js?v=70"></script>
-<script charset="utf-8" src="js/secuencia.js?v=70"></script>
+<script charset="utf-8" src="js/sonidos.js?v=71"></script>
+<script charset="utf-8" src="js/sonidos-reales.js?v=71"></script>
+<script charset="utf-8" src="js/marcajes.js?v=71"></script>
+<script charset="utf-8" src="js/marcajes-propios.js?v=71"></script>
+<script charset="utf-8" src="js/motor.js?v=71"></script>
+<script charset="utf-8" src="js/voz.js?v=71"></script>
+<script charset="utf-8" src="js/app.js?v=71"></script>
+<script charset="utf-8" src="js/movil.js?v=71"></script>
+<script charset="utf-8" src="js/calibrar.js?v=71"></script>
+<script charset="utf-8" src="js/plantillas.js?v=71"></script>
+<script charset="utf-8" src="js/secuencia.js?v=71"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script charset="utf-8" src="js/nube.js?v=70"></script>
-<script charset="utf-8" src="js/grabador.js?v=70"></script>
-<script charset="utf-8" src="js/sesion.js?v=70"></script>
-<script charset="utf-8" src="js/editor-marcajes.js?v=70"></script>
-<script charset="utf-8" src="js/pwa.js?v=70"></script>
+<script charset="utf-8" src="js/nube.js?v=71"></script>
+<script charset="utf-8" src="js/grabador.js?v=71"></script>
+<script charset="utf-8" src="js/sesion.js?v=71"></script>
+<script charset="utf-8" src="js/editor-marcajes.js?v=71"></script>
+<script charset="utf-8" src="js/pwa.js?v=71"></script>
 </body>
 </html>
