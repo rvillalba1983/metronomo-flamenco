@@ -267,7 +267,8 @@
     pintarFiltro();
     const caja = $('#marcajes'); caja.innerHTML = '';
     const actual = Motor.estado().marcaje;
-    marcajes(palo).filter(pasaFiltro).forEach(m => {
+    // De menor a mayor nivel (los propios, sin nivel, al final); a igual nivel, el orden de siempre
+    marcajes(palo).filter(pasaFiltro).sort((a, b) => (a.nivel || 9) - (b.nivel || 9)).forEach(m => {
       const b = document.createElement('button');
       b.className = 'marcaje'; b.setAttribute('aria-pressed', m.id === actual);
       b.innerHTML = `<div class="etiquetas"><span class="etq ${m.uso}">${m.uso}</span><span class="etq">nivel ${m.nivel}</span>${m.propio ? `<span class="etq propio">${etiquetaPropio(m)}</span>` : ''}</div>
