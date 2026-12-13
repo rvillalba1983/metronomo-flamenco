@@ -23,14 +23,11 @@ Es una PWA: en Chrome, Edge o Android aparece «Instalar app» (y en iPhone, Com
 | Archivo | Qué contiene |
 |---|---|
 | `index.html`, `css/estilo.css`, `js/app.js` | Página e interfaz |
-| `js/motor.js` | Planificador de compás sobre el reloj de Web Audio |
+| `js/config.js` | Lo propio de esta web para el código común: nombre, prefijo de claves, palo/estilo por defecto, textos |
+| `/musica-comun/v1/…` | Código común (motor, voz que cuenta, círculo, secuencias, editor, grabador, nube, idiomas, PWA, móvil): repo [musica-comun](https://github.com/rvillalba1983/musica-comun) |
 | `js/sonidos.js` | Sonidos sintetizados (se pueden cambiar por grabaciones con `cargarMuestra`) |
 | `js/marcajes.js` | Patrones por palo y jaleos |
-| `js/voz.js` y `voz/<idioma>.json` | Voz que cuenta: números 1-16 pregrabados por idioma (μ-law en base64, voces masculinas de Microsoft Edge) y programados con el motor |
-| `js/grabador.js` | «Tus sonidos»: grabar o subir palmas, cajón, nudillos y jaleos, elegir cuál suena; se guarda en la web (si entra el autor) o en el navegador |
-| `js/nube.js` | Sonidos en Supabase (carpeta por instrumento en el bucket; sin carpeta = jaleo): lista pública, subida y borrado solo para el autor |
 | `supabase/jaleos.sql` | Tablas, bucket y permisos de los jaleos (se ejecuta una vez en el SQL Editor) |
-| `js/secuencia.js`, `css/secuencia.css` | Modo secuencia |
 | `prueba-sonidos.html` | Página para oír cada sonido por separado |
 
 Para añadir un palo: escribe sus marcajes en `js/marcajes.js` y pon su `estado` en `'listo'` en `FlamencoMarcajes.info`.
@@ -49,3 +46,7 @@ Cualquiera los oye; solo el autor (primer usuario del proyecto) puede subirlos o
 
 `js/sonidos-reales.js` trae grabaciones CC0 de Freesound (palmas flamencas de kbeezy88, cajón de MirandaViscous y bikesnbassboi, nudillos de NoisyRedFox y UberBosser), recortadas al ataque y guardadas en μ-law. Los créditos completos están en la cabecera del archivo. Si falta el archivo, suena la síntesis.
 Los golpes sin acento siguen una curva de dinámica (`FlamencoSonidos.contraste`, 2,4 por defecto), así que un golpe medio suena a ~40 % y uno suave a ~10 %.
+
+## Código común
+
+El motor y las herramientas comunes viven en el repo [musica-comun](https://github.com/rvillalba1983/musica-comun) y se cargan desde `https://rvillalba1983.github.io/musica-comun/v1/`. Aquí queda solo lo propio de esta web: `js/config.js`, sonidos, marcajes, plantillas, `js/app.js`, diseño (`css/estilo.css`, `img/`) y traducciones (`i18n/`). Para probar en local hay que servir la carpeta que contiene este repo y `musica-comun` a la vez (`python3 -m http.server` desde la carpeta de arriba).

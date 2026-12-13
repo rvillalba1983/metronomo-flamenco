@@ -33,6 +33,15 @@
   };
 
   const NOMBRES = Object.keys(volumenes);
+  // Catálogo de instrumentos (lo leen el grabador y el editor de marcajes comunes; largo = segundos de la toma)
+  const CATALOGO = [
+    { id: 'palmaClara', nombre: 'Palma clara', familia: 'palmas', largo: 0.18 },
+    { id: 'palmaSorda', nombre: 'Palma sorda', familia: 'palmas', largo: 0.14 },
+    { id: 'cajonBajo',  nombre: 'Cajón grave', familia: 'cajon',  largo: 0.3 },
+    { id: 'cajonAgudo', nombre: 'Cajón agudo', familia: 'cajon',  largo: 0.2 },
+    { id: 'nudillo',    nombre: 'Nudillos',    familia: 'madera', largo: 0.1 },
+    { id: 'jaleo',      nombre: 'Jaleos',      familia: 'voz',    largo: 0 },
+  ];
 
   // ---------- utilidades ----------
   function azar(amp) { return (Math.random() * 2 - 1) * amp; }
@@ -289,6 +298,8 @@
     // ajustes de la cadena de salida (se leen en init)
     potencia: { refuerzoDb: 10, codo: 0.5 },
     NOMBRES: NOMBRES.slice(),
+    CATALOGO: CATALOGO.map(i => Object.assign({}, i)),
+    nombreDe(id) { const i = CATALOGO.find(x => x.id === id); return i ? i.nombre : id; },
     JALEOS: JALEOS.slice(),
 
     init(audioCtx, destino) {
