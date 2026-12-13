@@ -172,6 +172,7 @@ I18N.add({
 "Escrita en {0} corcheas iguales; en la práctica los golpes largos se estiran un poco.": "เขียนเป็น {0} เท่ากับแปด; ในทางปฏิบัติการตีแบบยาวจะยืดออกเล็กน้อย",
 "Escuchar": "ฟัง",
 "Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap · Hecho con Web Audio, sin anuncios.": "ช่องว่าง: เริ่ม/หยุด · ลูกศร: ± {0} ครั้ง/ min · T: แตะ · สร้างด้วยเสียงบนเว็บ ไม่มีโฆษณา",
+"Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap": "ช่องว่าง: เริ่ม/หยุด · ลูกศร: ± {0} ครั้ง/ min · T: แตะ",
 "Este marcaje es de estudio y no lleva jaleos": "นี่เป็นรูปแบบการฝึกและไม่มี jaleos",
 "Este marcaje lleva jaleos y están encendidos: saldrán de vez en cuando. Toca para ajustarlos": "รูปแบบนี้มี jaleos และอยู่: พวกเขาจะเข้ามาเป็นครั้งคราว Tap เพื่อปรับเปลี่ยน",
 "Este marcaje lleva jaleos, pero están quitados. Toca para encenderlos": "รูปแบบนี้มี jaleos แต่ปิดอยู่ Tap เพื่อเปิดใช้งาน",

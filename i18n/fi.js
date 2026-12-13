@@ -172,6 +172,7 @@ I18N.add({
 "Escrita en {0} corcheas iguales; en la práctica los golpes largos se estiran un poco.": "Kirjoitettu muodossa {0} joka vastaa kahdeksasosaa; käytännössä pitkät osumat venyvät hieman.",
 "Escuchar": "Kuunnella",
 "Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap · Hecho con Web Audio, sin anuncios.": "Välilyönti: aloitus/lopetus · Nuolet: ± {0} lyönti/ min · T: napautus · Made with Web Audio, ei mainoksia.",
+"Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap": "Välilyönti: aloitus/lopetus · Nuolet: ± {0} lyönti/ min · T: napautus",
 "Este marcaje es de estudio y no lleva jaleos": "Tämä on harjoitusmalli, eikä siinä ole jaleos",
 "Este marcaje lleva jaleos y están encendidos: saldrán de vez en cuando. Toca para ajustarlos": "Tässä mallissa on jaleos ja ne ovat päällä: niitä tulee silloin tällöin. Tap niitä napauttamalla",
 "Este marcaje lleva jaleos, pero están quitados. Toca para encenderlos": "Tässä mallissa on jaleos, mutta ne ovat pois päältä. Tap ne käyttöön napauttamalla",

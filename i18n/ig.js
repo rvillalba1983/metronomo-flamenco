@@ -172,6 +172,7 @@ I18N.add({
 "Escrita en {0} corcheas iguales; en la práctica los golpes largos se estiran un poco.": "Edere ya ka {0} hà nhata nke asatọ; na omume ogologo hits na-agbatị ntakịrị.",
 "Escuchar": "Gee ntị",
 "Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap · Hecho con Web Audio, sin anuncios.": "Oghere: mmalite/nkwụsị · Àkụ́: ± {0} kụda/ min · T: kpatụ · Eji Weebụ Audio mee, enweghị mgbasa ozi.",
+"Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap": "Oghere: mmalite/nkwụsị · Àkụ́: ± {0} kụda/ min · T: kpatụ",
 "Este marcaje es de estudio y no lleva jaleos": "Nke a bụ ụkpụrụ omume na enweghị jaleos",
 "Este marcaje lleva jaleos y están encendidos: saldrán de vez en cuando. Toca para ajustarlos": "Ụkpụrụ a nwere jaleos ma ha nọ: ha ga-abata ugbu a na mgbe ahụ. Tap iji dozie ha",
 "Este marcaje lleva jaleos, pero están quitados. Toca para encenderlos": "Ụdị a nwere jaleos, mana ha apụọla. Tap ka ịgbanwuo ha",

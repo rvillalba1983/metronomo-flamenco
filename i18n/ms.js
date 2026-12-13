@@ -172,6 +172,7 @@ I18N.add({
 "Escrita en {0} corcheas iguales; en la práctica los golpes largos se estiran un poco.": "Ditulis sebagai {0} sama dengan perlapanan; dalam amalan pukulan panjang membentang sedikit.",
 "Escuchar": "Dengar",
 "Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap · Hecho con Web Audio, sin anuncios.": "Ruang: mula/berhenti · Anak panah: ± {0} rentak/ min · T: ketik · Dibuat dengan Audio Web, tiada iklan.",
+"Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap": "Ruang: mula/berhenti · Anak panah: ± {0} rentak/ min · T: ketik",
 "Este marcaje es de estudio y no lleva jaleos": "Ini adalah corak amalan dan tidak mempunyai jaleos",
 "Este marcaje lleva jaleos y están encendidos: saldrán de vez en cuando. Toca para ajustarlos": "Corak ini mempunyai jaleos dan ia aktif: ia akan masuk dari semasa ke semasa. Tap untuk melaraskannya",
 "Este marcaje lleva jaleos, pero están quitados. Toca para encenderlos": "Corak ini mempunyai jaleos, tetapi ia tidak aktif. Tap untuk menghidupkannya",

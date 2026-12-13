@@ -172,6 +172,7 @@ I18N.add({
 "Escrita en {0} corcheas iguales; en la práctica los golpes largos se estiran un poco.": "Viết là {0} phần tám bằng nhau; trong thực tế, các cú đánh dài sẽ kéo dài một chút.",
 "Escuchar": "Nghe",
 "Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap · Hecho con Web Audio, sin anuncios.": "Dấu cách: bắt đầu/dừng · Mũi tên: ± {0} nhịp/ min · T: tap · Được tạo bằng Web Audio, không có quảng cáo.",
+"Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap": "Dấu cách: bắt đầu/dừng · Mũi tên: ± {0} nhịp/ min · T: tap",
 "Este marcaje es de estudio y no lleva jaleos": "Đây là mẫu thực hành và không có jaleos",
 "Este marcaje lleva jaleos y están encendidos: saldrán de vez en cuando. Toca para ajustarlos": "Mẫu này có jaleos và chúng đang bật: thỉnh thoảng chúng sẽ xuất hiện. Tap để điều chỉnh chúng",
 "Este marcaje lleva jaleos, pero están quitados. Toca para encenderlos": "Mẫu này có jaleos nhưng chúng bị tắt. Tap để bật chúng",

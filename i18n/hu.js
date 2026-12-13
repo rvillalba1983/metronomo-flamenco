@@ -172,6 +172,7 @@ I18N.add({
 "Escrita en {0} corcheas iguales; en la práctica los golpes largos se estiran un poco.": "Írva: {0} egyenlő nyolcaddal; a gyakorlatban a hosszú találatok kissé megnyúlnak.",
 "Escuchar": "Hallgat",
 "Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap · Hecho con Web Audio, sin anuncios.": "Szóköz: start/stop · Nyilak: ± {0} ütés/ min · T: koppintás · Webes hanggal készült, hirdetések nélkül.",
+"Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap": "Szóköz: start/stop · Nyilak: ± {0} ütés/ min · T: koppintás",
 "Este marcaje es de estudio y no lleva jaleos": "Ez egy gyakorlati minta, és nincs benne jaleos",
 "Este marcaje lleva jaleos y están encendidos: saldrán de vez en cuando. Toca para ajustarlos": "Ebben a mintában jaleos vannak, és be vannak kapcsolva: időnként bejönnek. Tap a beállításhoz",
 "Este marcaje lleva jaleos, pero están quitados. Toca para encenderlos": "Ebben a mintában jaleos vannak, de ki vannak kapcsolva. Tap a bekapcsoláshoz",

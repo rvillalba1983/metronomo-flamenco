@@ -172,6 +172,7 @@ I18N.add({
 "Escrita en {0} corcheas iguales; en la práctica los golpes largos se estiran un poco.": "{0} ਬਰਾਬਰ ਅੱਠਵਾਂ ਵਜੋਂ ਲਿਖਿਆ ਗਿਆ; ਅਭਿਆਸ ਵਿੱਚ ਲੰਬੇ ਹਿੱਟ ਥੋੜੇ ਜਿਹੇ ਫੈਲਦੇ ਹਨ।",
 "Escuchar": "ਸੁਣੋ",
 "Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap · Hecho con Web Audio, sin anuncios.": "ਸਪੇਸ: ਸਟਾਰਟ/ਸਟਾਪ · ਤੀਰ: ± {0} ਬੀਟ/ min · ਟੀ: ਟੈਪ · ਵੈੱਬ ਆਡੀਓ ਨਾਲ ਬਣਾਇਆ ਗਿਆ, ਕੋਈ ਵਿਗਿਆਪਨ ਨਹੀਂ।",
+"Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap": "ਸਪੇਸ: ਸਟਾਰਟ/ਸਟਾਪ · ਤੀਰ: ± {0} ਬੀਟ/ min · ਟੀ: ਟੈਪ",
 "Este marcaje es de estudio y no lleva jaleos": "ਇਹ ਇੱਕ ਅਭਿਆਸ ਪੈਟਰਨ ਹੈ ਅਤੇ ਕੋਈ jaleos ਨਹੀਂ ਹੈ",
 "Este marcaje lleva jaleos y están encendidos: saldrán de vez en cuando. Toca para ajustarlos": "ਇਸ ਪੈਟਰਨ ਵਿੱਚ jaleos ਹਨ ਅਤੇ ਉਹ ਚਾਲੂ ਹਨ: ਉਹ ਹੁਣ ਅਤੇ ਬਾਅਦ ਵਿੱਚ ਆਉਣਗੇ। ਉਹਨਾਂ ਨੂੰ ਵਿਵਸਥਿਤ ਕਰਨ ਲਈ Tap",
 "Este marcaje lleva jaleos, pero están quitados. Toca para encenderlos": "ਇਸ ਪੈਟਰਨ ਵਿੱਚ jaleos ਹਨ, ਪਰ ਉਹ ਬੰਦ ਹਨ। ਉਹਨਾਂ ਨੂੰ ਚਾਲੂ ਕਰਨ ਲਈ Tap",

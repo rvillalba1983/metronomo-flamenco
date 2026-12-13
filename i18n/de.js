@@ -172,6 +172,7 @@ I18N.add({
 "Escrita en {0} corcheas iguales; en la práctica los golpes largos se estiran un poco.": "Geschrieben als {0} gleich Achtel; In der Praxis dehnen sich die langen Schläge etwas aus.",
 "Escuchar": "Hören",
 "Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap · Hecho con Web Audio, sin anuncios.": "Leertaste: Start/Stopp · Pfeile: ± {0} Schlag/ min · T: Tippen · Hergestellt mit Web Audio, keine Werbung.",
+"Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap": "Leertaste: Start/Stopp · Pfeile: ± {0} Schlag/ min · T: Tippen",
 "Este marcaje es de estudio y no lleva jaleos": "Dies ist ein Übungsmuster und hat keine jaleos",
 "Este marcaje lleva jaleos y están encendidos: saldrán de vez en cuando. Toca para ajustarlos": "Dieses Muster hat jaleos und sie sind an: Sie werden ab und zu reinkommen. Tap, um sie anzupassen",
 "Este marcaje lleva jaleos, pero están quitados. Toca para encenderlos": "Dieses Muster hat jaleos, aber sie sind aus. Tap, um sie einzuschalten",

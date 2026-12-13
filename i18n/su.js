@@ -172,6 +172,7 @@ I18N.add({
 "Escrita en {0} corcheas iguales; en la práctica los golpes largos se estiran un poco.": "Ditulis salaku {0} sarua kadalapan; dina prakna nu hits lila manteng saeutik.",
 "Escuchar": "Dengekeun",
 "Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap · Hecho con Web Audio, sin anuncios.": "Spasi: ngamimitian/eureun · Panah: ± {0} ketukan/ min · T: ketok · Dijieun ku Audio Web, teu aya iklan.",
+"Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap": "Spasi: ngamimitian/eureun · Panah: ± {0} ketukan/ min · T: ketok",
 "Este marcaje es de estudio y no lleva jaleos": "Ieu pola prakték sarta euweuh jaleos",
 "Este marcaje lleva jaleos y están encendidos: saldrán de vez en cuando. Toca para ajustarlos": "Pola ieu ngagaduhan jaleos sareng aranjeunna hurung: aranjeunna bakal asup ayeuna teras. Tap pikeun nyaluyukeunana",
 "Este marcaje lleva jaleos, pero están quitados. Toca para encenderlos": "Pola ieu ngagaduhan jaleos, tapi aranjeunna pareum. Tap pikeun ngahurungkeunana",

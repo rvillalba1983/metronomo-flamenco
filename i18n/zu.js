@@ -172,6 +172,7 @@ I18N.add({
 "Escrita en {0} corcheas iguales; en la práctica los golpes largos se estiran un poco.": "Ibhalwe ngokuthi {0} ilingana nesishiyagalombili; ngokwenza amahithi amade anwebeka kancane.",
 "Escuchar": "Lalela",
 "Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap · Hecho con Web Audio, sin anuncios.": "Isikhala: qala/ima · Imicibisholo: ± {0} bhithi/ min · T: thepha · Kwenziwe ngomsindo wewebhu, azikho izikhangiso.",
+"Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap": "Isikhala: qala/ima · Imicibisholo: ± {0} bhithi/ min · T: thepha",
 "Este marcaje es de estudio y no lleva jaleos": "Lena iphethini yokuzilolonga futhi ayinawo jaleos",
 "Este marcaje lleva jaleos y están encendidos: saldrán de vez en cuando. Toca para ajustarlos": "Le phethini inama- jaleos futhi avuliwe: azongena njalo. Tap ukuze uzilungise",
 "Este marcaje lleva jaleos, pero están quitados. Toca para encenderlos": "Le phethini ine jaleos, kodwa ivaliwe. Tap ukuze uzivule",

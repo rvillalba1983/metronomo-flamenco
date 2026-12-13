@@ -172,6 +172,7 @@ I18N.add({
 "Escrita en {0} corcheas iguales; en la práctica los golpes largos se estiran un poco.": "נכתב כ- {0} שוות שמיניות; בפועל החבטות הארוכות נמתחות מעט.",
 "Escuchar": "לְהַקְשִׁיב",
 "Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap · Hecho con Web Audio, sin anuncios.": "רווח: התחלה/עצירה · חצים: ± {0} פעימה/ min · T: הקשה · נוצר עם אודיו אינטרנט, ללא פרסומות.",
+"Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap": "רווח: התחלה/עצירה · חצים: ± {0} פעימה/ min · T: הקשה",
 "Este marcaje es de estudio y no lleva jaleos": "זהו דפוס תרגול ואין לו jaleos",
 "Este marcaje lleva jaleos y están encendidos: saldrán de vez en cuando. Toca para ajustarlos": "לדפוס הזה יש jaleos והם פועלים: הם ייכנסו מדי פעם. Tap כדי להתאים אותם",
 "Este marcaje lleva jaleos, pero están quitados. Toca para encenderlos": "לתבנית הזו יש jaleos, אבל הם כבויים. Tap כדי להפעיל אותם",

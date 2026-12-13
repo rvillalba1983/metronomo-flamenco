@@ -172,6 +172,7 @@ I18N.add({
 "Escrita en {0} corcheas iguales; en la práctica los golpes largos se estiran un poco.": "{0} zortziren berdin gisa idatzita; praktikan kolpe luzeak pixka bat luzatzen dira.",
 "Escuchar": "Entzun",
 "Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap · Hecho con Web Audio, sin anuncios.": "Zuriunea: hasi/gelditu · Geziak: ± {0} taupada/ min · T: sakatu · Web Audioarekin egina, iragarkirik gabe.",
+"Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap": "Zuriunea: hasi/gelditu · Geziak: ± {0} taupada/ min · T: sakatu",
 "Este marcaje es de estudio y no lleva jaleos": "Hau praktika eredu bat da eta ez du jaleos",
 "Este marcaje lleva jaleos y están encendidos: saldrán de vez en cuando. Toca para ajustarlos": "Eredu honek jaleos ditu eta martxan daude: noizean behin sartuko dira. Tap horiek doitzeko",
 "Este marcaje lleva jaleos, pero están quitados. Toca para encenderlos": "Eredu honek jaleos ditu, baina itzalita daude. Tap horiek aktibatzeko",

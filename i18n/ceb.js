@@ -172,6 +172,7 @@ I18N.add({
 "Escrita en {0} corcheas iguales; en la práctica los golpes largos se estiran un poco.": "Gisulat isip {0} parehas nga ikawalo; sa praktis ang taas nga mga hit miinat gamay.",
 "Escuchar": "Paminaw",
 "Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap · Hecho con Web Audio, sin anuncios.": "Luna: sugod/hunong · Mga pana: ± {0} beat/ min · T: tap · Gibuhat gamit ang Web Audio, walay ad.",
+"Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap": "Luna: sugod/hunong · Mga pana: ± {0} beat/ min · T: tap",
 "Este marcaje es de estudio y no lleva jaleos": "Kini usa ka praktis nga sumbanan ug walay jaleos",
 "Este marcaje lleva jaleos y están encendidos: saldrán de vez en cuando. Toca para ajustarlos": "Kini nga sumbanan adunay jaleos ug naa sila: mosulod sila matag karon ug unya. Tap aron ma-adjust kini",
 "Este marcaje lleva jaleos, pero están quitados. Toca para encenderlos": "Kini nga sumbanan adunay jaleos, apan kini wala. Tap aron ma-on kini",

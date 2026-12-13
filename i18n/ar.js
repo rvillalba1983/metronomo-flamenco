@@ -172,6 +172,7 @@ I18N.add({
 "Escrita en {0} corcheas iguales; en la práctica los golpes largos se estiran un poco.": "مكتوب كـ {0} يساوي الأثمان؛ في الممارسة العملية، تمتد الضربات الطويلة قليلاً.",
 "Escuchar": "يستمع",
 "Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap · Hecho con Web Audio, sin anuncios.": "المسافة: بدء/إيقاف · الأسهم: ± {0} نبضة/ min · T: اضغط · تم إنشاؤها باستخدام صوت الويب، بدون إعلانات.",
+"Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap": "المسافة: بدء/إيقاف · الأسهم: ± {0} نبضة/ min · T: اضغط",
 "Este marcaje es de estudio y no lleva jaleos": "هذا نمط تدريبي ولا يحتوي على jaleos",
 "Este marcaje lleva jaleos y están encendidos: saldrán de vez en cuando. Toca para ajustarlos": "يحتوي هذا النمط على jaleos وهم قيد التشغيل: سوف يأتون بين الحين والآخر. Tap لضبطها",
 "Este marcaje lleva jaleos, pero están quitados. Toca para encenderlos": "يحتوي هذا النمط على jaleos ، لكنهم متوقفون. Tap لتشغيلها",

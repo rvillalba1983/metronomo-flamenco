@@ -172,6 +172,7 @@ I18N.add({
 "Escrita en {0} corcheas iguales; en la práctica los golpes largos se estiran un poco.": "Escrito como {0} oitavos iguais; na práctica os golpes longos estiran un pouco.",
 "Escuchar": "Escoita",
 "Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap · Hecho con Web Audio, sin anuncios.": "Espazo: inicio/parada · Frechas: ± {0} pulsación/ min · T: toque · Feito con audio web, sen anuncios.",
+"Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap": "Espazo: inicio/parada · Frechas: ± {0} pulsación/ min · T: toque",
 "Este marcaje es de estudio y no lleva jaleos": "Este é un patrón de práctica e non ten jaleos",
 "Este marcaje lleva jaleos y están encendidos: saldrán de vez en cuando. Toca para ajustarlos": "Este patrón ten jaleos e están activados: entrarán de cando en vez. Tap para axustalas",
 "Este marcaje lleva jaleos, pero están quitados. Toca para encenderlos": "Este patrón ten jaleos, pero están desactivados. Tap para activalos",

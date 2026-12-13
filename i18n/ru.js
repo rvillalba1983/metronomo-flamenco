@@ -172,6 +172,7 @@ I18N.add({
 "Escrita en {0} corcheas iguales; en la práctica los golpes largos se estiran un poco.": "Записывается как {0} равный восьмым; на практике длинные удары немного растягиваются.",
 "Escuchar": "Слушать",
 "Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap · Hecho con Web Audio, sin anuncios.": "Пробел: старт/стоп · Стрелки: ± {0} ударов в min · T: коснуться · Сделано с помощью веб-аудио, без рекламы.",
+"Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap": "Пробел: старт/стоп · Стрелки: ± {0} ударов в min · T: коснуться",
 "Este marcaje es de estudio y no lleva jaleos": "Это тренировочный образец, в нем нет jaleos",
 "Este marcaje lleva jaleos y están encendidos: saldrán de vez en cuando. Toca para ajustarlos": "В этом шаблоне есть jaleos, и они включены: они будут заходить время от времени. Tap, чтобы настроить их",
 "Este marcaje lleva jaleos, pero están quitados. Toca para encenderlos": "В этом шаблоне есть jaleos, но они отключены. Tap чтобы включить их",

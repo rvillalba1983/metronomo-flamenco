@@ -172,6 +172,7 @@ I18N.add({
 "Escrita en {0} corcheas iguales; en la práctica los golpes largos se estiran un poco.": "{0} 은 8분의 1과 같습니다. 실제로 장타는 약간 늘어납니다.",
 "Escuchar": "듣다",
 "Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap · Hecho con Web Audio, sin anuncios.": "스페이스: 시작/중지 · 화살표: ± {0} 비트/ min · T: 탭 · 웹 오디오로 제작, 광고 없음.",
+"Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap": "스페이스: 시작/중지 · 화살표: ± {0} 비트/ min · T: 탭",
 "Este marcaje es de estudio y no lleva jaleos": "이것은 연습 패턴이며 jaleos 없습니다.",
 "Este marcaje lleva jaleos y están encendidos: saldrán de vez en cuando. Toca para ajustarlos": "이 패턴에는 jaleos 있고 켜져 있습니다. 그들은 때때로 들어올 것입니다. Tap 조정하세요.",
 "Este marcaje lleva jaleos, pero están quitados. Toca para encenderlos": "이 패턴에는 jaleos 있지만 꺼져 있습니다. Tap 하여 켜세요.",
