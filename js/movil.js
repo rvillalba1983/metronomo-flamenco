@@ -64,6 +64,8 @@
   // Un <audio> en bucle, mudo de verdad (muestras a cero), hace que el sistema trate la página
   // como reproductor: mantiene el sonido con la pantalla apagada y enseña los controles.
   let silencio = null, nuestroPause = false;
+  const ANDROID = /Android/i.test(navigator.userAgent);
+  let desbloqueado = false;
   function crearSilencio() {
     const sr = 8000, seg = 10, n = sr * seg;
     const buf = new ArrayBuffer(44 + n), v = new DataView(buf);
@@ -103,9 +105,17 @@
     // iPhone (Safari 17+): sesión de reproducción, suena aunque el interruptor de silencio esté puesto
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     silencio = silencio || crearSilencio();
-    if (silencio.paused) silencio.play().catch(() => {});
+    if (!ANDROID || document.hidden) ponerSilencio();
+    else if (!desbloqueado) {
+      // Android: se desbloquea ahora (dentro del toque) y solo suena con la pantalla apagada.
+      // Si suena con la página a la vista, el móvil manda TODO el sonido por la salida de música,
+      // que va medio segundo tarde sin que el navegador lo sepa, y la luz se adelanta a los golpes.
+      nuestroPause = true;
+      silencio.play().then(() => { desbloqueado = true; nuestroPause = true; silencio.pause(); }).catch(() => { nuestroPause = false; });
+    }
     if (ms) { ms.playbackState = 'playing'; metadatos(); }
   }
+  function ponerSilencio() { if (silencio && silencio.paused) silencio.play().catch(() => {}); }
   function alParar() {
     if (silencio && !silencio.paused) { nuestroPause = true; silencio.pause(); }
     if (ms) ms.playbackState = 'paused';
@@ -131,9 +141,11 @@
   }
   // Al volver a la página, si el sistema suspendió el audio, se reanuda
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden || !Motor.estado().sonando || !Motor.ctx) return;
+    if (!Motor.estado().sonando || !Motor.ctx) return;
+    if (document.hidden) { if (ANDROID) ponerSilencio(); return; }
     if (Motor.ctx.state !== 'running') Motor.ctx.resume().catch(() => {});
-    if (silencio && silencio.paused) silencio.play().catch(() => {});
+    if (!ANDROID) ponerSilencio();
+    else if (silencio && !silencio.paused) { nuestroPause = true; silencio.pause(); }
   });
 
   /* ---------- Pedal Bluetooth (envía Av Pág / Re Pág) ---------- */
