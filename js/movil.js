@@ -8,6 +8,7 @@
    - Pedal Bluetooth de pasar páginas: Av Pág empieza/para, Re Pág pasa al siguiente tramo. */
 (function () {
   'use strict';
+  const tr = t => (window.I18N && t ? I18N.t(t) : t);
   const Motor = window.FlamencoMotor, M = window.FlamencoMarcajes || {};
   if (!Motor) return;
   const $ = s => document.querySelector(s);
@@ -88,8 +89,8 @@
     const e = Motor.estado();
     try {
       ms.metadata = new MediaMetadata({
-        title: `${nombrePalo(e.palo)} · ${Math.round(e.bpm)} golpes/min`,
-        artist: nombreMarcaje(e) || 'Metrónomo flamenco',
+        title: tr(`${nombrePalo(e.palo)} · ${Math.round(e.bpm)} golpes/min`),
+        artist: tr(nombreMarcaje(e)) || tr('Metrónomo flamenco'),
         album: 'Metrónomo flamenco',
         artwork: [
           { src: 'img/iconos/icono-192.png', sizes: '192x192', type: 'image/png' },

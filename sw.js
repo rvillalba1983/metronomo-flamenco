@@ -33,7 +33,13 @@ async function guardarVersion(html) {
   await Promise.all(urls.map(u => c.match(u).then(h => h || c.add(u)).catch(() => {})));
   // Quitar lo que ya no usa esta versión de la página
   const vivos = new Set(urls);
-  for (const req of await c.keys()) if (!vivos.has(req.url)) await c.delete(req);
+  // Los diccionarios de idioma (i18n/xx.js) no salen en index.html: se guardan los de la versión actual
+  const vi = (urls.find(u => /\/js\/i18n\.js\?/.test(u)) || '').split('?')[1];
+  for (const req of await c.keys()) {
+    if (vivos.has(req.url)) continue;
+    if (vi && /\/i18n\/[\w-]+\.js\?/.test(req.url) && req.url.split('?')[1] === vi) continue;
+    await c.delete(req);
+  }
 }
 
 self.addEventListener('install', e => {

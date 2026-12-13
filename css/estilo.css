@@ -691,3 +691,17 @@ button.sello{font-family:var(--display);padding:0}
   .tablao .opciones-visual{display:grid;grid-template-columns:1fr;gap:6px}
   .tablao .opciones-visual .conmutar{min-width:0;padding:4px 6px;font-size:.82rem;min-height:34px;white-space:nowrap}
 }
+
+/* ---------- Idiomas (13-dic) ---------- */
+.idioma{position:absolute;top:max(22px,env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));z-index:50;
+  display:inline-flex;align-items:center;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.18);
+  color:#fff;font:600 .8rem/1 system-ui,sans-serif;letter-spacing:.04em;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.idioma-ico{display:inline-flex;align-items:center;gap:5px;padding:6px 10px 6px 9px;pointer-events:none}
+.idioma-ico i{font-style:normal;opacity:.7;font-size:.7em}
+.idioma select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;border:0}
+.idioma:focus-within{outline:2px solid currentColor;outline-offset:2px}
+/* Escrituras que no se separan letra a letra ni van en mayúsculas */
+.i18n-no-latino *{letter-spacing:normal!important}
+/* Derecha a izquierda (árabe, urdu, persa): el compás y los controles de tiempo siguen de izquierda a derecha */
+[dir=rtl] .compas,[dir=rtl] .pulsos,[dir=rtl] .rejilla,[dir=rtl] .marcas-bpm,[dir=rtl] input[type=range],[dir=rtl] .ajustes,[dir=rtl] .bpm{direction:ltr}
+[dir=rtl] .marcaje{text-align:right}
