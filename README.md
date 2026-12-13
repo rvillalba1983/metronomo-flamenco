@@ -12,6 +12,7 @@ Metrónomo web por palos para estudiar y acompañar al cante o al baile. Funcion
 - **Tus marcajes:** editor sobre la rejilla del compás para crear marcajes propios (golpes, fuerza y acentos). El autor los guarda en la web (`supabase/marcajes.sql`); los demás, en su navegador. Se pueden usar en las secuencias.
 - **Secuencia por minutos:** tramos encadenados que cambian de marcaje y velocidad, con acelerando opcional.
 - **Sonidos:** nudillos en madera, cajón (bajo y agudo), palmas claras y sordas, y jaleos opcionales y esporádicos con voces reales que grabas tú desde la propia página (pestaña Sonidos → Tus jaleos). La voz robótica del sistema ya no se usa para jalear.
+- **Contar en voz alta** (opcional, apagado por defecto): una voz dice los números de cada pulso al ritmo, según cómo se cuenta el marcaje (bulerías 12, 1, 2…), más fuerte en los acentos. Habla en el idioma de la web.
 
 ## App instalable
 
@@ -25,6 +26,7 @@ Es una PWA: en Chrome, Edge o Android aparece «Instalar app» (y en iPhone, Com
 | `js/motor.js` | Planificador de compás sobre el reloj de Web Audio |
 | `js/sonidos.js` | Sonidos sintetizados (se pueden cambiar por grabaciones con `cargarMuestra`) |
 | `js/marcajes.js` | Patrones por palo y jaleos |
+| `js/voz.js` y `voz/<idioma>.json` | Voz que cuenta: números 1-16 pregrabados por idioma (μ-law en base64, voz de Google Translate) y programados con el motor |
 | `js/grabador.js` | «Tus sonidos»: grabar o subir palmas, cajón, nudillos y jaleos, elegir cuál suena; se guarda en la web (si entra el autor) o en el navegador |
 | `js/nube.js` | Sonidos en Supabase (carpeta por instrumento en el bucket; sin carpeta = jaleo): lista pública, subida y borrado solo para el autor |
 | `supabase/jaleos.sql` | Tablas, bucket y permisos de los jaleos (se ejecuta una vez en el SQL Editor) |
