@@ -715,3 +715,63 @@ button.sello{font-family:var(--display);padding:0}
 .calibrar-toque:active{background:var(--almagra,#a93226);color:#fff}
 .calibrar-estado{margin:0;min-height:1.2em;font-variant-numeric:tabular-nums}
 .calibrar-cerrar{justify-self:center}
+
+/* ---------- Vista en círculo (13-dic): de serie; «En fila» deja la vista de antes ---------- */
+.vista-sel{display:flex;margin:0 auto -6px;background:var(--cal-2);border:1px solid var(--linea);border-radius:999px;padding:3px;width:max-content;max-width:100%}
+.vista-sel button{display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;border-radius:999px;padding:6px 16px;font:600 .9rem var(--body);color:var(--polvo);cursor:pointer}
+.vista-sel button:hover{color:var(--tinta)}
+.vista-sel button[aria-pressed="true"]{background:var(--almagra);color:#fff;box-shadow:0 2px 8px rgba(168,50,31,.3)}
+.vista-sel i{display:inline-block;width:14px;height:9px;border:2px solid currentColor;border-radius:3px}
+.vista-sel i.ico-circulo{width:13px;height:13px;border-radius:50%}
+#circulo{display:none}
+.en-circulo #circulo{display:block}
+.en-circulo .rejilla,.en-circulo .leyenda-pulsos{display:none}
+.vista-circulo{display:grid;justify-items:center;gap:6px;margin-bottom:10px}
+.circulo{width:min(100%,440px);height:auto;display:block;overflow:visible;font-family:var(--display)}
+.circulo .c-fondo{fill:#fff;stroke:var(--linea);stroke-width:1.5}
+.circulo .c-dentro{fill:var(--cal);stroke:var(--cal-3);stroke-width:1}
+.circulo .c-guia{fill:none;stroke:var(--cal-3);stroke-width:1;stroke-dasharray:2 4}
+.circulo .c-anillo,.anillos .c0{--c:var(--azul)}
+.circulo .c1,.anillos .c1{--c:var(--verde)}
+.circulo .c2,.anillos .c2{--c:var(--teja)}
+.circulo .c3,.anillos .c3{--c:var(--ocre)}
+.circulo .c-golpe{fill:var(--c)}
+.circulo .c-golpe.ahora{fill:var(--almagra);opacity:1 !important}
+.circulo .c-anillo.mudo{opacity:.25}
+.circulo .c-forma{fill:var(--azul);fill-opacity:.06;stroke:var(--azul);stroke-width:1.2;stroke-dasharray:4 3;stroke-opacity:.7}
+.circulo .c-aguja{opacity:0}
+.circulo .c-aguja.va{opacity:1}
+.circulo .c-aguja line{stroke:var(--almagra);stroke-width:3;stroke-linecap:round}
+.circulo .c-aguja circle{fill:var(--almagra)}
+.circulo .c-centro{fill:#fff;stroke:var(--linea);stroke-width:1.5}
+.circulo .c-centro-t{font:600 9px var(--body);letter-spacing:1px;fill:var(--polvo);text-anchor:middle}
+.circulo .c-centro-n{font-size:26px;fill:var(--azul);text-anchor:middle;font-variant-numeric:tabular-nums}
+.circulo .c-parte{fill:var(--linea)}
+.circulo .c-parte.ahora{fill:var(--ocre)}
+.circulo .c-num text{font-size:23px;fill:var(--polvo);text-anchor:middle}
+.circulo.muchos .c-num text{font-size:18px}
+.circulo .c-bola{fill:var(--cal-2);stroke:var(--linea);stroke-width:1.6}
+.circulo .c-halo{fill:transparent}
+.circulo .c-num.fuerte .c-bola{stroke:var(--azul);stroke-width:2.4}
+.circulo .c-num.fuerte text{fill:var(--azul)}
+.circulo .c-num{transition:transform .08s}
+.circulo .c-num.on{transform:scale(1.1)}
+.circulo .c-num.on .c-bola{fill:var(--ocre-2);stroke:var(--ocre)}
+.circulo .c-num.on .c-halo{fill:var(--ocre-2);fill-opacity:.4}
+.circulo .c-num.on text{fill:var(--tinta)}
+.circulo .c-num.on[data-f="fuerte"] .c-bola{fill:var(--almagra);stroke:var(--almagra-2)}
+.circulo .c-num.on[data-f="fuerte"] .c-halo{fill:var(--almagra-2);fill-opacity:.22}
+.circulo .c-num.on[data-f="fuerte"] text{fill:#fff}
+.circulo .c-num.on[data-f="suave"] .c-bola{fill:#f6e7c4}
+.circulo .c-num.on[data-f="silencio"] .c-bola{fill:transparent;stroke:var(--ocre);stroke-dasharray:4 3}
+.circulo .c-num.on[data-f="silencio"] .c-halo{fill:transparent}
+.anillos{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 6px;font-size:.8rem;color:var(--polvo)}
+.anillos-tit{color:var(--teja);font-weight:600}
+.anillos .inst{display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid transparent;border-radius:999px;padding:3px 8px;font:500 .8rem var(--body);color:var(--tinta);cursor:pointer}
+.anillos .inst:hover,.anillos .inst[aria-expanded="true"]{border-color:var(--linea);background:var(--cal)}
+.anillos .inst i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.anillos .inst small{color:var(--polvo)}
+.anillos .inst small:empty{display:none}
+.anillos .inst.mudo{opacity:.55;text-decoration:line-through}
+@media (prefers-reduced-motion:reduce){.circulo .c-num{transition:none}}
+.compas:not(:has(*)){display:none}
