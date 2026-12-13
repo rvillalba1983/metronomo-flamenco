@@ -5,7 +5,7 @@
    API: window.VozCuenta { activo, idioma(), poner(bool), alCambiar(fn) } */
 (function () {
   'use strict';
-  const VERSION = 4;   // súbelo si se regeneran las voces
+  const VERSION = 5;   // súbelo si se regeneran las voces
   const CLAVE = 'metronomo-voz:' + (location.pathname.split('/').filter(Boolean)[0] || 'local');
   // Idiomas con voz pregrabada (voz/<código>.json). Los que no tienen cuentan con uno cercano.
   const CON_VOZ = ['am', 'ar', 'az', 'bn', 'ca', 'cs', 'da', 'de', 'el', 'en', 'es', 'eu', 'fa', 'fi', 'fr', 'gl', 'gu', 'ha', 'he', 'hi', 'hu', 'id', 'ig', 'it', 'ja', 'jv', 'kn', 'ko', 'ml', 'mr', 'ms', 'my', 'ne', 'nl', 'no', 'pa', 'pl', 'ps', 'pt', 'ro', 'ru', 'su', 'sv', 'sw', 'ta', 'te', 'th', 'tl', 'tr', 'uk', 'ur', 'uz', 'vi', 'yo', 'zh-TW', 'zh', 'zu'];
