@@ -15,7 +15,7 @@
 (function () {
   'use strict';
 
-  // [código, nombre en su idioma]. Orden: los más hablados del mundo.
+  // [código, nombre en su idioma]. Orden: los 50 más hablados del mundo y 12 con mucha afición al flamenco.
   const IDIOMAS = [
     ['es', 'Español'], ['en', 'English'], ['zh', '简体中文'], ['hi', 'हिन्दी'],
     ['ar', 'العربية'], ['fr', 'Français'], ['bn', 'বাংলা'], ['pt', 'Português'],
@@ -24,9 +24,18 @@
     ['ta', 'தமிழ்'], ['zh-TW', '繁體中文'], ['vi', 'Tiếng Việt'], ['ko', '한국어'],
     ['tl', 'Filipino'], ['fa', 'فارسی'], ['ha', 'Hausa'], ['sw', 'Kiswahili'],
     ['jv', 'Basa Jawa'], ['it', 'Italiano'], ['pa', 'ਪੰਜਾਬੀ'], ['gu', 'ગુજરાતી'],
-    ['th', 'ไทย'], ['kn', 'ಕನ್ನಡ']
+    ['th', 'ไทย'], ['kn', 'ಕನ್ನಡ'],
+    ['bho', 'भोजपुरी'], ['am', 'አማርኛ'], ['yo', 'Yorùbá'], ['ms', 'Bahasa Melayu'],
+    ['ps', 'پښتو'], ['my', 'မြန်မာ'], ['or', 'ଓଡ଼ିଆ'], ['pl', 'Polski'],
+    ['ml', 'മലയാളം'], ['mai', 'मैथिली'], ['uz', 'Oʻzbekcha'], ['sd', 'سنڌي'],
+    ['uk', 'Українська'], ['su', 'Basa Sunda'], ['ig', 'Igbo'], ['ne', 'नेपाली'],
+    ['az', 'Azərbaycanca'], ['zu', 'isiZulu'], ['ceb', 'Cebuano'], ['nl', 'Nederlands'],
+    // Y 12 más con mucha afición al flamenco
+    ['ca', 'Català'], ['eu', 'Euskara'], ['gl', 'Galego'], ['sv', 'Svenska'],
+    ['fi', 'Suomi'], ['da', 'Dansk'], ['no', 'Norsk'], ['el', 'Ελληνικά'],
+    ['cs', 'Čeština'], ['hu', 'Magyar'], ['ro', 'Română'], ['he', 'עברית']
   ];
-  const RTL = { ar: 1, ur: 1, fa: 1 };
+  const RTL = { ar: 1, ur: 1, fa: 1, ps: 1, sd: 1, he: 1 };
 
   const yo = document.currentScript;
   const web = (yo && yo.dataset.web) || 'metronomo';
@@ -45,6 +54,8 @@
     if (bajo === 'fil' || /^fil-/.test(bajo)) return 'tl';
     if (bajo === 'pes' || bajo === 'prs') return 'fa';
     if (bajo === 'jw') return 'jv';
+    if (bajo === 'iw' || /^iw-/.test(bajo)) return 'he';
+    if (/^(nb|nn)(-|$)/.test(bajo)) return 'no';
     const corto = bajo.split('-')[0];
     return codigos.indexOf(corto) >= 0 ? corto : null;
   }
@@ -65,7 +76,7 @@
   html.lang = LANG;
   html.dir = RTL[LANG] ? 'rtl' : 'ltr';
   if (LANG !== 'es') html.classList.add('i18n-otro');
-  if (!/^(es|en|fr|pt|de|it|tr|vi|tl|id|jv|sw|ha)$/.test(LANG)) html.classList.add('i18n-no-latino');
+  if (!/^(es|en|fr|pt|de|it|tr|vi|tl|id|jv|sw|ha|pl|nl|ms|uz|yo|ig|su|az|zu|ceb|ca|eu|gl|sv|fi|da|no|cs|hu|ro)$/.test(LANG)) html.classList.add('i18n-no-latino');
 
   const dic = Object.create(null);
   const registro = /[?&]i18nlog=1/.test(location.search) ? new Set() : null;
