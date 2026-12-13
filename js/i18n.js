@@ -35,6 +35,8 @@
     ['fi', 'Suomi'], ['da', 'Dansk'], ['no', 'Norsk'], ['el', 'Ελληνικά'],
     ['cs', 'Čeština'], ['hu', 'Magyar'], ['ro', 'Română'], ['he', 'עברית']
   ];
+  // Por orden alfabético de su nombre (alfabeto latino primero, luego cada escritura)
+  IDIOMAS.sort((a, b) => a[1].localeCompare(b[1], 'es', { sensitivity: 'base' }));
   const RTL = { ar: 1, ur: 1, fa: 1, ps: 1, sd: 1, he: 1 };
 
   const yo = document.currentScript;

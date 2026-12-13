@@ -612,7 +612,7 @@
       if (inf.estado && inf.estado !== 'listo') continue;
       palos[palo] = inf.nombre || (M[palo] && M[palo].nombre) || palo.charAt(0).toUpperCase() + palo.slice(1);
       marcajes[palo] = {};
-      if (Array.isArray(fuente)) fuente.forEach((m, k) => { const id = m.id || String(k); marcajes[palo][id] = nombreDe(m, id); });
+      if (Array.isArray(fuente)) fuente.map((m, k) => [m, k]).sort((a, b) => (a[0].nivel || 9) - (b[0].nivel || 9)).forEach(([m, k]) => { const id = m.id || String(k); marcajes[palo][id] = nombreDe(m, id); });
       else for (const id of Object.keys(fuente || {})) if (id !== 'nombre') marcajes[palo][id] = nombreDe(fuente[id], id);
     }
     return { palos, marcajes };
