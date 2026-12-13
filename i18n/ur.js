@@ -172,6 +172,7 @@ I18N.add({
 "Escrita en {0} corcheas iguales; en la práctica los golpes largos se estiran un poco.": "لکھا گیا {0} برابر آٹھویں; عملی طور پر لمبی ہٹیں تھوڑی سی پھیلتی ہیں۔",
 "Escuchar": "سنو",
 "Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap · Hecho con Web Audio, sin anuncios.": "جگہ: اسٹارٹ/سٹاپ · تیر: ± {0} بیٹ/ min · T: ٹیپ · ویب آڈیو کے ساتھ بنایا گیا، کوئی اشتہار نہیں۔",
+"Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap": "جگہ: اسٹارٹ/سٹاپ · تیر: ± {0} بیٹ/ min · T: ٹیپ",
 "Este marcaje es de estudio y no lleva jaleos": "یہ ایک پریکٹس پیٹرن ہے اور اس میں کوئی jaleos نہیں ہے۔",
 "Este marcaje lleva jaleos y están encendidos: saldrán de vez en cuando. Toca para ajustarlos": "اس پیٹرن میں jaleos ہیں اور وہ آن ہیں: وہ اب اور پھر آئیں گے۔ انہیں ایڈجسٹ کرنے کے لیے Tap",
 "Este marcaje lleva jaleos, pero están quitados. Toca para encenderlos": "اس پیٹرن میں jaleos ہیں، لیکن وہ بند ہیں۔ انہیں آن کرنے کے لیے Tap",

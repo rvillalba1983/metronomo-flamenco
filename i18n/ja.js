@@ -172,6 +172,7 @@ I18N.add({
 "Escrita en {0} corcheas iguales; en la práctica los golpes largos se estiran un poco.": "{0} 8 分の 1 に等しいと書きます。実際に長打は少し伸びます。",
 "Escuchar": "聞く",
 "Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap · Hecho con Web Audio, sin anuncios.": "スペース: 開始/停止 · 矢印: ± {0}拍/ min · T: タップ · Web オーディオで作成され、広告はありません。",
+"Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap": "スペース: 開始/停止 · 矢印: ± {0}拍/ min · T: タップ",
 "Este marcaje es de estudio y no lleva jaleos": "これは練習パターンであり、 jaleosはありません",
 "Este marcaje lleva jaleos y están encendidos: saldrán de vez en cuando. Toca para ajustarlos": "このパターンにはjaleosがいて、オンになっています。時々入ってきます。 Tapて調整します",
 "Este marcaje lleva jaleos, pero están quitados. Toca para encenderlos": "このパターンにはjaleosがありますが、オフになっています。 Tapてオンにします",

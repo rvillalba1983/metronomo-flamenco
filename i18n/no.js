@@ -172,6 +172,7 @@ I18N.add({
 "Escrita en {0} corcheas iguales; en la práctica los golpes largos se estiran un poco.": "Skrevet som {0} lik åttendedeler; i praksis strekker de lange treffene seg litt.",
 "Escuchar": "Lytte",
 "Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap · Hecho con Web Audio, sin anuncios.": "Mellomrom: start/stopp · Piler: ± {0} slag/ min · T: trykk · Laget med nettlyd, ingen annonser.",
+"Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap": "Mellomrom: start/stopp · Piler: ± {0} slag/ min · T: trykk",
 "Este marcaje es de estudio y no lleva jaleos": "Dette er et praksismønster og har ingen jaleos",
 "Este marcaje lleva jaleos y están encendidos: saldrán de vez en cuando. Toca para ajustarlos": "Dette mønsteret har jaleos og de er på: de kommer inn nå og da. Tap for å justere dem",
 "Este marcaje lleva jaleos, pero están quitados. Toca para encenderlos": "Dette mønsteret har jaleos, men de er av. Tap for å slå dem på",

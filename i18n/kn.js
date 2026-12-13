@@ -172,6 +172,7 @@ I18N.add({
 "Escrita en {0} corcheas iguales; en la práctica los golpes largos se estiran un poco.": "{0} ಸಮಾನ ಎಂಟನೇ ಎಂದು ಬರೆಯಲಾಗಿದೆ; ಪ್ರಾಯೋಗಿಕವಾಗಿ ದೀರ್ಘ ಹಿಟ್‌ಗಳು ಸ್ವಲ್ಪ ಹಿಗ್ಗುತ್ತವೆ.",
 "Escuchar": "ಕೇಳು",
 "Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap · Hecho con Web Audio, sin anuncios.": "ಸ್ಥಳಾವಕಾಶ: ಪ್ರಾರಂಭ/ನಿಲುಗಡೆ · ಬಾಣಗಳು: ± {0} ಬೀಟ್/ min · T: ಟ್ಯಾಪ್ ಮಾಡಿ · ವೆಬ್ ಆಡಿಯೊದಿಂದ ಮಾಡಲ್ಪಟ್ಟಿದೆ, ಯಾವುದೇ ಜಾಹೀರಾತುಗಳಿಲ್ಲ.",
+"Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap": "ಸ್ಥಳಾವಕಾಶ: ಪ್ರಾರಂಭ/ನಿಲುಗಡೆ · ಬಾಣಗಳು: ± {0} ಬೀಟ್/ min · T: ಟ್ಯಾಪ್ ಮಾಡಿ",
 "Este marcaje es de estudio y no lleva jaleos": "ಇದು ಅಭ್ಯಾಸದ ಮಾದರಿಯಾಗಿದೆ ಮತ್ತು ಯಾವುದೇ jaleos ಹೊಂದಿಲ್ಲ",
 "Este marcaje lleva jaleos y están encendidos: saldrán de vez en cuando. Toca para ajustarlos": "ಈ ನಮೂನೆಯು jaleos ಹೊಂದಿದೆ ಮತ್ತು ಅವುಗಳು ಆನ್ ಆಗಿವೆ: ಅವುಗಳು ಆಗೊಮ್ಮೆ ಈಗೊಮ್ಮೆ ಬರುತ್ತವೆ. ಅವುಗಳನ್ನು ಸರಿಹೊಂದಿಸಲು Tap",
 "Este marcaje lleva jaleos, pero están quitados. Toca para encenderlos": "ಈ ಮಾದರಿಯು jaleos ಹೊಂದಿದೆ, ಆದರೆ ಅವುಗಳು ಆಫ್ ಆಗಿವೆ. ಅವುಗಳನ್ನು ಆನ್ ಮಾಡಲು Tap",

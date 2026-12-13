@@ -172,6 +172,7 @@ I18N.add({
 "Escrita en {0} corcheas iguales; en la práctica los golpes largos se estiran un poco.": "{0} சம எட்டாவது என எழுதப்பட்டது; நடைமுறையில் நீண்ட வெற்றிகள் சிறிது நீட்டிக்கப்படுகின்றன.",
 "Escuchar": "கேள்",
 "Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap · Hecho con Web Audio, sin anuncios.": "இடம்: தொடக்கம்/நிறுத்தம் · அம்புக்குறிகள்: ± {0} பீட்/ min · T: தட்டவும் · வலை ஆடியோ மூலம் உருவாக்கப்பட்டது, விளம்பரங்கள் இல்லை.",
+"Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap": "இடம்: தொடக்கம்/நிறுத்தம் · அம்புக்குறிகள்: ± {0} பீட்/ min · T: தட்டவும்",
 "Este marcaje es de estudio y no lleva jaleos": "இது ஒரு பயிற்சி முறை மற்றும் jaleos இல்லை",
 "Este marcaje lleva jaleos y están encendidos: saldrán de vez en cuando. Toca para ajustarlos": "இந்த பேட்டர்னில் jaleos உள்ளன, அவை இயக்கத்தில் உள்ளன: அவை அவ்வப்போது வரும். அவற்றைச் சரிசெய்ய Tap",
 "Este marcaje lleva jaleos, pero están quitados. Toca para encenderlos": "இந்த பேட்டர்னில் jaleos உள்ளன, ஆனால் அவை முடக்கப்பட்டுள்ளன. அவற்றை இயக்க Tap",

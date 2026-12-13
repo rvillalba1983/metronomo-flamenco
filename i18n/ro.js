@@ -172,6 +172,7 @@ I18N.add({
 "Escrita en {0} corcheas iguales; en la práctica los golpes largos se estiran un poco.": "Scris ca {0} optime egale; în practică loviturile lungi se întind puțin.",
 "Escuchar": "Asculta",
 "Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap · Hecho con Web Audio, sin anuncios.": "Spațiu: pornire/oprire · Săgeți: ± {0} bătaie/ min · T: atingeți · Realizat cu Web Audio, fără anunțuri.",
+"Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap": "Spațiu: pornire/oprire · Săgeți: ± {0} bătaie/ min · T: atingeți",
 "Este marcaje es de estudio y no lleva jaleos": "Acesta este un model de practică și nu are jaleos",
 "Este marcaje lleva jaleos y están encendidos: saldrán de vez en cuando. Toca para ajustarlos": "Acest model are jaleos și sunt porniți: vor veni din când în când. Tap pentru a le ajusta",
 "Este marcaje lleva jaleos, pero están quitados. Toca para encenderlos": "Acest model are jaleos, dar sunt dezactivate. Tap pentru a le activa",

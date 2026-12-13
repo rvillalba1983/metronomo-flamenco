@@ -172,6 +172,7 @@ I18N.add({
 "Escrita en {0} corcheas iguales; en la práctica los golpes largos se estiran un poco.": "Geschreven als {0} gelijke achtsten; in de praktijk rekken de lange slagen een beetje uit.",
 "Escuchar": "Luisteren",
 "Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap · Hecho con Web Audio, sin anuncios.": "Spatie: start/stop · Pijlen: ± {0} tel/ min · T: tikken · Gemaakt met webaudio, geen advertenties.",
+"Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap": "Spatie: start/stop · Pijlen: ± {0} tel/ min · T: tikken",
 "Este marcaje es de estudio y no lleva jaleos": "Dit is een oefenpatroon en bevat geen jaleos",
 "Este marcaje lleva jaleos y están encendidos: saldrán de vez en cuando. Toca para ajustarlos": "Dit patroon heeft jaleos en ze zijn aan: ze komen zo nu en dan binnen. Tap om ze aan te passen",
 "Este marcaje lleva jaleos, pero están quitados. Toca para encenderlos": "Dit patroon heeft jaleos, maar ze zijn uitgeschakeld. Tap om ze in te schakelen",

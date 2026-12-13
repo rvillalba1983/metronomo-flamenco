@@ -172,6 +172,7 @@ I18N.add({
 "Escrita en {0} corcheas iguales; en la práctica los golpes largos se estiran un poco.": "Isinulat bilang {0} katumbas ng ikawalo; sa pagsasagawa ng mahahabang hit ay umaabot ng kaunti.",
 "Escuchar": "Makinig ka",
 "Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap · Hecho con Web Audio, sin anuncios.": "Space: start/stop · Mga arrow: ± {0} beat/ min · T: tap · Ginawa gamit ang Web Audio, walang ad.",
+"Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap": "Space: start/stop · Mga arrow: ± {0} beat/ min · T: tap",
 "Este marcaje es de estudio y no lleva jaleos": "Ito ay isang pattern ng pagsasanay at walang jaleos",
 "Este marcaje lleva jaleos y están encendidos: saldrán de vez en cuando. Toca para ajustarlos": "May jaleos ang pattern na ito at naka-on ang mga ito: papasok sila paminsan-minsan. Tap para isaayos ang mga ito",
 "Este marcaje lleva jaleos, pero están quitados. Toca para encenderlos": "Ang pattern na ito ay may jaleos, ngunit wala ang mga ito. Tap para i-on ang mga ito",

@@ -172,6 +172,7 @@ I18N.add({
 "Escrita en {0} corcheas iguales; en la práctica los golpes largos se estiran un poco.": "An rubuta shi azaman {0} daidai da na takwas; a aikace dogayen bugu sun mike kadan.",
 "Escuchar": "Saurara",
 "Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap · Hecho con Web Audio, sin anuncios.": "Sarari: farawa/tsayawa · Kibau: ± {0} bugun/ min · T: matsa · Anyi da Audio na Yanar Gizo, babu talla.",
+"Espacio: empezar/parar · Flechas: ±{0} golpe/min · T: tap": "Sarari: farawa/tsayawa · Kibau: ± {0} bugun/ min · T: matsa",
 "Este marcaje es de estudio y no lleva jaleos": "Wannan tsarin aiki ne kuma ba shi da jaleos",
 "Este marcaje lleva jaleos y están encendidos: saldrán de vez en cuando. Toca para ajustarlos": "Wannan tsarin yana da jaleos kuma suna kan: za su shigo nan da nan. Tap don daidaita su",
 "Este marcaje lleva jaleos, pero están quitados. Toca para encenderlos": "Wannan tsari yana da jaleos, amma sun kashe. Tap don kunna su",
