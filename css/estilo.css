@@ -723,6 +723,8 @@ button.sello{font-family:var(--display);padding:0}
 .vista-sel button[aria-pressed="true"]{background:var(--almagra);color:#fff;box-shadow:0 2px 8px rgba(168,50,31,.3)}
 .vista-sel i{display:inline-block;width:14px;height:9px;border:2px solid currentColor;border-radius:3px}
 .vista-sel i.ico-circulo{width:13px;height:13px;border-radius:50%}
+.vista-sel i.ico-escenario{width:15px;height:10px;border-radius:5px 5px 0 0;border-bottom-width:4px}
+@media (max-width:480px){.vista-sel button{padding:6px 10px;gap:5px;font-size:.84rem}}
 #circulo{display:none}
 .en-circulo #circulo{display:block}
 .en-circulo .rejilla,.en-circulo .leyenda-pulsos{display:none}

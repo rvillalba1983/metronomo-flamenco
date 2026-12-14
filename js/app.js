@@ -307,12 +307,13 @@
   window.addEventListener('flamenco:marcajes', () => window.FlamencoApp.refrescar());
 
   /* ---------- Compás visual ---------- */
-  let celdasPorPaso = [], pulsosEl = [], pintado = '', circulo = null;
-  // Vista del compás: en círculo (la de serie, 13-dic) o en fila
+  let celdasPorPaso = [], pulsosEl = [], pintado = '', circulo = null, escenario = null;
+  // Vista del compás: en círculo (la de serie, 13-dic), en fila o en escenario (14-dic)
   function pintarVista() {
-    const circ = pref.vista !== 'fila';
-    $('#compas').classList.toggle('en-circulo', circ);
-    document.querySelectorAll('#vistaSel button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.vista === (circ ? 'circulo' : 'fila'))));
+    const v = pref.vista === 'fila' || pref.vista === 'escenario' ? pref.vista : 'circulo';
+    $('#compas').classList.toggle('en-circulo', v === 'circulo');
+    $('#compas').classList.toggle('en-escenario', v === 'escenario');
+    document.querySelectorAll('#vistaSel button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.vista === v)));
   }
   document.querySelectorAll('#vistaSel button').forEach(b => b.addEventListener('click', () => {
     pref.vista = b.dataset.vista; guardar(); pintarVista();
@@ -388,6 +389,11 @@
       circulo = window.CompasCirculo.crear(m, { pulsos: pulsosEl, nombres: NOMBRE_PISTA, compas: $('#nCompas').textContent });
       caja.replaceChildren(circulo.el);
     }
+    const esc = $('#escenario');
+    if (esc && window.CompasEscenario) {
+      escenario = window.CompasEscenario.crear(m, { pulsos: pulsosEl, nombres: NOMBRE_PISTA, compas: $('#nCompas').textContent });
+      esc.replaceChildren(escenario.el);
+    }
     pintarEstadoFilas();
   }
   let ultimoPaso = null, ultimoPulso = null, ultimoCompas = null;
@@ -433,8 +439,10 @@
       if (Math.round(e.bpm) !== +$('#bpmVal').textContent) { $('#bpmVal').textContent = Math.round(e.bpm); $('#bpm').value = e.bpm; }
       $('#nCompas').textContent = x.entrada ? '–' : compas + 1;
       if (circulo) circulo.compas($('#nCompas').textContent);
+      if (escenario) escenario.compas($('#nCompas').textContent);
     }
     if (circulo) circulo.marcar(paso, pulso);
+    if (escenario) escenario.marcar(paso, pulso);
     if (ultimoPaso != null && celdasPorPaso[ultimoPaso]) celdasPorPaso[ultimoPaso].forEach(c => c.classList.remove('ahora'));
     (celdasPorPaso[paso] || []).forEach(c => c.classList.add('ahora'));
     ultimoPaso = paso;
@@ -449,6 +457,7 @@
     pulsosEl.forEach(d => d.classList.remove('on'));
     document.querySelectorAll('.celda.ahora').forEach(c => c.classList.remove('ahora'));
     if (circulo) circulo.apagar();
+    if (escenario) escenario.apagar();
     ultimoPaso = ultimoPulso = ultimoCompas = null;
   });
 
@@ -554,6 +563,7 @@
       const sm = b.querySelector('small'); if (sm) sm.textContent = !on ? 'apagado' : '';
     });
     if (circulo) circulo.mudos(inst => pref.sonidos[inst] && !pref.sonidos[inst][0]);
+    if (escenario) escenario.mudos(inst => pref.sonidos[inst] && !pref.sonidos[inst][0]);
   }
   document.addEventListener('flamenco:sonidos', () => { pintarEstadoFilas(); if (abierto) abrirAjuste(abierto.inst, abierto.ancla); });
 
