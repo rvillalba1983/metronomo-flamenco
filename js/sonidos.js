@@ -389,6 +389,21 @@
     soloSintesis: false,
     // instrumento -> true para turnar entre sus tomas grabadas (si no, siempre la primera)
     alternar: {},
+    // Escuchar el sonido de serie de un instrumento sin las grabaciones propias (lo usa «Tus sonidos»):
+    // la toma k de serie grabada o, si no hay, la síntesis. Devuelve false si no se puede.
+    probarDeSerie(nombre, k) {
+      if (!ctx || nombre === 'jaleo') return false;
+      if (ctx.state === 'suspended') ctx.resume();
+      const t = ctx.currentTime + 0.03, serie = deSerie[nombre];
+      if (serie && serie.length && !API.soloSintesis) {
+        tocarMuestra(nombre, t, 1, buses[nombre], {}, [serie[Math.min(k || 0, serie.length - 1)]]);
+        return true;
+      }
+      const f = SINTES[nombre];
+      if (!f) return false;
+      f(t, 1, 0, buses[nombre], { acento: true });
+      return true;
+    },
     tieneDeSerie(nombre) {
       const R = global.FlamencoSonidosReales;
       return !!((deSerie[nombre] && deSerie[nombre].length) || (R && R.sonidos && R.sonidos[nombre] && R.sonidos[nombre].length));
