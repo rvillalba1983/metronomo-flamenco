@@ -9,7 +9,7 @@ Metrónomo web por palos para estudiar y acompañar al cante o al baile. Funcion
 - **Palos:** tangos, tientos, soleá, alegrías, bulerías, seguiriya y fandangos de Huelva; además rumba, sevillanas, tanguillos, soleá por bulerías, guajiras, farruca y garrotín; y, menos frecuentes, caña y polo, martinete, peteneras, colombianas, zapateado, milonga, mariana, verdiales, jaleos extremeños y serranas. Los cantes libres (malagueñas, granaínas, tarantas, mineras…) no tienen compás fijo y no se incluyen.
 - **Marcajes:** desde un pulso simple para estudiar hasta palmas, nudillos y cajón para acompañar cante o baile.
 - **Velocidad** ajustable (deslizador, ±1/±5, tap y flechas del teclado).
-- **Tus marcajes:** editor sobre la rejilla del compás para crear marcajes propios (golpes, fuerza y acentos). El autor los guarda en la web (`supabase/marcajes.sql`); los demás, en su navegador. Se pueden usar en las secuencias.
+- **Tus marcajes:** editor sobre la rejilla del compás para crear marcajes propios (golpes, fuerza y acentos). Con sesión se guardan en la web (Supabase); sin ella, en el navegador. Se pueden usar en las secuencias.
 - **Secuencia por minutos:** tramos encadenados que cambian de marcaje y velocidad, con acelerando opcional.
 - **Sonidos:** nudillos en madera, cajón (bajo y agudo), palmas claras y sordas, y jaleos opcionales y esporádicos con voces reales que grabas tú desde la propia página (pestaña Sonidos → Tus jaleos). La voz robótica del sistema ya no se usa para jalear.
 - **Contar en voz alta** (opcional, apagado por defecto): una voz dice los números de cada pulso al ritmo, según cómo se cuenta el marcaje (bulerías 12, 1, 2…), más fuerte en los acentos. Habla en el idioma de la web.
@@ -27,20 +27,16 @@ Es una PWA: en Chrome, Edge o Android aparece «Instalar app» (y en iPhone, Com
 | `/musica-comun/v1/…` | Código común (motor, voz que cuenta, círculo, secuencias, editor, grabador, nube, idiomas, PWA, móvil): repo [musica-comun](https://github.com/rvillalba1983/musica-comun) |
 | `js/sonidos.js` | Sonidos sintetizados (se pueden cambiar por grabaciones con `cargarMuestra`) |
 | `js/marcajes.js` | Patrones por palo y jaleos |
-| `supabase/jaleos.sql` | Tablas, bucket y permisos de los jaleos (se ejecuta una vez en el SQL Editor) |
+| `docs/CONFIGURACION.md` | Pages, Supabase y login de esta web (lo común, en musica-comun) |
 | `prueba-sonidos.html` | Página para oír cada sonido por separado |
 
 Para añadir un palo: escribe sus marcajes en `js/marcajes.js` y pon su `estado` en `'listo'` en `FlamencoMarcajes.info`.
 
-## Jaleos en la web (Supabase)
+## Supabase (sonidos, marcajes y secuencias en la web)
 
-Los jaleos se guardan en el proyecto de Supabase de Siguiente Capítulo (`dfxnudfolvtlbkoypxav`).
-Cualquiera los oye; solo el autor (primer usuario del proyecto) puede subirlos o borrarlos.
-
-1. Ejecutar `supabase/jaleos.sql` en el SQL Editor (una vez).
-2. En Authentication → URL Configuration → Redirect URLs, añadir `https://rvillalba1983.github.io/metronomo-flamenco/**`.
-3. Abrir `https://rvillalba1983.github.io/metronomo-flamenco/?autor`, pestaña Sonidos, y entrar con Google.
-   A partir de ahí lo que se grabe se sube solo, y los jaleos que hubiera en ese navegador también.
+Se guardan en el proyecto de Supabase de Siguiente Capítulo (`dfxnudfolvtlbkoypxav`), compartido con las demás apps; esta web usa `web = 'flamenco'`.
+Todo el SQL está en [musica-comun/supabase/](https://github.com/rvillalba1983/musica-comun/blob/main/supabase/README.md) (ya ejecutado) y la configuración en [docs/CONFIGURACION.md](docs/CONFIGURACION.md).
+Cualquiera con cuenta de Google puede subir lo suyo; el autor (Lito) puede borrar lo de todos.
 
 ## Sonidos de serie
 
