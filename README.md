@@ -46,3 +46,12 @@ Los golpes sin acento siguen una curva de dinámica (`FlamencoSonidos.contraste`
 ## Código común
 
 El motor y las herramientas comunes viven en el repo [musica-comun](https://github.com/rvillalba1983/musica-comun) y se cargan desde `https://rvillalba1983.github.io/musica-comun/v1/`. Aquí queda solo lo propio de esta web: `js/config.js`, sonidos, marcajes, plantillas, `js/app.js`, diseño (`css/estilo.css`, `img/`) y traducciones (`i18n/`). Para probar en local hay que servir la carpeta que contiene este repo y `musica-comun` a la vez (`python3 -m http.server` desde la carpeta de arriba).
+
+## Licencia
+
+El código propio de este proyecto se publica bajo la **BSD Zero Clause License
+(0BSD)**: puedes usarlo, copiarlo, modificarlo, venderlo e incluirlo en productos
+cerrados sin pedir permiso, sin pagar y sin tener que citar al autor. Ver [LICENSE](LICENSE).
+
+Las dependencias y recursos de terceros (tipografías, sonidos, librerías, voces…)
+**mantienen su propia licencia**: ver [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
