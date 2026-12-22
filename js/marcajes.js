@@ -1404,5 +1404,166 @@
   }
   Object.defineProperty(FlamencoMarcajes, 'crearJaleador', { enumerable: false, value: crearJaleador });
 
+  // ---------- Marcajes complejos (22-dic, pedido de Lito): 4 más en cada palo que tenía 4 o menos ----------
+  // Aquí solo van los golpes; nombres, descripciones y traducciones están en musica-comun/v1/metronomo/complejos.js.
+  // Los palos que comparten compás eligen cada uno los suyos de la misma tanda.
+  const escoge = (tanda, ...claves) => claves.map(c => [c, tanda[c]]);
+  // Alegrías y familia (se cuenta 1…12)
+  const CX_ALEGRIAS = {
+    cruzado:   { palmaClara: '.x .x X. .x .x X. .x X. .x X. .x X.', palmaSorda: 'o. o. .o o. o. .o o. .o o. .o o. .o' },
+    relleno:   { cajonBajo: '.. .. X. .. .. .. .. x. .. X. .. X.', cajonAgudo: 'oo oo .o oo oo Xo oo .o oo .o oo .o', palmaSorda: '.. .. x. .. .. x. .. x. .. x. .. x.' },
+    remate:    { palmaClara: '.. .. X. xx xx X. xx X. xx X. .. ..', palmaSorda: 'oo oo .. .. .. .. .. .. .. .. .. ..', cajonBajo: '.. .. x. .. .. x. .. x. .x X. .. ..' },
+    tresdos:   { palmaClara: 'X. .x .. x. .x .. x. .x .. x. .x ..', palmaSorda: 'o. o. x. o. o. x. o. x. o. x. o. x.' },
+    contra:    { palmaClara: '.o .X .o .o .X .o .X .o .X .o .X .o', cajonBajo: '.. .. .. .. .. .. .. .. .. .. .. X.' },
+    redoble:   { palmaClara: '.. .. X. .. .. X. .. X. .. X. xx xx', cajonAgudo: '.. .o .. .. .o .. .o .. .o .. .x xx', cajonBajo: '.. .. x. .. .. .. .. .. .. x. .. ..' },
+    cambiados: { palmaClara: 'X. .. .. X. .. .. X. .. .. X. .. X.', palmaSorda: '.o o. o. .o o. o. .o o. o. .o o. .o', cajonBajo: 'x. .. .. .. .. .. x. .. .. .. .. X.' },
+    completo:  { palmaClara: '.. .. X. .. .. X. .. X. .. X. .. X.', palmaSorda: '.o .o .. .o .o .. .o .. .o .. .o ..', cajonBajo: '.. .. x. .x .. .. .. .. .x x. .. X.', cajonAgudo: 'o. o. .o .. o. x. .o x. .. .o x. ..' },
+    tresvoces: { nudillo: 'o. o. .. o. o. .. o. .. o. .. o. X.', palmaClara: '.. .. X. .. .. X. .. X. .. X. .. ..', cajonBajo: '.. .x .. .. .x .. .x .. .x .. .. x.' },
+    dobles:    { cajonBajo: '.. .. Xo .. .. .. .. .. .. Xo .. Xo', cajonAgudo: '.. .. .. .. .. xo .. xo .. .. .. ..', palmaSorda: 'o. o. .. o. o. .. o. .. o. .. o. ..' },
+  };
+  // Soleá y familia, más sobrio (se cuenta 1…12)
+  const CX_SOLEA = {
+    cruzado:   { palmaSorda: 'x. .o X. .o o. X. .o X. .o X. .o X.', nudillo: '.o x. .o x. .o .o x. .o x. .o x. .o' },
+    dobles:    { cajonBajo: '.. .. Xo .. .. .. .. .. .. Xo .. ..', cajonAgudo: '.. .. .. .. .. xo .. xo .. .. .. xo', palmaSorda: 'o. o. .. o. o. .. o. .. o. .. o. ..' },
+    tresvoces: { nudillo: '.. .. .. .. .. .. x. .o x. .o x. X.', palmaSorda: 'o. o. X. o. o. X. .. x. .. x. .. x.', cajonBajo: '.. .x .. .x .. .. .. .. .x .. .. x.' },
+    remate:    { palmaClara: '.. .. X. .. xx X. xx X. xx X. .. ..', nudillo: 'o. o. .. o. .. .. .. .. .. .. .. ..', cajonBajo: '.. .. x. .. .. .. .. .x .x X. .. ..' },
+    tresdos:   { nudillo: 'X. .x .. x. .x .. x. .x .. x. .x ..', palmaSorda: 'o. o. x. o. o. x. o. x. o. x. o. X.' },
+    relleno:   { cajonBajo: '.. .. X. .. .. .. .. .. .. X. .. x.', cajonAgudo: '.o oo .. .o oo x. oo x. oo .. oo .o', palmaSorda: '.. .. x. .. .. x. .. x. .. x. .. x.' },
+    redoble:   { palmaSorda: 'o. o. X. o. o. X. o. X. o. X. .. ..', nudillo: '.. .. .. .. .. .. .. .. .. .x xx xx', cajonBajo: '.. .. X. .. .. .. .. .. .. X. .. ..' },
+  };
+  // Bulería y familia (se cuenta 12, 1…11)
+  const CX_BULERIA = {
+    cruzado:   { palmaClara: 'X. .x .x X. .x .x X. .x X. .x X. .x', palmaSorda: '.o o. o. .o o. o. .o o. .o o. .o o.' },
+    relleno:   { cajonBajo: 'X. .. .. x. .. .. x. .. .. .. X. ..', cajonAgudo: '.o oo oo .o oo oo .o oo Xo oo .o oo', palmaSorda: 'x. .. .. x. .. .. x. .. x. .. x. ..' },
+    remate:    { palmaClara: 'X. .. xx X. xx xx X. xx X. xx X. ..', cajonBajo: 'x. .. .. x. .. .. x. .. .x .x X. ..' },
+    primero:   { palmaClara: '.. .x .x X. .x .x X. .x X. .x X. ..', palmaSorda: '.. o. o. .. o. o. .. o. .. o. .. o.', cajonBajo: '.. .x .. .. .. .. x. .. .. .. X. ..' },
+    tresvoces: { nudillo: 'X. o. o. .. o. o. .. o. .. o. .. o.', palmaClara: '.. .. .. X. .. .. X. .. X. .. X. ..', cajonBajo: 'x. .. .x .. .. .x .. .x .. .x .. ..' },
+    cambiados: { palmaClara: 'X. .. X. .. X. .. X. .. X. .. X. ..', palmaSorda: '.o o. .o o. .o o. .o o. .o o. .o o.', cajonBajo: 'X. .. .. .. .. .. x. .. .. .. .. ..' },
+    contra:    { palmaClara: '.o .o .X .o .o .X .o .X .o .X .o .X', cajonBajo: 'X. .. .. .. .. .. .. .. .. .. .. ..' },
+    redoble:   { palmaClara: 'X. .. .. X. .. .. X. .. X. .. Xx xx', cajonAgudo: '.. .. .o .. .. .o .. .o .. .. .x xx', cajonBajo: 'X. .. .. x. .. .. x. .. .. .. .. ..' },
+    completo:  { palmaClara: 'X. .. .. X. .. .. X. .. X. .. X. ..', palmaSorda: '.o .o .o .o .o .o .o .o .o .o .o .o', cajonBajo: 'X. .. .x .. .. .. x. .. .. .. x. ..', cajonAgudo: '.. o. .. x. .o .. .. .o x. .. x. .o' },
+    dobles:    { cajonBajo: 'Xo .. .. .. .. .. xo .. .. .. .. ..', cajonAgudo: '.. .. .. Xo .. .. .. .. xo .. Xo ..', palmaSorda: '.. o. o. .. o. o. .. o. .. o. .. o.' },
+    tresdos:   { palmaClara: 'X. .x .. x. .x .. x. .x .. x. .x ..', palmaSorda: 'x. o. o. x. o. o. x. o. x. o. x. o.' },
+  };
+  // Seguiriya y familia: golpes en 1, 3, 5, 8 y 11
+  const CX_SEGUIRIYA = {
+    cruzado:   { palmaSorda: 'X. .o x. .o x. .o .o X. .o .o x. .o', nudillo: '.o o. .o o. .o o. o. .o o. o. .o o.' },
+    relleno:   { cajonBajo: 'X. .. .. .. .. .. .. X. .. .. .. ..', cajonAgudo: '.o oo xo oo xo oo oo .o oo oo xo oo', palmaSorda: 'x. .. x. .. x. .. .. x. .. .. x. ..' },
+    remate:    { palmaClara: 'X. .. X. .. X. .x x. X. xx xx X. ..', cajonBajo: 'X. .. .. .. .. .. .. X. .. .. X. ..' },
+    tresvoces: { nudillo: 'X. .. x. .. x. .. .. X. .. .. x. ..', palmaSorda: '.. o. .. o. .. o. o. .. o. o. .. o.', cajonBajo: 'x. .. .. .x .. .. .. x. .. .x .. ..' },
+    dobles:    { cajonBajo: 'Xo .. .. .. .. .. .. Xo .. .. .. ..', cajonAgudo: '.. .. xo .. xo .. .. .. .. .. xo ..', palmaSorda: '.. .. .. .. .. o. o. .. o. o. .. o.' },
+    contra:    { palmaClara: '.X .o .x .o .x .o .o .X .o .o .x .o', cajonBajo: 'X. .. .. .. .. .. .. x. .. .. .. ..' },
+    redoble:   { palmaClara: 'X. .. x. .. x. .. .. X. .. .. Xx xx', cajonAgudo: '.. .o .. .o .. .. .o .. .o .. .x xx', cajonBajo: 'X. .. .. .. .. .. .. X. .. .. .. ..' },
+    tresdos:   { palmaClara: 'X. .x .. x. .x .. x. .x .. x. .x ..', palmaSorda: 'X. o. x. o. x. o. o. x. o. o. x. o.' },
+  };
+  if (global.MusicaComplejos) global.MusicaComplejos.poner(FlamencoMarcajes, {
+    cantinas:         escoge(CX_ALEGRIAS, 'cruzado', 'relleno', 'remate', 'tresdos'),
+    romeras:          escoge(CX_ALEGRIAS, 'contra', 'redoble', 'cambiados', 'completo'),
+    mirabras:         escoge(CX_ALEGRIAS, 'cruzado', 'tresvoces', 'dobles', 'redoble'),
+    caracoles:        escoge(CX_ALEGRIAS, 'dobles', 'contra', 'cambiados', 'remate'),
+    canaYPolo:        escoge(CX_SOLEA, 'cruzado', 'dobles', 'tresvoces', 'remate'),
+    bamberas:         escoge(CX_SOLEA, 'dobles', 'tresdos', 'relleno', 'redoble'),
+    soleaPorBulerias: escoge(CX_BULERIA, 'cruzado', 'tresvoces', 'relleno', 'remate'),
+    alborea:          escoge(CX_BULERIA, 'primero', 'dobles', 'completo', 'redoble'),
+    jaleosExtremenos: escoge(CX_BULERIA, 'contra', 'cambiados', 'primero', 'redoble'),
+    guajiras:         escoge(CX_BULERIA, 'cruzado', 'tresdos', 'cambiados', 'dobles'),
+    peteneras:        escoge(CX_BULERIA, 'tresvoces', 'dobles', 'tresdos', 'remate'),
+    seguiriyas:       escoge(CX_SEGUIRIYA, 'cruzado', 'tresvoces', 'relleno', 'remate'),
+    liviana:          escoge(CX_SEGUIRIYA, 'dobles', 'contra', 'tresdos', 'redoble'),
+    cabales:          escoge(CX_SEGUIRIYA, 'cruzado', 'dobles', 'remate', 'redoble'),
+    serranas:         escoge(CX_SEGUIRIYA, 'tresvoces', 'dobles', 'relleno', 'remate'),
+    // Palo seco: solo nudillos, como el martillo en el yunque
+    martinete: [
+      ['dobles',  { nudillo: 'Xo .. xo .. xo .. .. Xo .. .. xo ..' }],
+      ['relleno', { nudillo: 'Xo oo xo oo xo oo oo Xo oo oo xo oo' }],
+      ['remate',  { nudillo: 'X. .. x. .. x. .x xx X. xx xx X. ..' }],
+      ['redoble', { nudillo: 'X. .. x. .. x. .. .. X. .. .. Xx xx' }],
+    ],
+    fandangos: [
+      ['cruzado', { palmaClara: 'X. .x .x x. .x .x X. .x .x x. .x .x', palmaSorda: '.o o. o. .o o. o. .o o. o. .o o. o.' }],
+      ['tresdos', { palmaClara: 'X. .x .. x. .x .. x. .x .. x. .x ..', palmaSorda: 'x. o. o. x. o. o. x. o. o. x. o. o.' }],
+      ['relleno', { cajonBajo: 'X. .. .. .. .. .. X. .. .. .. .. .x', cajonAgudo: '.o oo xo xo oo xo .o oo xo xo oo x.', palmaClara: 'x. .. .. x. .. .. x. .. .. x. .. ..' }],
+      ['remate',  { palmaClara: 'X. .x x. X. .x x. X. xx xx X. .. ..', cajonBajo: 'X. .. .. .. .. .. X. .. .. X. .. ..' }],
+    ],
+    rumba: [
+      ['cruzado',   { palmaClara: '..xx ..xx ..xx ..xx', palmaSorda: 'oo.. xo.. oo.. xo..' }],
+      ['cambiados', { palmaClara: 'X..x ..x. .x.. x.x.', palmaSorda: '.oo. oo.o o.oo .o.o', cajonBajo: 'X... .... x... ....' }],
+      ['completo',  { cajonBajo: 'X... ..x. x... ..x.', cajonAgudo: '...o X..o ..o. X.ox', palmaClara: '..x. ..x. ..x. ..xx', palmaSorda: 'o... o... o... o...' }],
+      ['redoble',   { cajonBajo: 'X... ..x. x... ....', cajonAgudo: '.... X... .... Xxxx', palmaClara: '..x. ..x. ..x. x.xx' }],
+    ],
+    sevillanas: [
+      ['cruzado', { palmaClara: 'X. .x .x', palmaSorda: '.o o. o.' }],
+      ['tresdos', { palmaClara: 'X. .x ..', palmaSorda: 'x. o. o.' }],
+      ['relleno', { cajonBajo: 'X... .... ....', cajonAgudo: '..o. x.oo x.oo', palmaClara: 'x... ..o. ..o.' }],
+      ['redoble', { cajonBajo: 'X... .... ....', cajonAgudo: '.... x.x. xxxx', palmaClara: 'X... o... x...' }],
+    ],
+    verdiales: [
+      ['cruzado',  { palmaClara: 'X. .x x.', palmaSorda: '.o o. .o' }],
+      ['tresdos',  { palmaClara: 'X. .x ..', palmaSorda: 'x. o. o.' }],
+      ['contra',   { palmaClara: '.x .o .X', cajonBajo: 'X. .. ..' }],
+      ['completo', { cajonBajo: 'X. .. .x', cajonAgudo: '.. .o x.', palmaClara: 'x. x. x.', nudillo: '.o .o .o' }],
+    ],
+    tanguillos: [
+      ['cruzado', { palmaClara: 'X. .x x. .x x. .x', palmaSorda: '.o o. .o o. .o o.' }],
+      ['tresdos', { palmaClara: 'X. .. x. .. x. ..', cajonBajo: 'X. .. .. x. .. ..' }],
+      ['relleno', { cajonBajo: 'X. .. .. x. .. .x', cajonAgudo: '.o oo xo .o oo x.', palmaClara: '.. .x .. .. .x ..' }],
+      ['redoble', { cajonBajo: 'X. .. .. x. .. ..', cajonAgudo: '.. .. x. .. xx xx', palmaClara: 'X. .x .. X. .x x.' }],
+    ],
+    zapateado: [
+      ['dobles',  { cajonBajo: 'Xo .. .. xo .. ..', cajonAgudo: '.. xo xo .. xo xo' }],
+      ['contra',  { palmaClara: '.x .o .X .x .o .X', cajonBajo: 'X. .. .. .. .. ..' }],
+      ['tresdos', { cajonAgudo: 'X. .. x. .. x. ..', cajonBajo: 'X. .. .. x. .. ..' }],
+      ['remate',  { palmaClara: 'X. xx xx X. .. ..', cajonBajo: 'X. .. .x X. .. ..' }],
+    ],
+    farruca: [
+      ['cruzado',   { palmaClara: 'X..x .x.. x..x .x..', palmaSorda: '.oo. o.oo .oo. o.oo' }],
+      ['dobles',    { cajonBajo: 'Xo.. .... xo.. ....', cajonAgudo: '.... xo.. .... Xo..', palmaSorda: '..o. ..o. ..o. ..o.' }],
+      ['contra',    { palmaClara: '..x. ..x. ..x. ..Xo', palmaSorda: '...o ...o ...o ....', cajonBajo: 'X... .... .... ....' }],
+      ['tresvoces', { nudillo: 'x.o. x.o. x.o. x.o.', palmaClara: '.... ...x .... X..x', cajonBajo: 'X..x .... X... ..x.' }],
+    ],
+    garrotin: [
+      ['cruzado',  { palmaClara: '..x. X..x ..x. X..x', palmaSorda: 'oo.o .oo. oo.o .oo.' }],
+      ['relleno',  { cajonBajo: 'X... ..x. x... ....', cajonAgudo: '.ooo Xo.o .ooo Xooo', palmaSorda: '.... x... .... x...' }],
+      ['remate',   { palmaClara: 'x.x. X.xx X... ....', cajonBajo: 'X... ..x. X... ....' }],
+      ['completo', { cajonBajo: 'X..o ..x. x... ....', cajonAgudo: '.... X..o ..o. X.o.', palmaClara: '..x. ..x. ..x. ..xx', palmaSorda: 'o... o... o... o...' }],
+    ],
+    colombianas: [
+      ['primero',   { palmaClara: '..x. x... ..x. x..x', palmaSorda: '.... o... o... o...', cajonBajo: '..x. .... x... ....' }],
+      ['cambiados', { cajonBajo: 'X..x ..x. X..x ..x.', palmaSorda: '.oo. oo.o .oo. oo.o' }],
+      ['tresvoces', { nudillo: 'x.oo x.oo x.oo x.oo', cajonBajo: 'X..x .... x..x ....', palmaClara: '.... x... .... x.x.' }],
+      ['relleno',   { cajonBajo: 'X... .... x..x ....', cajonAgudo: '.oo. xooo .oo. xooo', palmaSorda: '..x. .... ..x. ....' }],
+    ],
+    milonga: [
+      ['cruzado',   { nudillo: 'X..x ..x. X..x ..x.', palmaSorda: '.oo. oo.o .oo. oo.o' }],
+      ['tresvoces', { cajonBajo: 'X... ..x. .... x...', nudillo: 'o.o. o.o. o.o. o.o.', palmaClara: '.... x... .... ..x.' }],
+      ['dobles',    { cajonBajo: 'Xo.. ..xo .... ....', cajonAgudo: '.... .... .... xo..', palmaSorda: '.... o... o... ....' }],
+      ['redoble',   { cajonBajo: 'X... ..x. .... x...', nudillo: '.... .... ..x. xxxx', palmaSorda: 'o... o... o... o...' }],
+    ],
+    mariana: [
+      ['primero', { palmaSorda: '..o. x... x..o X...', nudillo: '...x .... ..x. ....', cajonBajo: '.... ..x. .... ....' }],
+      ['dobles',  { cajonBajo: 'Xo.. .... xo.. ....', cajonAgudo: '.... xo.. .... Xo..', palmaSorda: '..o. ..o. ..o. ..o.' }],
+      ['relleno', { cajonBajo: 'X... .... ..x. ....', cajonAgudo: '..oo xooo x..o Xooo', palmaSorda: '.... x... x... x...' }],
+      ['remate',  { palmaClara: 'X.x. x.xx X... ....', cajonBajo: 'X... ..x. X... ....' }],
+    ],
+    tarantos: [
+      ['primero', { palmaSorda: '..o. x..o x..o X...', nudillo: '...x .... ..x. ..x.', cajonBajo: '.... .... x... ....' }],
+      ['cruzado', { palmaClara: '..x. x..x ..x. X...', palmaSorda: 'oo.o .oo. oo.o .ooo' }],
+      ['dobles',  { cajonBajo: 'Xo.. .... xo.. ....', cajonAgudo: '.... xo.. .... Xo..', palmaSorda: '..o. ..o. ..o. ..o.' }],
+      ['remate',  { palmaClara: 'X... x.xx X... ....', cajonBajo: 'X... ..xx X... ....', nudillo: 'o.o. .... .... ....' }],
+    ],
+    vidalita: [
+      ['cruzado',   { palmaSorda: 'X..o x... x..o x...', nudillo: '.oo. .ooo .oo. .ooo' }],
+      ['dobles',    { cajonBajo: 'Xo.. .... xo.. ....', palmaSorda: '.... xo.. .... xo..', nudillo: '..o. ..o. ..o. ..o.' }],
+      ['tresvoces', { cajonBajo: 'X..x .... x... ....', nudillo: 'o.o. o.o. o.o. o.o.', palmaSorda: '.... x... .... x.x.' }],
+      ['contra',    { palmaSorda: '..x. ..x. ..x. ..x.', nudillo: '...o ...o ...o ...o', cajonBajo: 'X... .... .... ....' }],
+    ],
+    zambra: [
+      ['relleno',   { cajonBajo: 'X... .... X... ....', cajonAgudo: '.oox .oxo .ooo x.oo', palmaSorda: '.... x... .... x...' }],
+      ['cambiados', { cajonBajo: 'X..x ..x. .... x...', cajonAgudo: '.oo. oo.o .x.. o.xo', palmaClara: 'x..x ..x. .x.. x...' }],
+      ['completo',  { cajonBajo: 'X... .... X... ..x.', cajonAgudo: '...x ..x. ...x x...', palmaClara: '.... x... .... x.x.', palmaSorda: '..o. ..o. ..o. ..o.', nudillo: 'o... o... o... o...' }],
+      ['redoble',   { cajonBajo: 'X... .... X... ....', cajonAgudo: '...x ..x. ...x xxxx', palmaClara: '.... x... .... x...' }],
+    ],
+  });
+
   global.FlamencoMarcajes = FlamencoMarcajes;
 })(typeof window !== 'undefined' ? window : globalThis);
