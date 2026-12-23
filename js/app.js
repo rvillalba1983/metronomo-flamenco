@@ -516,7 +516,7 @@
       tablao.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     });
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([e]) => boton.classList.toggle('visible', !e.isIntersecting), { threshold: 0.25 }).observe(tablao);
+      new IntersectionObserver(v => boton.classList.toggle('visible', !v[v.length - 1].isIntersecting), { threshold: 0.25 }).observe(tablao);
     } else boton.classList.add('visible');
   })();
 
