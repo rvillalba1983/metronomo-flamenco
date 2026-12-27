@@ -6,13 +6,14 @@ Metrónomo web por palos para estudiar y acompañar al cante o al baile. Funcion
 
 ## Qué hace
 
-- **Palos:** tangos, tientos, soleá, alegrías, bulerías, seguiriya y fandangos de Huelva; además rumba, sevillanas, tanguillos, soleá por bulerías, guajiras, farruca y garrotín; y, menos frecuentes, caña y polo, martinete, peteneras, colombianas, zapateado, milonga, mariana, verdiales, jaleos extremeños y serranas. Los cantes libres (malagueñas, granaínas, tarantas, mineras…) no tienen compás fijo y no se incluyen.
-- **Marcajes:** desde un pulso simple para estudiar hasta palmas, nudillos y cajón para acompañar cante o baile.
+- **Palos:** tangos, tientos, soleá, alegrías, bulerías, seguiriya y fandangos de Huelva; además rumba, sevillanas, tanguillos, soleá por bulerías, guajiras, farruca y garrotín; y, menos frecuentes, caña y polo, martinete, peteneras, colombianas, zapateado, milonga, mariana, verdiales, jaleos extremeños, serranas, tarantos, cantiñas, romeras, mirabrás, caracoles, bamberas, alboreá, liviana, cabales, vidalita y zambra: 35 en total. Los cantes libres (malagueñas, granaínas, tarantas, mineras…) no tienen compás fijo y no se incluyen.
+- **Marcajes:** desde un pulso simple para estudiar hasta palmas, nudillos y cajón para acompañar cante o baile, con marcajes complejos en los palos que tenían pocos.
 - **Velocidad** ajustable (deslizador, ±1/±5, tap y flechas del teclado).
 - **Tus marcajes:** editor sobre la rejilla del compás para crear marcajes propios (golpes, fuerza y acentos). Con sesión se guardan en la web (Supabase); sin ella, en el navegador. Se pueden usar en las secuencias.
 - **Secuencia por minutos:** tramos encadenados que cambian de marcaje y velocidad, con acelerando opcional.
 - **Sonidos:** nudillos en madera, cajón (bajo y agudo), palmas claras y sordas, y jaleos opcionales y esporádicos con voces reales que grabas tú desde la propia página (pestaña Sonidos → Tus jaleos). La voz robótica del sistema ya no se usa para jalear.
 - **Contar en voz alta** (opcional, apagado por defecto): una voz dice los números de cada pulso al ritmo, según cómo se cuenta el marcaje (bulerías 12, 1, 2…), más fuerte en los acentos. Habla en el idioma de la web.
+- **Común a los cuatro metrónomos:** vista en círculo, en fila o en escenario (con los palitos), silencios al azar, «Revisa tu compás» con el micrófono, grabar en audio o en vídeo, descargar el ritmo en un archivo, reloj MIDI, compartir por enlace o QR, «Mi práctica», rutinas, cuaderno de alumnos y copia de seguridad. 62 idiomas.
 
 ## App instalable
 
