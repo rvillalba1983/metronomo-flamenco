@@ -6,7 +6,7 @@ La configuración común a todas las apps (Supabase, Google, Redirect URLs, cóm
 ## GitHub Pages
 
 - Web: https://rvillalba1983.github.io/metronomo-flamenco/
-- Settings → Pages → Deploy from a branch → `main` / (root). Sin GitHub Actions ni secretos.
+- Settings → Pages → Deploy from a branch → `main` / (root): se publica solo al fusionar en `main`, sin secretos. Los GitHub Actions del repo son solo comprobaciones (CI, licencias, seguridad y SBOM).
 - Necesita que `musica-comun` esté publicado en el mismo dominio: carga el código común desde `/musica-comun/v1/…`.
 
 ## Supabase
